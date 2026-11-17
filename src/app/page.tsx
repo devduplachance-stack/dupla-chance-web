@@ -1,6 +1,13 @@
-import { redirect } from "next/navigation";
+import Link from "next/link";
 
-// Por enquanto a home e a lista de jogos.
+// "/" redireciona para /jogos pelo next.config (redirects). Esta pagina so aparece se o
+// redirecionamento for removido.
 export default function Home() {
-  redirect("/jogos");
+  return (
+    <main className="mx-auto w-full max-w-6xl px-4 py-6">
+      <Link href="/jogos" className="underline underline-offset-4">
+        Ver jogos
+      </Link>
+    </main>
+  );
 }
