@@ -1,0 +1,45 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { chaveBilhetes } from "@/features/bilhetes/api";
+import { chaveSaldo } from "@/features/conta/api";
+import { api } from "@/lib/api/client";
+import type {
+  ClienteResposta,
+  LiberarCreditoRequest,
+  LiquidacaoResposta,
+  LiquidarRequest,
+  SaldoResposta,
+} from "@/lib/api/tipos";
+
+export const chaveClientes = ["identidade", "clientes"] as const;
+
+/** GET /api/identidade/clientes (Gerente/Admin; o token vai pelo cliente de API). */
+export function useClientes() {
+  return useQuery({
+    queryKey: chaveClientes,
+    queryFn: () => api<ClienteResposta[]>("/api/identidade/clientes"),
+  });
+}
+
+/** O gerente libera credito para o cliente; depois atualiza o saldo dele. */
+export function useLiberarCredito() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (req: LiberarCreditoRequest) =>
+      api<SaldoResposta>("/api/carteira/creditos", { method: "POST", json: req }),
+    onSuccess: (_, req) => queryClient.invalidateQueries({ queryKey: chaveSaldo(req.clienteId) }),
+  });
+}
+
+/** POST /api/bilhetes/{id}/liquidar; depois atualiza os bilhetes e o saldo (premio, se ganhou). */
+export function useLiquidarBilhete() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ bilheteId, corpo }: { bilheteId: string; clienteId: string; corpo: LiquidarRequest }) =>
+      api<LiquidacaoResposta>(`/api/bilhetes/${bilheteId}/liquidar`, { method: "POST", json: corpo }),
+    onSuccess: (_, { clienteId }) =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: chaveBilhetes }),
+        queryClient.invalidateQueries({ queryKey: chaveSaldo(clienteId) }),
+      ]),
+  });
+}

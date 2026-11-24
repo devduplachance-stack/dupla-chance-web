@@ -1,0 +1,10 @@
+// SO PARA TESTES. Tokens de exemplo no formato do POST /api/identidade/login (assinatura qualquer: o front nao verifica).
+// Cliente, exp = 2100-01-01.
+export const TOKEN_CLIENTE =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhYzU2NjNhYy1hNzBmLTQyNTctOTg5OS04NzE5Zjc1MDIyMjgiLCJlbWFpbCI6Im1hcmlhQGV4ZW1wbG8uY29tIiwicGVyZmlsIjoiQ2xpZW50ZSIsImNsaWVudElkIjoiOThjYTE1NmEtY2Y3Yy00OWNlLTgxM2ItM2I2Zjg4N2I2YTM1IiwianRpIjoiNmQwZWVjZDciLCJhdWQiOiJkdXBsYS1jaGFuY2UiLCJpc3MiOiJkdXBsYS1jaGFuY2UtYXBpIiwiZXhwIjo0MTAyNDQ0ODAwLCJpYXQiOjE3OTU1MjU2NDIsIm5iZiI6MTc5NTUyNTY0Mn0.assinatura-nao-verificada";
+// Gerente (sem clientId), exp = 2100-01-01.
+export const TOKEN_GERENTE =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyY2MyN2ExOS04MDIxLTRmMDAtOTAwMC0wMDAwMDAwMDAwMDIiLCJlbWFpbCI6ImdlcmVudGVAZHVwbGFjaGFuY2UuZGV2IiwicGVyZmlsIjoiR2VyZW50ZSIsImV4cCI6NDEwMjQ0NDgwMH0.x";
+// Cliente, exp = 2023-11-14 (expirado).
+export const TOKEN_EXPIRADO =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhYzU2NjNhYy1hNzBmLTQyNTctOTg5OS04NzE5Zjc1MDIyMjgiLCJlbWFpbCI6Im1hcmlhQGV4ZW1wbG8uY29tIiwicGVyZmlsIjoiQ2xpZW50ZSIsImNsaWVudElkIjoiOThjYTE1NmEtY2Y3Yy00OWNlLTgxM2ItM2I2Zjg4N2I2YTM1IiwiZXhwIjoxNzAwMDAwMDAwfQ.x";

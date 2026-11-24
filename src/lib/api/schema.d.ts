@@ -105,6 +105,7 @@ export interface paths {
             parameters: {
                 query?: {
                     status?: string;
+                    clienteId?: string;
                 };
                 header?: never;
                 path?: never;
@@ -398,6 +399,209 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/identidade/cadastro": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DadosCadastroCliente"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UsuarioResposta"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErroIdentidade"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErroIdentidade"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/identidade/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["LoginRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TokenResposta"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/identidade/clientes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClienteResposta"][];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/identidade/eu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PerfilClienteResposta"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErroIdentidade"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ingestao/status": {
         parameters: {
             query?: never;
@@ -592,7 +796,30 @@ export interface components {
             /** Format: double */
             odd: number;
         };
+        ClienteResposta: {
+            /** Format: uuid */
+            clientId: string;
+            nome: string;
+            email: string;
+            cpf: string;
+            /** Format: date-time */
+            cadastradoEm: string;
+        };
+        DadosCadastroCliente: {
+            login: string;
+            senha: string;
+            nome: string;
+            cpf: string;
+            /** Format: date */
+            dataNascimento: string;
+            chavePix: string;
+            aceiteRegulamento: boolean;
+        };
         ErroCarteira: {
+            motivo: string;
+        };
+        ErroIdentidade: {
+            codigo: string;
             motivo: string;
         };
         ErroOrquestrador: {
@@ -650,6 +877,10 @@ export interface components {
             /** Format: date-time */
             liquidadoEm?: string | null;
         };
+        LoginRequest: {
+            login: string;
+            senha: string;
+        };
         PendenciaResposta: {
             /** Format: int64 */
             id: number;
@@ -660,6 +891,18 @@ export interface components {
             /** Format: date-time */
             prazo: string;
             status: string;
+        };
+        PerfilClienteResposta: {
+            /** Format: uuid */
+            clientId: string;
+            nome: string;
+            email: string;
+            cpf: string;
+            chavePix: string;
+            /** Format: date */
+            dataNascimento: string;
+            /** Format: date-time */
+            cadastradoEm: string;
         };
         PrecosJogoResposta: {
             jogo: string;
@@ -690,6 +933,27 @@ export interface components {
             clienteId: string;
             /** Format: double */
             saldo: number;
+        };
+        TokenResposta: {
+            token: string;
+            tipo: string;
+            /** Format: date-time */
+            expiraEm: string;
+            /** Format: uuid */
+            usuarioId: string;
+            perfil: string;
+            /** Format: uuid */
+            clientId?: string | null;
+        };
+        UsuarioResposta: {
+            /** Format: uuid */
+            usuarioId: string;
+            login: string;
+            perfil: string;
+            /** Format: uuid */
+            clientId?: string | null;
+            /** Format: date-time */
+            criadoEm: string;
         };
     };
     responses: never;

@@ -59,3 +59,19 @@ export function precosPorSelecao(jogos: Jogo[]): Map<string, { odd: number | nul
         });
   return precos;
 }
+
+export type DescricaoSelecao = { rotulo: string; nomeMercado: string; descricaoJogo: string };
+
+/** Nome legivel de cada selecao do book ("Flamengo", "Resultado final", "Flamengo x Corinthians"). */
+export function descricoesPorSelecao(jogos: Jogo[]): Map<string, DescricaoSelecao> {
+  const descricoes = new Map<string, DescricaoSelecao>();
+  for (const j of jogos)
+    for (const m of j.mercados)
+      for (const s of m.selecoes)
+        descricoes.set(s.selecao, {
+          rotulo: s.rotulo,
+          nomeMercado: m.nome,
+          descricaoJogo: `${j.mandante} x ${j.visitante}`,
+        });
+  return descricoes;
+}

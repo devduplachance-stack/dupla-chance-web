@@ -2,11 +2,12 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { chaveBilhetes } from "@/features/bilhetes/api";
 import { chaveSaldo } from "@/features/conta/api";
 import { buscarJogos, chaveJogos, precosPorSelecao } from "@/features/jogos/api";
 import { formatoOdd, formatoReais } from "@/lib/formatos";
 import { useBilhete, type OddAlterada } from "@/store/bilhete";
-import { useCliente } from "@/store/cliente";
+import { useAuth } from "@/store/auth";
 import { montarAposta, useApostar, type ResultadoAposta } from "./api";
 
 type Aviso =
@@ -17,7 +18,8 @@ type Aviso =
 /** Bilhete: selecoes, simples/multipla, valor e envio. A odd total aqui e so exibicao. */
 export function PainelBilhete() {
   const { selecoes, tipo, remover, definirTipo, limpar, atualizarOdds } = useBilhete();
-  const clienteId = useCliente((s) => s.clienteId);
+  // O cliente da aposta e o do token. O backend ainda le clienteId do corpo, entao vai la tambem.
+  const clienteId = useAuth((s) => s.usuario?.clientId ?? null);
   const queryClient = useQueryClient();
   const apostar = useApostar();
   const [valor, setValor] = useState("10");
@@ -27,9 +29,10 @@ export function PainelBilhete() {
   const valorNumero = Number(valor.replace(",", "."));
   const valorValido = Number.isFinite(valorNumero) && valorNumero > 0;
   const quantidadeOk = tipo === "Simples" ? selecoes.length === 1 : selecoes.length >= 2;
-  const podeApostar = selecoes.length > 0 && quantidadeOk && valorValido && !apostar.isPending;
+  const podeApostar = clienteId !== null && selecoes.length > 0 && quantidadeOk && valorValido && !apostar.isPending;
 
   async function enviar() {
+    if (!clienteId) return;
     setAviso(null);
     const req = montarAposta({ clienteId, tipo, selecoes, valor: valorNumero, requestId: crypto.randomUUID() });
 
@@ -39,7 +42,11 @@ export function PainelBilhete() {
       if (resultado.tipo === "aceita") {
         limpar();
         setAviso({ tipo: "aceita", resultado });
-        await queryClient.invalidateQueries({ queryKey: chaveSaldo(clienteId) });
+        // Saldo caiu e ha um bilhete novo em Minhas apostas.
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: chaveSaldo(clienteId) }),
+          queryClient.invalidateQueries({ queryKey: chaveBilhetes }),
+        ]);
         return;
       }
 
@@ -133,6 +140,9 @@ export function PainelBilhete() {
               <span className="text-muted-foreground">Retorno possível</span>
               <span className="font-mono tabular-nums">{formatoReais.format(valorNumero * oddTotal)}</span>
             </div>
+          )}
+          {clienteId === null && (
+            <p className="text-xs text-muted-foreground">Só clientes apostam: entre com uma conta de cliente.</p>
           )}
           {!quantidadeOk && (
             <p className="text-xs text-muted-foreground">

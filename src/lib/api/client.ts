@@ -1,3 +1,5 @@
+import { useAuth } from "@/store/auth";
+
 /**
  * Cliente HTTP fino para a API .NET (dupla-chance).
  *
@@ -6,17 +8,25 @@
  */
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
-/** Erro de resposta da API, com o status e o corpo (a API devolve { motivo } nas recusas). */
+/**
+ * Erro de resposta da API, com o status e o corpo. A API devolve { motivo } nas recusas; erros
+ * de validacao do ASP.NET vem como ProblemDetails ({ title }).
+ */
 export class ApiError extends Error {
   constructor(
     public readonly status: number,
     public readonly corpo: unknown,
   ) {
-    const motivo =
-      corpo && typeof corpo === "object" && "motivo" in corpo ? String((corpo as { motivo: unknown }).motivo) : null;
-    super(motivo ?? `A API respondeu ${status}`);
+    super(mensagemDoCorpo(corpo) ?? `A API respondeu ${status}`);
     this.name = "ApiError";
   }
+}
+
+function mensagemDoCorpo(corpo: unknown): string | null {
+  if (!corpo || typeof corpo !== "object") return null;
+  if ("motivo" in corpo) return String(corpo.motivo);
+  if ("title" in corpo) return String(corpo.title);
+  return null;
 }
 
 type Opcoes = Omit<RequestInit, "body"> & {
@@ -24,20 +34,29 @@ type Opcoes = Omit<RequestInit, "body"> & {
   json?: unknown;
 };
 
+/** Faz a requisicao; com sessao, manda "Authorization: Bearer <token>". */
 export async function api<T>(caminho: string, { json, headers, ...init }: Opcoes = {}): Promise<T> {
   if (!BASE_URL) {
     throw new Error("NEXT_PUBLIC_API_URL não está definida (veja .env.example).");
   }
 
+  const token = useAuth.getState().token;
   const resposta = await fetch(`${BASE_URL}${caminho}`, {
     ...init,
     headers: {
       Accept: "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(json !== undefined ? { "Content-Type": "application/json" } : {}),
       ...headers,
     },
     body: json !== undefined ? JSON.stringify(json) : undefined,
   });
+
+  // Token recusado pelo backend (expirado, chave trocada...): encerra a sessao local; a protecao
+  // de rota leva para o /login.
+  if (resposta.status === 401 && token && useAuth.getState().token === token) {
+    useAuth.getState().sair();
+  }
 
   const texto = await resposta.text();
   const corpo: unknown = texto ? JSON.parse(texto) : null;

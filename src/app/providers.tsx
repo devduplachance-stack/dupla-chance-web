@@ -2,9 +2,9 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { useCliente } from "@/store/cliente";
+import { useAuth } from "@/store/auth";
 
-/** Providers de cliente do app: React Query e a reidratacao do cliente de dev salvo. */
+/** Providers de cliente do app: React Query e a reidratacao da sessao salva. */
 export function Providers({ children }: { children: React.ReactNode }) {
   // Um QueryClient por montagem do app (nunca compartilhado entre requisições no servidor).
   const [queryClient] = useState(
@@ -20,9 +20,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
       }),
   );
 
-  // O cliente de dev fica no localStorage; so le depois de montar (ver store/cliente.ts).
+  // O token fica no localStorage; so le depois de montar (ver store/auth.ts).
   useEffect(() => {
-    void useCliente.persist.rehydrate();
+    void useAuth.persist.rehydrate();
   }, []);
 
   return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;

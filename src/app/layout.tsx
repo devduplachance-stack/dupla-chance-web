@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
-import { SeletorCliente } from "@/components/seletor-cliente";
+import { NavPrincipal } from "@/components/nav-principal";
+import { UsuarioLogado } from "@/components/usuario-logado";
 import { Providers } from "./providers";
 import "./globals.css";
 
@@ -33,12 +34,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Link href="/" className="font-semibold tracking-tight">
                 Dupla <span className="text-emerald-400">Chance</span>
               </Link>
-              <nav className="flex gap-4 text-sm text-muted-foreground">
-                <Link href="/jogos" className="hover:text-foreground">
-                  Jogos
-                </Link>
-              </nav>
-              <SeletorCliente />
+              <NavPrincipal />
+              <UsuarioLogado />
             </div>
           </header>
           {children}

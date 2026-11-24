@@ -12,3 +12,16 @@ export type ErroOrquestrador = Schemas["ErroOrquestrador"];
 export type LiberarCreditoRequest = Schemas["LiberarCreditoRequest"];
 export type SaldoResposta = Schemas["SaldoResposta"];
 export type ErroCarteira = Schemas["ErroCarteira"];
+
+export type LoginRequest = Schemas["LoginRequest"];
+export type TokenResposta = Schemas["TokenResposta"];
+export type DadosCadastroCliente = Schemas["DadosCadastroCliente"];
+export type UsuarioResposta = Schemas["UsuarioResposta"];
+export type ErroIdentidade = Schemas["ErroIdentidade"];
+
+export type ClienteResposta = Schemas["ClienteResposta"];
+export type BilheteResposta = Schemas["BilheteResposta"];
+export type BilheteSelecaoResposta = Schemas["BilheteSelecaoResposta"];
+export type LiquidarRequest = Schemas["LiquidarRequest"];
+export type LiquidacaoResposta = Schemas["LiquidacaoResposta"];
+export type PerfilClienteResposta = Schemas["PerfilClienteResposta"];
