@@ -7,7 +7,9 @@ export type SelecaoBilhete = {
   jogo: string;
   mercado: string;
   selecao: string;
+  /** A odd que o cliente viu: a casa recusa com "odd mudou" se o preco vigente for outro. */
   odd: number;
+  versao: number;
   /** Para exibir: "Flamengo x Corinthians". */
   descricaoJogo: string;
   /** Para exibir: "Resultado final". */
@@ -16,7 +18,13 @@ export type SelecaoBilhete = {
   rotulo: string;
 };
 
-type BilheteState = {
+/** Preco vigente de uma selecao no book (null = sem preco/indisponivel). */
+export type PrecoVigente = { odd: number | null; versao: number | null };
+
+/** Odd que mudou ao atualizar o bilhete com os precos vigentes. */
+export type OddAlterada = { selecao: string; rotulo: string; de: number; para: number | null };
+
+export type BilheteState = {
   selecoes: SelecaoBilhete[];
   tipo: TipoBilhete;
   /** Adiciona; se ja ha uma selecao do mesmo mercado, ela e trocada pela nova. */
@@ -26,30 +34,53 @@ type BilheteState = {
   alternarSelecao: (selecao: SelecaoBilhete) => void;
   alternarTipo: () => void;
   definirTipo: (tipo: TipoBilhete) => void;
+  /**
+   * Troca as odds das selecoes pelos precos vigentes (depois de um "odd mudou"). Selecao que
+   * ficou sem preco sai do bilhete. Devolve o que mudou, para a tela avisar o cliente.
+   */
+  atualizarOdds: (precos: ReadonlyMap<string, PrecoVigente>) => OddAlterada[];
   limpar: () => void;
 };
 
-// Esqueleto: sem envio, sem valor apostado e sem as regras de aceitacao (essas vivem no backend).
+const estadoInicial = { selecoes: [] as SelecaoBilhete[], tipo: "Simples" as TipoBilhete };
+
+// So o estado do bilhete; valor apostado e envio ficam na tela, e as regras de aceitacao no backend.
 export const useBilhete = create<BilheteState>()((set, get) => ({
-  selecoes: [],
-  tipo: "Simples",
+  ...estadoInicial,
 
   adicionar: (nova) =>
     set((s) => ({
       selecoes: [...s.selecoes.filter((x) => x.mercado !== nova.mercado), nova],
     })),
 
-  remover: (selecao) =>
-    set((s) => ({ selecoes: s.selecoes.filter((x) => x.selecao !== selecao) })),
+  remover: (selecao) => set((s) => ({ selecoes: s.selecoes.filter((x) => x.selecao !== selecao) })),
 
   alternarSelecao: (selecao) =>
-    get().selecoes.some((x) => x.selecao === selecao.selecao)
-      ? get().remover(selecao.selecao)
-      : get().adicionar(selecao),
+    get().selecoes.some((x) => x.selecao === selecao.selecao) ? get().remover(selecao.selecao) : get().adicionar(selecao),
 
   alternarTipo: () => set((s) => ({ tipo: s.tipo === "Simples" ? "Multipla" : "Simples" })),
 
   definirTipo: (tipo) => set({ tipo }),
 
-  limpar: () => set({ selecoes: [], tipo: "Simples" }),
+  atualizarOdds: (precos) => {
+    const alteradas: OddAlterada[] = [];
+    const selecoes: SelecaoBilhete[] = [];
+
+    for (const s of get().selecoes) {
+      const vigente = precos.get(s.selecao);
+      if (!vigente || vigente.odd === null) {
+        alteradas.push({ selecao: s.selecao, rotulo: s.rotulo, de: s.odd, para: null });
+        continue;
+      }
+      if (vigente.odd !== s.odd) {
+        alteradas.push({ selecao: s.selecao, rotulo: s.rotulo, de: s.odd, para: vigente.odd });
+      }
+      selecoes.push({ ...s, odd: vigente.odd, versao: vigente.versao ?? s.versao });
+    }
+
+    set({ selecoes });
+    return alteradas;
+  },
+
+  limpar: () => set({ ...estadoInicial }),
 }));

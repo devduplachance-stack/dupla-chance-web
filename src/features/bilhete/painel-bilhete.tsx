@@ -1,16 +1,60 @@
 "use client";
 
-import { useBilhete } from "@/store/bilhete";
+import { useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { chaveSaldo } from "@/features/conta/api";
+import { buscarJogos, chaveJogos, precosPorSelecao } from "@/features/jogos/api";
+import { formatoOdd, formatoReais } from "@/lib/formatos";
+import { useBilhete, type OddAlterada } from "@/store/bilhete";
+import { useCliente } from "@/store/cliente";
+import { montarAposta, useApostar, type ResultadoAposta } from "./api";
 
-const formatoOdd = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+type Aviso =
+  | { tipo: "aceita"; resultado: Extract<ResultadoAposta, { tipo: "aceita" }> }
+  | { tipo: "recusada"; motivo: string; oddsAlteradas?: OddAlterada[] }
+  | { tipo: "erro"; mensagem: string };
 
-/**
- * Esqueleto do bilhete: mostra as selecoes, remove e alterna simples/multipla.
- * Ainda sem valor apostado e sem envio. A odd total aqui e so exibicao; quem decide e a casa.
- */
+/** Bilhete: selecoes, simples/multipla, valor e envio. A odd total aqui e so exibicao. */
 export function PainelBilhete() {
-  const { selecoes, tipo, remover, definirTipo, limpar } = useBilhete();
+  const { selecoes, tipo, remover, definirTipo, limpar, atualizarOdds } = useBilhete();
+  const clienteId = useCliente((s) => s.clienteId);
+  const queryClient = useQueryClient();
+  const apostar = useApostar();
+  const [valor, setValor] = useState("10");
+  const [aviso, setAviso] = useState<Aviso | null>(null);
+
   const oddTotal = selecoes.reduce((produto, s) => produto * s.odd, 1);
+  const valorNumero = Number(valor.replace(",", "."));
+  const valorValido = Number.isFinite(valorNumero) && valorNumero > 0;
+  const quantidadeOk = tipo === "Simples" ? selecoes.length === 1 : selecoes.length >= 2;
+  const podeApostar = selecoes.length > 0 && quantidadeOk && valorValido && !apostar.isPending;
+
+  async function enviar() {
+    setAviso(null);
+    const req = montarAposta({ clienteId, tipo, selecoes, valor: valorNumero, requestId: crypto.randomUUID() });
+
+    try {
+      const resultado = await apostar.mutateAsync(req);
+
+      if (resultado.tipo === "aceita") {
+        limpar();
+        setAviso({ tipo: "aceita", resultado });
+        await queryClient.invalidateQueries({ queryKey: chaveSaldo(clienteId) });
+        return;
+      }
+
+      const motivo = resultado.resposta.motivo ?? "aposta recusada";
+      if (motivo === "odd mudou") {
+        // Busca o book de novo, para a lista mostrar o preco novo, e atualiza o bilhete com ele.
+        const jogos = await queryClient.fetchQuery({ queryKey: chaveJogos, queryFn: buscarJogos, staleTime: 0 });
+        setAviso({ tipo: "recusada", motivo, oddsAlteradas: atualizarOdds(precosPorSelecao(jogos)) });
+        return;
+      }
+      setAviso({ tipo: "recusada", motivo });
+    } catch (e) {
+      setAviso({ tipo: "erro", mensagem: e instanceof Error ? e.message : String(e) });
+    }
+  }
 
   return (
     <aside className="rounded-lg border border-border bg-card">
@@ -67,12 +111,109 @@ export function PainelBilhete() {
         </ul>
       )}
 
-      {tipo === "Multipla" && selecoes.length > 1 && (
-        <div className="flex justify-between border-t border-border px-4 py-2.5 text-sm">
-          <span className="text-muted-foreground">Odd total</span>
-          <span className="font-mono font-semibold tabular-nums text-amber-300">{formatoOdd.format(oddTotal)}</span>
+      {selecoes.length > 0 && (
+        <div className="space-y-2 border-t border-border px-4 py-3 text-sm">
+          {tipo === "Multipla" && selecoes.length > 1 && (
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Odd total</span>
+              <span className="font-mono font-semibold tabular-nums text-amber-300">{formatoOdd.format(oddTotal)}</span>
+            </div>
+          )}
+          <label className="flex items-center justify-between gap-3">
+            <span className="text-muted-foreground">Valor (R$)</span>
+            <input
+              inputMode="decimal"
+              value={valor}
+              onChange={(e) => setValor(e.target.value)}
+              className="w-28 rounded-md border border-border bg-muted/40 px-2 py-1 text-right tabular-nums"
+            />
+          </label>
+          {valorValido && quantidadeOk && (
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Retorno possível</span>
+              <span className="font-mono tabular-nums">{formatoReais.format(valorNumero * oddTotal)}</span>
+            </div>
+          )}
+          {!quantidadeOk && (
+            <p className="text-xs text-muted-foreground">
+              {tipo === "Simples"
+                ? "Simples aceita uma seleção só: remova as outras ou troque para Múltipla."
+                : "Múltipla precisa de pelo menos duas seleções."}
+            </p>
+          )}
+          <button
+            onClick={enviar}
+            disabled={!podeApostar}
+            className="w-full rounded-md bg-emerald-600 px-3 py-2 font-medium text-white hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {apostar.isPending ? "Enviando…" : "Apostar"}
+          </button>
         </div>
       )}
+
+      {aviso && <AvisoAposta aviso={aviso} onFechar={() => setAviso(null)} />}
     </aside>
+  );
+}
+
+function AvisoAposta({ aviso, onFechar }: { aviso: Aviso; onFechar: () => void }) {
+  const estilo =
+    aviso.tipo === "aceita"
+      ? "border-emerald-500/40 bg-emerald-500/10"
+      : aviso.tipo === "recusada"
+        ? "border-amber-500/40 bg-amber-500/10"
+        : "border-destructive/40 bg-destructive/10";
+
+  return (
+    <div role="status" className={`m-2 rounded-md border p-3 text-sm ${estilo}`}>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 space-y-1">
+          {aviso.tipo === "aceita" && <ApostaAceita resultado={aviso.resultado} />}
+          {aviso.tipo === "recusada" && (
+            <>
+              <p className="font-medium">Aposta recusada: {aviso.motivo}</p>
+              {aviso.oddsAlteradas && aviso.oddsAlteradas.length > 0 && (
+                <ul className="text-xs text-muted-foreground">
+                  {aviso.oddsAlteradas.map((o) => (
+                    <li key={o.selecao}>
+                      {o.rotulo}: {formatoOdd.format(o.de)} →{" "}
+                      {o.para === null ? "indisponível (removida)" : formatoOdd.format(o.para)}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {aviso.oddsAlteradas && <p className="text-xs">Confira o bilhete atualizado e aposte de novo.</p>}
+            </>
+          )}
+          {aviso.tipo === "erro" && <p className="font-medium">Erro ao apostar: {aviso.mensagem}</p>}
+        </div>
+        <button onClick={onFechar} aria-label="Fechar aviso" className="text-muted-foreground hover:text-foreground">
+          ×
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function ApostaAceita({ resultado }: { resultado: Extract<ResultadoAposta, { tipo: "aceita" }> }) {
+  const r = resultado.resposta;
+  return (
+    <>
+      <p className="font-medium">
+        Aposta aceita{r.mesaDeRisco ? " (em análise pela mesa de risco)" : ""}
+      </p>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 text-xs">
+        <dt className="text-muted-foreground">Bilhete</dt>
+        <dd className="truncate font-mono">{r.bilheteId}</dd>
+        <dt className="text-muted-foreground">Valor</dt>
+        <dd className="font-mono tabular-nums">{formatoReais.format(resultado.valor)}</dd>
+        <dt className="text-muted-foreground">Odd total</dt>
+        <dd className="font-mono tabular-nums">{r.oddTotal != null ? formatoOdd.format(r.oddTotal) : "–"}</dd>
+        <dt className="text-muted-foreground">Prêmio potencial</dt>
+        <dd className="font-mono tabular-nums">
+          {r.premioPotencial != null ? formatoReais.format(r.premioPotencial) : "–"}
+        </dd>
+      </dl>
+    </>
   );
 }

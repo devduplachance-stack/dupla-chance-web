@@ -31,7 +31,27 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["ApostaResposta"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErroOrquestrador"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApostaResposta"];
+                    };
                 };
             };
         };
@@ -97,7 +117,18 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["BilheteResposta"][];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErroOrquestrador"];
+                    };
                 };
             };
         };
@@ -138,7 +169,27 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["LiquidacaoResposta"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErroOrquestrador"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErroOrquestrador"];
+                    };
                 };
             };
         };
@@ -208,7 +259,18 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["SaldoResposta"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErroCarteira"];
+                    };
                 };
             };
         };
@@ -241,7 +303,9 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["SaldoResposta"];
+                    };
                 };
             };
         };
@@ -280,7 +344,18 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["FechamentoResposta"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErroCarteira"];
+                    };
                 };
             };
         };
@@ -377,7 +452,9 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["PrecosJogoResposta"][];
+                    };
                 };
             };
         };
@@ -462,24 +539,88 @@ export interface components {
         ApostaRequest: {
             requestId?: string | null;
             /** Format: uuid */
-            clienteId?: string;
-            tipo?: string | null;
+            clienteId: string;
+            tipo: string;
             /** Format: double */
-            valor?: number;
+            valor: number;
             selecoes?: components["schemas"]["ApostaSelecaoRequest"][] | null;
         };
-        ApostaSelecaoRequest: {
-            evento?: string | null;
-            mercado?: string | null;
-            selecao?: string | null;
+        ApostaResposta: {
+            status: string;
+            /** Format: uuid */
+            bilheteId?: string | null;
             /** Format: double */
-            odd?: number;
+            oddTotal?: number | null;
+            /** Format: double */
+            premioPotencial?: number | null;
+            mesaDeRisco: boolean;
+            motivo?: string | null;
+        };
+        ApostaSelecaoRequest: {
+            evento: string;
+            mercado: string;
+            selecao: string;
+            /** Format: double */
+            odd: number;
             /** Format: int64 */
-            versao?: number;
+            versao: number;
+        };
+        BilheteResposta: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clienteId: string;
+            tipo: string;
+            /** Format: double */
+            valor: number;
+            /** Format: double */
+            oddTotal: number;
+            /** Format: double */
+            premioPotencial: number;
+            status: string;
+            mesaDeRisco: boolean;
+            /** Format: date-time */
+            criadoEm: string;
+            /** Format: date-time */
+            liquidadoEm?: string | null;
+            selecoes: components["schemas"]["BilheteSelecaoResposta"][];
+        };
+        BilheteSelecaoResposta: {
+            selecao: string;
+            mercado: string;
+            jogo: string;
+            /** Format: double */
+            odd: number;
+        };
+        ErroCarteira: {
+            motivo: string;
+        };
+        ErroOrquestrador: {
+            motivo: string;
+        };
+        FechamentoResposta: {
+            /** Format: uuid */
+            clienteId: string;
+            /** Format: date-time */
+            inicioSemana: string;
+            /** Format: date-time */
+            corte: string;
+            aviso?: string | null;
+            fechou: boolean;
+            /** Format: double */
+            resultadoSemana: number;
+            /** Format: double */
+            aPagar: number;
+            /** Format: double */
+            somaAbertos: number;
+            /** Format: double */
+            saldoAposCorte: number;
+            pendencia?: components["schemas"]["PendenciaResposta"] | null;
+            novoEstado: string;
         };
         FecharSemanaRequest: {
             /** Format: uuid */
-            clienteId?: string;
+            clienteId: string;
             /** Format: date-time */
             inicioSemana?: string | null;
             /** Format: date-time */
@@ -487,10 +628,20 @@ export interface components {
         };
         LiberarCreditoRequest: {
             /** Format: uuid */
-            clienteId?: string;
+            clienteId: string;
             /** Format: double */
-            valor?: number;
+            valor: number;
             idLiberacao?: string | null;
+        };
+        LiquidacaoResposta: {
+            /** Format: uuid */
+            bilheteId: string;
+            liquidou: boolean;
+            status: string;
+            /** Format: double */
+            premioCreditado: number;
+            /** Format: date-time */
+            liquidadoEm?: string | null;
         };
         LiquidarRequest: {
             resultados?: {
@@ -498,6 +649,47 @@ export interface components {
             } | null;
             /** Format: date-time */
             liquidadoEm?: string | null;
+        };
+        PendenciaResposta: {
+            /** Format: int64 */
+            id: number;
+            /** Format: double */
+            valor: number;
+            /** Format: date-time */
+            criadaEm: string;
+            /** Format: date-time */
+            prazo: string;
+            status: string;
+        };
+        PrecosJogoResposta: {
+            jogo: string;
+            mandante: string;
+            visitante: string;
+            /** Format: date-time */
+            inicio: string;
+            status: string;
+            mercados: components["schemas"]["PrecosMercadoResposta"][];
+        };
+        PrecosMercadoResposta: {
+            mercado: string;
+            nome: string;
+            aberto: boolean;
+            selecoes: components["schemas"]["PrecosSelecaoResposta"][];
+        };
+        PrecosSelecaoResposta: {
+            selecao: string;
+            rotulo: string;
+            /** Format: double */
+            odd?: number | null;
+            estado?: string | null;
+            /** Format: int64 */
+            versao?: number | null;
+        };
+        SaldoResposta: {
+            /** Format: uuid */
+            clienteId: string;
+            /** Format: double */
+            saldo: number;
         };
     };
     responses: never;

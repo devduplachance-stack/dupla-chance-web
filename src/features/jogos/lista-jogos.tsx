@@ -1,10 +1,10 @@
 "use client";
 
 import { ApiError } from "@/lib/api/client";
+import { formatoOdd } from "@/lib/formatos";
 import { useBilhete } from "@/store/bilhete";
 import { useJogos, type Jogo, type Mercado } from "./api";
 
-const formatoOdd = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const formatoData = new Intl.DateTimeFormat("pt-BR", {
   weekday: "short",
   day: "2-digit",
@@ -88,6 +88,7 @@ function LinhaMercado({ jogo, mercado }: { jogo: Jogo; mercado: Mercado }) {
                   mercado: mercado.mercado,
                   selecao: s.selecao,
                   odd: s.odd!,
+                  versao: s.versao ?? 0,
                   descricaoJogo: `${jogo.mandante} x ${jogo.visitante}`,
                   nomeMercado: mercado.nome,
                   rotulo: s.rotulo,

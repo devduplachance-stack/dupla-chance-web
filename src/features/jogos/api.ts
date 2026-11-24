@@ -2,8 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { api } from "@/lib/api/client";
 
-// GET /api/ingestao/precos devolve um objeto anonimo no backend, entao o OpenAPI nao traz o
-// formato da resposta. O zod valida e tipa aqui ate o endpoint declarar o tipo (Produces<T>).
+// Resposta de GET /api/ingestao/precos (no OpenAPI: components["schemas"]["PrecosJogoResposta"][]).
+// O zod valida em tempo de execucao: se o backend mudar o formato, a tela falha com erro claro.
 const selecaoSchema = z.object({
   selecao: z.string(),
   rotulo: z.string(),
@@ -38,9 +38,24 @@ export async function buscarJogos(): Promise<Jogo[]> {
   return priceBookSchema.parse(await api<unknown>("/api/ingestao/precos"));
 }
 
+export const chaveJogos = ["ingestao", "precos"] as const;
+
 export function useJogos() {
   return useQuery({
-    queryKey: ["ingestao", "precos"],
+    queryKey: chaveJogos,
     queryFn: buscarJogos,
   });
+}
+
+/** Preco vigente de cada selecao do book, para atualizar o bilhete depois de um "odd mudou". */
+export function precosPorSelecao(jogos: Jogo[]): Map<string, { odd: number | null; versao: number | null }> {
+  const precos = new Map<string, { odd: number | null; versao: number | null }>();
+  for (const j of jogos)
+    for (const m of j.mercados)
+      for (const s of m.selecoes)
+        precos.set(s.selecao, {
+          odd: m.aberto && s.estado === "Open" ? s.odd : null,
+          versao: s.versao,
+        });
+  return precos;
 }

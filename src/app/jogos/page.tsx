@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PainelBilhete } from "@/features/bilhete/painel-bilhete";
+import { PainelConta } from "@/features/conta/painel-conta";
 import { ListaJogos } from "@/features/jogos/lista-jogos";
 
 export const metadata: Metadata = {
@@ -13,7 +14,8 @@ export default function JogosPage() {
         <h1 className="mb-4 text-lg font-semibold">Futebol · Brasileirão</h1>
         <ListaJogos />
       </section>
-      <div className="lg:sticky lg:top-6 lg:self-start">
+      <div className="space-y-4 lg:sticky lg:top-6 lg:self-start">
+        <PainelConta />
         <PainelBilhete />
       </div>
     </main>
