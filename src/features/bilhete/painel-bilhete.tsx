@@ -3,7 +3,9 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { chaveBilhetes } from "@/features/bilhetes/api";
-import { chaveSaldo } from "@/features/conta/api";
+import { chaveConta, chaveSaldo, useConta } from "@/features/conta/api";
+import { AvisoContaBloqueada } from "@/features/conta/componentes";
+import { contaBloqueada, MOTIVO_CONTA_BLOQUEADA } from "@/features/conta/estado";
 import { buscarJogos, chaveJogos, precosPorSelecao } from "@/features/jogos/api";
 import { formatoOdd, formatoReais } from "@/lib/formatos";
 import { useBilhete, type OddAlterada } from "@/store/bilhete";
@@ -13,6 +15,7 @@ import { montarAposta, useApostar, type ResultadoAposta } from "./api";
 type Aviso =
   | { tipo: "aceita"; resultado: Extract<ResultadoAposta, { tipo: "aceita" }> }
   | { tipo: "recusada"; motivo: string; oddsAlteradas?: OddAlterada[] }
+  | { tipo: "bloqueada" }
   | { tipo: "erro"; mensagem: string };
 
 /** Bilhete: selecoes, simples/multipla, valor e envio. A odd total aqui e so exibicao. */
@@ -24,6 +27,9 @@ export function PainelBilhete() {
   const apostar = useApostar();
   const [valor, setValor] = useState("10");
   const [aviso, setAviso] = useState<Aviso | null>(null);
+  // Conta bloqueada: o fluxo de aposta some e fica so o aviso (o backend recusa de qualquer jeito).
+  const conta = useConta(clienteId);
+  const bloqueada = contaBloqueada(conta.data);
 
   const oddTotal = selecoes.reduce((produto, s) => produto * s.odd, 1);
   const valorNumero = Number(valor.replace(",", "."));
@@ -51,6 +57,12 @@ export function PainelBilhete() {
       }
 
       const motivo = resultado.resposta.motivo ?? "aposta recusada";
+      if (motivo === MOTIVO_CONTA_BLOQUEADA) {
+        // Bloqueada depois que a tela carregou: atualiza o estado (o painel passa a mostrar o aviso).
+        setAviso({ tipo: "bloqueada" });
+        await queryClient.invalidateQueries({ queryKey: chaveConta(clienteId) });
+        return;
+      }
       if (motivo === "odd mudou") {
         // Busca o book de novo, para a lista mostrar o preco novo, e atualiza o bilhete com ele.
         const jogos = await queryClient.fetchQuery({ queryKey: chaveJogos, queryFn: buscarJogos, staleTime: 0 });
@@ -61,6 +73,17 @@ export function PainelBilhete() {
     } catch (e) {
       setAviso({ tipo: "erro", mensagem: e instanceof Error ? e.message : String(e) });
     }
+  }
+
+  if (bloqueada) {
+    return (
+      <aside className="rounded-lg border border-border bg-card">
+        <h2 className="border-b border-border px-4 py-2.5 font-medium">Bilhete</h2>
+        <div className="p-2">
+          <AvisoContaBloqueada desde={conta.data?.bloqueio?.em} />
+        </div>
+      </aside>
+    );
   }
 
   return (
@@ -161,12 +184,18 @@ export function PainelBilhete() {
         </div>
       )}
 
-      {aviso && <AvisoAposta aviso={aviso} onFechar={() => setAviso(null)} />}
+      {aviso?.tipo === "bloqueada" ? (
+        <div className="p-2">
+          <AvisoContaBloqueada desde={conta.data?.bloqueio?.em} />
+        </div>
+      ) : (
+        aviso && <AvisoAposta aviso={aviso} onFechar={() => setAviso(null)} />
+      )}
     </aside>
   );
 }
 
-function AvisoAposta({ aviso, onFechar }: { aviso: Aviso; onFechar: () => void }) {
+function AvisoAposta({ aviso, onFechar }: { aviso: Exclude<Aviso, { tipo: "bloqueada" }>; onFechar: () => void }) {
   const estilo =
     aviso.tipo === "aceita"
       ? "border-emerald-500/40 bg-emerald-500/10"

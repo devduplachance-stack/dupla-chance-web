@@ -2,7 +2,9 @@
 
 import { useAuth } from "@/store/auth";
 import { formatoReais } from "@/lib/formatos";
-import { useSaldo } from "./api";
+import { useConta, useSaldo } from "./api";
+import { AvisoContaBloqueada, SeloEstadoConta } from "./componentes";
+import { contaBloqueada, ESTADO_ATIVA } from "./estado";
 
 /** Saldo do cliente logado. Credito e liberado pelo gerente (/gerencia), nao aqui. */
 export function PainelConta() {
@@ -21,13 +23,24 @@ export function PainelConta() {
 
 function ContaDoCliente({ clienteId, email }: { clienteId: string; email: string | null }) {
   const saldo = useSaldo(clienteId);
+  const conta = useConta(clienteId);
 
   return (
     <section className="rounded-lg border border-border bg-card">
       <div className="flex items-baseline justify-between border-b border-border px-4 py-2.5">
         <h2 className="font-medium">Conta</h2>
-        <span className="text-xs text-muted-foreground">{email ?? clienteId}</span>
+        <span className="flex items-center gap-2 text-xs text-muted-foreground">
+          {/* Selo so fora do normal (Pendente/Bloqueada); Ativa nao precisa chamar atencao. */}
+          {conta.data && conta.data.estado !== ESTADO_ATIVA && <SeloEstadoConta estado={conta.data.estado} />}
+          {email ?? clienteId}
+        </span>
       </div>
+
+      {contaBloqueada(conta.data) && (
+        <div className="px-4 pt-3">
+          <AvisoContaBloqueada desde={conta.data?.bloqueio?.em} />
+        </div>
+      )}
 
       <div className="px-4 py-3">
         <p className="text-xs text-muted-foreground">Saldo disponível</p>

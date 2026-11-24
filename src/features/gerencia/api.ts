@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { chaveBilhetes } from "@/features/bilhetes/api";
-import { chaveSaldo } from "@/features/conta/api";
+import { chaveConta, chaveSaldo } from "@/features/conta/api";
 import { api } from "@/lib/api/client";
 import type {
   ClienteResposta,
+  ContaResposta,
   LiberarCreditoRequest,
   LiquidacaoResposta,
   LiquidarRequest,
@@ -41,5 +42,35 @@ export function useLiquidarBilhete() {
         queryClient.invalidateQueries({ queryKey: chaveBilhetes }),
         queryClient.invalidateQueries({ queryKey: chaveSaldo(clienteId) }),
       ]),
+  });
+}
+
+/** Depois de bloquear/desbloquear: estado da conta e saldo do cliente atualizados. */
+function useAtualizarConta() {
+  const queryClient = useQueryClient();
+  return (clienteId: string) =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: chaveConta(clienteId) }),
+      queryClient.invalidateQueries({ queryKey: chaveSaldo(clienteId) }),
+    ]);
+}
+
+/** POST /api/carteira/{id}/bloquear (motivo obrigatorio). 400 sem motivo, 409 se ja bloqueada. */
+export function useBloquear() {
+  const atualizar = useAtualizarConta();
+  return useMutation({
+    mutationFn: ({ clienteId, motivo }: { clienteId: string; motivo: string }) =>
+      api<ContaResposta>(`/api/carteira/${clienteId}/bloquear`, { method: "POST", json: { motivo } }),
+    onSettled: (_, __, { clienteId }) => atualizar(clienteId),
+  });
+}
+
+/** POST /api/carteira/{id}/desbloquear (Bloqueada -> Ativa). 409 se a conta nao esta bloqueada. */
+export function useDesbloquear() {
+  const atualizar = useAtualizarConta();
+  return useMutation({
+    mutationFn: ({ clienteId }: { clienteId: string }) =>
+      api<ContaResposta>(`/api/carteira/${clienteId}/desbloquear`, { method: "POST", json: {} }),
+    onSettled: (_, __, { clienteId }) => atualizar(clienteId),
   });
 }

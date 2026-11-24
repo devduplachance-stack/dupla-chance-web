@@ -1,0 +1,94 @@
+import type { ClienteResposta, EventoAuditoriaResposta } from "@/lib/api/tipos";
+import { formatoReais } from "@/lib/formatos";
+
+// Como a trilha de auditoria aparece na tela, e como os filtros viram a consulta.
+
+/** Acoes validas (AcaoAuditoria no backend), com rotulo e cor. A ordem e a do dropdown. */
+export const ACOES = [
+  { valor: "CreditoLiberado", rotulo: "Crédito liberado", cor: "bg-emerald-500/15 text-emerald-300" },
+  { valor: "BilheteLiquidado", rotulo: "Bilhete liquidado", cor: "bg-sky-500/15 text-sky-300" },
+  { valor: "ContaBloqueada", rotulo: "Conta bloqueada", cor: "bg-rose-500/15 text-rose-300" },
+  { valor: "ContaDesbloqueada", rotulo: "Conta desbloqueada", cor: "bg-amber-500/15 text-amber-300" },
+] as const;
+
+export type Acao = (typeof ACOES)[number]["valor"];
+
+export function rotuloDaAcao(acao: string): string {
+  return ACOES.find((a) => a.valor === acao)?.rotulo ?? acao;
+}
+
+export function corDaAcao(acao: string): string {
+  return ACOES.find((a) => a.valor === acao)?.cor ?? "bg-muted text-muted-foreground";
+}
+
+/** Valor monetario dos detalhes (texto invariante "200.00") em reais; invalido volta como veio. */
+function reais(valor: string | null | undefined): string {
+  const n = Number(valor);
+  return valor != null && valor !== "" && Number.isFinite(n) ? formatoReais.format(n) : (valor ?? "–");
+}
+
+/**
+ * Detalhes legiveis por tipo de acao:
+ * - CreditoLiberado: "R$ 200,00"
+ * - BilheteLiquidado: "Ganho, prêmio R$ 92,50" (o bilheteId vai a parte, na tela)
+ * - ContaBloqueada: o motivo
+ * - ContaDesbloqueada: "—", ou o motivo se o gerente informou um (e opcional)
+ * Acao desconhecida: os pares chave: valor.
+ */
+export function detalhesLegiveis(evento: Pick<EventoAuditoriaResposta, "acao" | "detalhes">): string {
+  const d = evento.detalhes;
+  switch (evento.acao) {
+    case "CreditoLiberado":
+      return reais(d.valor);
+    case "BilheteLiquidado":
+      return `${d.resultado ?? "–"}, prêmio ${reais(d.premioCreditado)}`;
+    case "ContaBloqueada":
+      return d.motivo || "–";
+    case "ContaDesbloqueada":
+      return d.motivo || "—";
+    default:
+      return Object.entries(d)
+        .map(([k, v]) => `${k}: ${v ?? "–"}`)
+        .join(" · ");
+  }
+}
+
+/** Nome do cliente pela lista ja carregada; sem cliente, "–"; fora da lista, o proprio id. */
+export function nomeDoCliente(clienteId: string | null | undefined, clientes: readonly ClienteResposta[] | undefined): string {
+  if (!clienteId) return "–";
+  const alvo = clienteId.toLowerCase();
+  return clientes?.find((c) => c.clientId.toLowerCase() === alvo)?.nome ?? clienteId;
+}
+
+/** "Gerente · você" para o proprio usuario; senao "Admin · <id>". */
+export function rotuloDoAtor(evento: Pick<EventoAuditoriaResposta, "atorPerfil" | "atorUsuarioId">, eu: string | undefined): string {
+  return `${evento.atorPerfil} · ${evento.atorUsuarioId === eu ? "você" : evento.atorUsuarioId}`;
+}
+
+/** Filtros da tela. De/Ate sao datas (AAAA-MM-DD) no calendario de Brasilia. */
+export type FiltroAuditoria = {
+  acao: Acao | "";
+  clienteId: string;
+  de: string;
+  ate: string;
+  limite: number;
+};
+
+export const FILTRO_INICIAL: FiltroAuditoria = { acao: "", clienteId: "", de: "", ate: "", limite: 200 };
+
+// Brasilia e UTC-3 sem horario de verao desde 2019 (igual ao backend).
+const OFFSET_BRASILIA = "-03:00";
+
+/**
+ * Query string de GET /api/auditoria. O periodo cobre os dias inteiros em Brasilia: "de" a partir
+ * de 00:00 e "ate" ate 23:59:59.999 do dia escolhido. Filtro vazio nao vai.
+ */
+export function montarConsultaAuditoria(f: FiltroAuditoria): string {
+  const q = new URLSearchParams();
+  if (f.acao) q.set("acao", f.acao);
+  if (f.clienteId) q.set("clienteId", f.clienteId);
+  if (f.de) q.set("de", `${f.de}T00:00:00${OFFSET_BRASILIA}`);
+  if (f.ate) q.set("ate", `${f.ate}T23:59:59.999${OFFSET_BRASILIA}`);
+  q.set("limite", String(f.limite));
+  return q.toString();
+}

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
-import type { PerfilClienteResposta, SaldoResposta } from "@/lib/api/tipos";
+import type { ContaResposta, PerfilClienteResposta, SaldoResposta } from "@/lib/api/tipos";
 
 export const chaveSaldo = (clienteId: string) => ["carteira", clienteId, "saldo"] as const;
 
@@ -18,5 +18,19 @@ export function useMeuPerfil() {
   return useQuery({
     queryKey: chaveMeuPerfil,
     queryFn: () => api<PerfilClienteResposta>("/api/identidade/eu"),
+  });
+}
+
+export const chaveConta = (clienteId: string) => ["carteira", clienteId, "conta"] as const;
+
+/**
+ * GET /api/carteira/{clienteId}/conta: estado (Ativa/Pendente/Bloqueada). O backend so manda
+ * motivo e quem bloqueou para Gerente/Admin. Sem clienteId (Gerente/Admin em /jogos), nao busca.
+ */
+export function useConta(clienteId: string | null) {
+  return useQuery({
+    queryKey: chaveConta(clienteId ?? ""),
+    queryFn: () => api<ContaResposta>(`/api/carteira/${clienteId}/conta`),
+    enabled: clienteId !== null,
   });
 }

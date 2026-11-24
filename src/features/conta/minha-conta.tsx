@@ -2,7 +2,9 @@
 
 import { useSair } from "@/features/identidade/use-sair";
 import { formatarData, formatarDataHora, formatoReais, mascararCpf } from "@/lib/formatos";
-import { useMeuPerfil, useSaldo } from "./api";
+import { useConta, useMeuPerfil, useSaldo } from "./api";
+import { AvisoContaBloqueada, SeloEstadoConta } from "./componentes";
+import { contaBloqueada } from "./estado";
 
 /** Minha conta: dados do cadastro (GET /api/identidade/eu), saldo e Sair. So para Cliente. */
 export function MinhaConta() {
@@ -44,13 +46,22 @@ export function MinhaConta() {
 
 function Saldo({ clienteId }: { clienteId: string }) {
   const saldo = useSaldo(clienteId);
+  const conta = useConta(clienteId);
   return (
-    <section className="rounded-lg border border-border bg-card px-4 py-3">
-      <p className="text-xs text-muted-foreground">Saldo disponível</p>
-      <p className="font-mono text-2xl font-semibold tabular-nums">
-        {saldo.isPending ? "…" : saldo.isError ? "–" : formatoReais.format(saldo.data.saldo)}
-      </p>
-      {saldo.isError && <p className="mt-1 text-xs text-destructive">{saldo.error.message}</p>}
+    <section className="space-y-3 rounded-lg border border-border bg-card px-4 py-3">
+      {conta.data && (
+        <p className="flex items-center gap-2 text-xs text-muted-foreground">
+          Situação da conta <SeloEstadoConta estado={conta.data.estado} />
+        </p>
+      )}
+      {contaBloqueada(conta.data) && <AvisoContaBloqueada desde={conta.data?.bloqueio?.em} />}
+      <div>
+        <p className="text-xs text-muted-foreground">Saldo disponível</p>
+        <p className="font-mono text-2xl font-semibold tabular-nums">
+          {saldo.isPending ? "…" : saldo.isError ? "–" : formatoReais.format(saldo.data.saldo)}
+        </p>
+        {saldo.isError && <p className="mt-1 text-xs text-destructive">{saldo.error.message}</p>}
+      </div>
     </section>
   );
 }

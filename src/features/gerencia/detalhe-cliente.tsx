@@ -15,6 +15,7 @@ import type { BilheteResposta, ClienteResposta } from "@/lib/api/tipos";
 import { formatarDataHora, formatoReais, mascararCpf } from "@/lib/formatos";
 import { useLiberarCredito, useLiquidarBilhete } from "./api";
 import { bilhetesDoCliente, montarLiquidacao, type ResultadoSelecao } from "./bilhetes";
+import { EstadoContaGerencia } from "./estado-conta";
 
 /** Detalhe do cliente selecionado: saldo, liberar credito e bilhetes (com liquidacao). */
 export function DetalheCliente({ cliente }: { cliente: ClienteResposta }) {
@@ -26,6 +27,7 @@ export function DetalheCliente({ cliente }: { cliente: ClienteResposta }) {
           {cliente.email} · CPF {mascararCpf(cliente.cpf)} · cadastro em {formatarDataHora(cliente.cadastradoEm)}
         </p>
       </section>
+      <EstadoContaGerencia clienteId={cliente.clientId} />
       <SaldoECredito clienteId={cliente.clientId} />
       <BilhetesDoCliente clienteId={cliente.clientId} />
     </div>

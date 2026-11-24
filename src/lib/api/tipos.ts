@@ -25,3 +25,9 @@ export type BilheteSelecaoResposta = Schemas["BilheteSelecaoResposta"];
 export type LiquidarRequest = Schemas["LiquidarRequest"];
 export type LiquidacaoResposta = Schemas["LiquidacaoResposta"];
 export type PerfilClienteResposta = Schemas["PerfilClienteResposta"];
+
+export type ContaResposta = Schemas["ContaResposta"];
+export type BloqueioResposta = Schemas["BloqueioResposta"];
+export type MotivoRequest = Schemas["MotivoRequest"];
+
+export type EventoAuditoriaResposta = Schemas["EventoAuditoriaResposta"];

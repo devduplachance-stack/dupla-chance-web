@@ -12,10 +12,9 @@ export function PainelGerencia() {
   return (
     <main className="mx-auto grid w-full max-w-6xl flex-1 gap-6 px-4 py-6 lg:grid-cols-2">
       <div className="min-w-0">
-        <h1 className="mb-4 text-lg font-semibold">Gerência</h1>
         <ListaClientes selecionado={selecionado?.clientId ?? null} onSelecionar={setSelecionado} />
       </div>
-      <div className="min-w-0 lg:pt-11">
+      <div className="min-w-0">
         {selecionado ? (
           <DetalheCliente key={selecionado.clientId} cliente={selecionado} />
         ) : (
