@@ -94,9 +94,25 @@ describe("nomeDoCliente", () => {
 });
 
 describe("rotuloDoAtor", () => {
-  it("'você' para o proprio usuario, o id para os outros", () => {
-    expect(rotuloDoAtor({ atorPerfil: "Gerente", atorUsuarioId: GERENTE }, GERENTE)).toBe("Gerente · você");
-    expect(rotuloDoAtor({ atorPerfil: "Admin", atorUsuarioId: ADMIN }, GERENTE)).toBe(`Admin · ${ADMIN}`);
+  it("perfil + 'você' para o proprio usuario, mesmo com e-mail", () => {
+    expect(rotuloDoAtor({ atorPerfil: "Gerente", atorUsuarioId: GERENTE, atorEmail: "gerente@duplachance.dev" }, GERENTE)).toEqual({
+      texto: "Gerente · você",
+      tipo: "voce",
+    });
+  });
+
+  it("perfil + e-mail para os outros", () => {
+    expect(rotuloDoAtor({ atorPerfil: "Admin", atorUsuarioId: ADMIN, atorEmail: "admin@duplachance.dev" }, GERENTE)).toEqual({
+      texto: "Admin · admin@duplachance.dev",
+      tipo: "email",
+    });
+  });
+
+  it("evento antigo sem e-mail: perfil + id", () => {
+    expect(rotuloDoAtor({ atorPerfil: "Admin", atorUsuarioId: ADMIN, atorEmail: null }, GERENTE)).toEqual({
+      texto: `Admin · ${ADMIN}`,
+      tipo: "id",
+    });
   });
 });
 

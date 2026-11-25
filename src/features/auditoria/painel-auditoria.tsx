@@ -115,6 +115,11 @@ export function PainelAuditoria() {
   );
 }
 
+function Ator({ evento, eu }: { evento: EventoAuditoriaResposta; eu: string | undefined }) {
+  const ator = rotuloDoAtor(evento, eu);
+  return <span className={ator.tipo === "id" ? "font-mono break-all" : "break-all"}>{ator.texto}</span>;
+}
+
 const estiloCampo = "rounded-md border border-border bg-muted/40 px-2 py-1.5 text-foreground";
 
 function Filtro({ rotulo, children }: { rotulo: string; children: React.ReactNode }) {
@@ -155,7 +160,7 @@ function TabelaAuditoria({
                 <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${corDaAcao(e.acao)}`}>{rotuloDaAcao(e.acao)}</span>
               </td>
               <td className="px-4 py-2 text-xs">
-                <span className={e.atorUsuarioId === eu ? "" : "font-mono break-all"}>{rotuloDoAtor(e, eu)}</span>
+                <Ator evento={e} eu={eu} />
               </td>
               <td className="px-4 py-2">{nomeDoCliente(e.clienteId, clientes)}</td>
               <td className="px-4 py-2">

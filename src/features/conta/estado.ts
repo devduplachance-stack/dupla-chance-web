@@ -37,19 +37,22 @@ export function contaBloqueada(conta: Pick<ContaResposta, "estado"> | undefined)
 
 /**
  * Detalhes do bloqueio a exibir, pelo que a API mandou: para Gerente/Admin vem motivo e quem
- * bloqueou; para o cliente esses campos vem nulos e simplesmente nao aparecem. Sem bloqueio
- * manual registrado (ex.: bloqueio por pendencia vencida), so a data falta.
+ * bloqueou (id e e-mail; o e-mail falta em registros antigos); para o cliente esses campos vem
+ * nulos e simplesmente nao aparecem. Sem bloqueio manual registrado (ex.: bloqueio por
+ * pendencia vencida), so a data falta.
  */
 export function detalhesDoBloqueio(conta: ContaResposta): {
   em: string | null;
   motivo: string | null;
   bloqueadoPor: string | null;
+  bloqueadoPorEmail: string | null;
 } | null {
   if (!contaBloqueada(conta)) return null;
   return {
     em: conta.bloqueio?.em ?? null,
     motivo: conta.bloqueio?.motivo ?? null,
     bloqueadoPor: conta.bloqueio?.bloqueadoPor ?? null,
+    bloqueadoPorEmail: conta.bloqueio?.bloqueadoPorEmail ?? null,
   };
 }
 

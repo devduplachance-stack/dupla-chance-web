@@ -1063,6 +1063,7 @@ export interface components {
             motivo?: string | null;
             /** Format: uuid */
             bloqueadoPor?: string | null;
+            bloqueadoPorEmail?: string | null;
         };
         ClienteResposta: {
             /** Format: uuid */
@@ -1109,6 +1110,7 @@ export interface components {
             acao: string;
             /** Format: uuid */
             atorUsuarioId: string;
+            atorEmail?: string | null;
             atorPerfil: string;
             /** Format: uuid */
             clienteId?: string | null;

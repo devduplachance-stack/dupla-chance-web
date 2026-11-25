@@ -1,4 +1,5 @@
 import type { ClienteResposta, EventoAuditoriaResposta } from "@/lib/api/tipos";
+import { quemFez, type QuemFez } from "@/lib/auth/perfis";
 import { formatoReais } from "@/lib/formatos";
 
 // Como a trilha de auditoria aparece na tela, e como os filtros viram a consulta.
@@ -60,9 +61,16 @@ export function nomeDoCliente(clienteId: string | null | undefined, clientes: re
   return clientes?.find((c) => c.clientId.toLowerCase() === alvo)?.nome ?? clienteId;
 }
 
-/** "Gerente · você" para o proprio usuario; senao "Admin · <id>". */
-export function rotuloDoAtor(evento: Pick<EventoAuditoriaResposta, "atorPerfil" | "atorUsuarioId">, eu: string | undefined): string {
-  return `${evento.atorPerfil} · ${evento.atorUsuarioId === eu ? "você" : evento.atorUsuarioId}`;
+/**
+ * Ator da auditoria: "Gerente · você" para o proprio usuario; senao "Admin · <e-mail>"; o id so se
+ * o evento nao tiver e-mail (registros antigos). Devolve tambem o tipo, para a tela estilizar o id.
+ */
+export function rotuloDoAtor(
+  evento: Pick<EventoAuditoriaResposta, "atorPerfil" | "atorUsuarioId" | "atorEmail">,
+  eu: string | undefined,
+): QuemFez {
+  const quem = quemFez(evento.atorUsuarioId, evento.atorEmail, eu) ?? { texto: "–", tipo: "id" as const };
+  return { ...quem, texto: `${evento.atorPerfil} · ${quem.texto}` };
 }
 
 /** Filtros da tela. De/Ate sao datas (AAAA-MM-DD) no calendario de Brasilia. */

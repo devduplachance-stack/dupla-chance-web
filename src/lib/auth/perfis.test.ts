@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { linksDoPerfil, rotaInicial } from "./perfis";
+import { linksDoPerfil, quemFez, rotaInicial } from "./perfis";
 
 describe("linksDoPerfil", () => {
   it("Cliente: Jogos, Minhas apostas, Minha conta", () => {
@@ -21,5 +21,32 @@ describe("rotaInicial", () => {
     expect(rotaInicial("Gerente")).toBe("/gerencia");
     expect(rotaInicial("Admin")).toBe("/gerencia");
     expect(rotaInicial(undefined)).toBe("/login");
+  });
+});
+
+describe("quemFez (e-mail -> você -> id)", () => {
+  const EU = "7f120793-45de-4488-8877-b059e96703bb";
+  const OUTRO = "1b2c3d4e-0000-4000-8000-000000000002";
+
+  it("outro usuario com e-mail: o e-mail", () => {
+    expect(quemFez(OUTRO, "admin@duplachance.dev", EU)).toEqual({ texto: "admin@duplachance.dev", tipo: "email" });
+  });
+
+  it("o proprio usuario logado: 'você', mesmo havendo e-mail", () => {
+    expect(quemFez(EU, "gerente@duplachance.dev", EU)).toEqual({ texto: "você", tipo: "voce" });
+    expect(quemFez(EU, null, EU)).toEqual({ texto: "você", tipo: "voce" });
+  });
+
+  it("sem e-mail (registro antigo): o id, como ultimo recurso", () => {
+    expect(quemFez(OUTRO, null, EU)).toEqual({ texto: OUTRO, tipo: "id" });
+    expect(quemFez(OUTRO, "   ", EU)).toEqual({ texto: OUTRO, tipo: "id" });
+  });
+
+  it("sem usuario logado conhecido: nunca 'você'", () => {
+    expect(quemFez(OUTRO, "admin@duplachance.dev", undefined)).toEqual({ texto: "admin@duplachance.dev", tipo: "email" });
+  });
+
+  it("sem id nem e-mail: null", () => {
+    expect(quemFez(null, null, EU)).toBeNull();
   });
 });

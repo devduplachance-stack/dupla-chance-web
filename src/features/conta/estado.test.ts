@@ -11,13 +11,13 @@ const bloqueadaVistaPelaGestao: ContaResposta = {
   clienteId: CLIENTE,
   estado: "Bloqueada",
   podeApostar: false,
-  bloqueio: { em: EM, motivo: "conferencia de documentos", bloqueadoPor: GERENTE },
+  bloqueio: { em: EM, motivo: "conferencia de documentos", bloqueadoPor: GERENTE, bloqueadoPorEmail: "gerente@duplachance.dev" },
 };
 const bloqueadaVistaPeloCliente: ContaResposta = {
   clienteId: CLIENTE,
   estado: "Bloqueada",
   podeApostar: false,
-  bloqueio: { em: EM, motivo: null, bloqueadoPor: null },
+  bloqueio: { em: EM, motivo: null, bloqueadoPor: null, bloqueadoPorEmail: null },
 };
 
 describe("corDoEstado e rotuloDoEstado", () => {
@@ -45,11 +45,17 @@ describe("detalhesDoBloqueio (visibilidade pelo que a API manda)", () => {
       em: EM,
       motivo: "conferencia de documentos",
       bloqueadoPor: GERENTE,
+      bloqueadoPorEmail: "gerente@duplachance.dev",
     });
   });
 
   it("cliente ve so a data: motivo e quem ficam de fora", () => {
-    expect(detalhesDoBloqueio(bloqueadaVistaPeloCliente)).toEqual({ em: EM, motivo: null, bloqueadoPor: null });
+    expect(detalhesDoBloqueio(bloqueadaVistaPeloCliente)).toEqual({
+      em: EM,
+      motivo: null,
+      bloqueadoPor: null,
+      bloqueadoPorEmail: null,
+    });
   });
 
   it("bloqueio sem registro manual (pendencia vencida): sem data", () => {
@@ -57,6 +63,7 @@ describe("detalhesDoBloqueio (visibilidade pelo que a API manda)", () => {
       em: null,
       motivo: null,
       bloqueadoPor: null,
+      bloqueadoPorEmail: null,
     });
   });
 

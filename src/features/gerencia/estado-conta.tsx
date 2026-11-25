@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useConta } from "@/features/conta/api";
 import { SeloEstadoConta } from "@/features/conta/componentes";
 import { contaBloqueada, detalhesDoBloqueio } from "@/features/conta/estado";
+import { quemFez } from "@/lib/auth/perfis";
 import { formatarDataHora } from "@/lib/formatos";
 import { useAuth } from "@/store/auth";
 import { useBloquear, useDesbloquear } from "./api";
@@ -21,6 +22,7 @@ export function EstadoContaGerencia({ clienteId }: { clienteId: string }) {
   // Erro da ultima acao (400 motivo faltando, 409 ja bloqueada / nao bloqueada): mensagem da API.
   const erro = bloquear.error ?? desbloquear.error;
   const detalhes = conta.data ? detalhesDoBloqueio(conta.data) : null;
+  const bloqueadoPor = detalhes ? quemFez(detalhes.bloqueadoPor, detalhes.bloqueadoPorEmail, eu) : null;
 
   function limparErros() {
     bloquear.reset();
@@ -74,10 +76,10 @@ export function EstadoContaGerencia({ clienteId }: { clienteId: string }) {
               <dd className="whitespace-pre-wrap">{detalhes.motivo}</dd>
             </>
           )}
-          {detalhes.bloqueadoPor && (
+          {bloqueadoPor && (
             <>
               <dt className="text-muted-foreground">Bloqueado por</dt>
-              <dd className="font-mono">{detalhes.bloqueadoPor === eu ? "você" : detalhes.bloqueadoPor}</dd>
+              <dd className={bloqueadoPor.tipo === "id" ? "font-mono break-all" : "break-all"}>{bloqueadoPor.texto}</dd>
             </>
           )}
         </dl>
