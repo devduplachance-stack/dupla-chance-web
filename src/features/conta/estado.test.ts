@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { ContaResposta } from "@/lib/api/tipos";
-import { contaBloqueada, corDoEstado, detalhesDoBloqueio, mensagemContaBloqueada, rotuloDoEstado } from "./estado";
+import {
+  contaBloqueada,
+  corDoEstado,
+  detalhesDoBloqueio,
+  mensagemContaBloqueada,
+  podeQuitarPendencia,
+  rotuloDoEstado,
+} from "./estado";
 
 const CLIENTE = "9d351f8c-6ab4-4576-ae54-4adcafe725ab";
 const GERENTE = "7f120793-45de-4488-8877-b059e96703bb";
@@ -81,5 +88,19 @@ describe("mensagemContaBloqueada", () => {
 
   it("sem data conhecida", () => {
     expect(mensagemContaBloqueada(null)).toBe("Sua conta está bloqueada. Procure seu gerente.");
+  });
+});
+
+describe("podeQuitarPendencia (botao 'Quitar pendência')", () => {
+  it("so aparece com a conta Pendente", () => {
+    expect(podeQuitarPendencia({ estado: "Pendente" })).toBe(true);
+  });
+
+  it.each(["Ativa", "Bloqueada", "Desconhecido"])("nao aparece com a conta %s", (estado) => {
+    expect(podeQuitarPendencia({ estado })).toBe(false);
+  });
+
+  it("nao aparece enquanto a conta nao carregou", () => {
+    expect(podeQuitarPendencia(undefined)).toBe(false);
   });
 });

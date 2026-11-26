@@ -50,3 +50,13 @@ describe("quemFez (e-mail -> você -> id)", () => {
     expect(quemFez(null, null, EU)).toBeNull();
   });
 });
+
+describe("quemFez com o Sistema", () => {
+  it("o id fixo do Sistema aparece como 'Sistema', antes do e-mail", () => {
+    expect(quemFez("5157e3a0-0000-4000-8000-000000000001", "sistema@duplachance", "outro")).toEqual({
+      texto: "Sistema",
+      tipo: "sistema",
+    });
+    expect(quemFez("5157E3A0-0000-4000-8000-000000000001", null, undefined)?.texto).toBe("Sistema");
+  });
+});

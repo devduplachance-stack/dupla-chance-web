@@ -26,18 +26,26 @@ export function rotaInicial(perfil: Perfil | null | undefined): string {
 }
 
 /** Como mostrar quem fez uma acao. tipo "id" so quando nao ha nada melhor (a tela usa fonte mono). */
-export type QuemFez = { texto: string; tipo: "voce" | "email" | "id" };
+export type QuemFez = { texto: string; tipo: "sistema" | "voce" | "email" | "id" };
 
 /**
- * Quem fez (auditoria, "bloqueado por"): o proprio usuario logado aparece como "você"; os outros,
- * pelo e-mail gravado no momento da acao; o id so como ultimo recurso (registros antigos, sem
- * e-mail). Sem id nem e-mail: null.
+ * Ator das acoes automaticas (fechamento semanal, bloqueio por pendencia vencida). Id e perfil
+ * fixos no backend (Ator.Sistema em DuplaChance.Seguranca); nenhum usuario tem esse perfil.
+ */
+export const PERFIL_SISTEMA = "Sistema";
+export const ID_SISTEMA = "5157e3a0-0000-4000-8000-000000000001";
+
+/**
+ * Quem fez (auditoria, "bloqueado por"): acao automatica aparece como "Sistema"; o proprio usuario
+ * logado como "você"; os outros, pelo e-mail gravado no momento da acao; o id so como ultimo
+ * recurso (registros antigos, sem e-mail). Sem id nem e-mail: null.
  */
 export function quemFez(
   usuarioId: string | null | undefined,
   email: string | null | undefined,
   eu: string | null | undefined,
 ): QuemFez | null {
+  if (usuarioId?.toLowerCase() === ID_SISTEMA) return { texto: PERFIL_SISTEMA, tipo: "sistema" };
   if (usuarioId && eu && usuarioId === eu) return { texto: "você", tipo: "voce" };
   if (email && email.trim()) return { texto: email.trim(), tipo: "email" };
   if (usuarioId) return { texto: usuarioId, tipo: "id" };

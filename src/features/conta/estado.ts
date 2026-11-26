@@ -36,6 +36,14 @@ export function contaBloqueada(conta: Pick<ContaResposta, "estado"> | undefined)
 }
 
 /**
+ * O gerente so quita pendencia de conta Pendente (o Pix caiu dentro do prazo). Ativa nao tem o que
+ * quitar; Bloqueada (pendencia vencida) volta pelo desbloqueio manual.
+ */
+export function podeQuitarPendencia(conta: Pick<ContaResposta, "estado"> | undefined): boolean {
+  return conta?.estado === ESTADO_PENDENTE;
+}
+
+/**
  * Detalhes do bloqueio a exibir, pelo que a API mandou: para Gerente/Admin vem motivo e quem
  * bloqueou (id e e-mail; o e-mail falta em registros antigos); para o cliente esses campos vem
  * nulos e simplesmente nao aparecem. Sem bloqueio manual registrado (ex.: bloqueio por

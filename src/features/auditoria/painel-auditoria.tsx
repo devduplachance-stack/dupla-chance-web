@@ -117,6 +117,12 @@ export function PainelAuditoria() {
 
 function Ator({ evento, eu }: { evento: EventoAuditoriaResposta; eu: string | undefined }) {
   const ator = rotuloDoAtor(evento, eu);
+  if (ator.tipo === "sistema")
+    return (
+      <span className="italic text-muted-foreground" title={evento.atorEmail ?? undefined}>
+        {ator.texto}
+      </span>
+    );
   return <span className={ator.tipo === "id" ? "font-mono break-all" : "break-all"}>{ator.texto}</span>;
 }
 

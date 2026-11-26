@@ -23,11 +23,14 @@ describe("rotulo e cor por acao", () => {
       "Bilhete liquidado",
       "Conta bloqueada",
       "Conta desbloqueada",
+      "Fechamento da semana",
+      "Pendência quitada",
     ]);
     expect(corDaAcao("CreditoLiberado")).toContain("emerald");
     expect(corDaAcao("BilheteLiquidado")).toContain("sky");
     expect(corDaAcao("ContaBloqueada")).toContain("rose");
     expect(corDaAcao("ContaDesbloqueada")).toContain("amber");
+    expect(corDaAcao("FechamentoSemana")).toContain("violet");
     expect(new Set(ACOES.map((a) => a.cor)).size).toBe(ACOES.length);
   });
 
@@ -137,5 +140,87 @@ describe("montarConsultaAuditoria", () => {
     expect(q.get("de")).toBe("2026-11-20T00:00:00-03:00");
     expect(q.get("ate")).toBe("2026-11-24T23:59:59.999-03:00");
     expect(q.get("limite")).toBe("50");
+  });
+});
+
+describe("FechamentoSemana", () => {
+  it("rotulo legivel, cor propria e opcao no dropdown do filtro", () => {
+    expect(rotuloDaAcao("FechamentoSemana")).toBe("Fechamento da semana");
+    expect(corDaAcao("FechamentoSemana")).toBe("bg-violet-500/15 text-violet-300");
+    expect(ACOES.map((a) => a.valor)).toContain("FechamentoSemana");
+    expect(new URLSearchParams(montarConsultaAuditoria({ ...FILTRO_INICIAL, acao: "FechamentoSemana" })).get("acao")).toBe(
+      "FechamentoSemana",
+    );
+  });
+
+  it("cliente ficou devendo: resultado, pendencia e estado final", () => {
+    expect(
+      detalhesLegiveis({
+        acao: "FechamentoSemana",
+        detalhes: { resultado: "-40.00", aPagar: "0.00", somaAbertos: "0.00", pendencia: "40.00", estadoFinal: "Pendente" },
+      }),
+    ).toBe(`Resultado ${formatoReais.format(-40)} · pendência ${formatoReais.format(40)} · Pendente`);
+  });
+
+  it("casa paga: resultado, a pagar e estado final", () => {
+    expect(
+      detalhesLegiveis({ acao: "FechamentoSemana", detalhes: { resultado: "120.00", aPagar: "120.00", estadoFinal: "Ativa" } }),
+    ).toBe(`Resultado ${formatoReais.format(120)} · a pagar ${formatoReais.format(120)} · Ativa`);
+  });
+
+  it("semana zerada: nada a acertar", () => {
+    expect(detalhesLegiveis({ acao: "FechamentoSemana", detalhes: { resultado: "0.00", aPagar: "0.00", estadoFinal: "Ativa" } })).toBe(
+      `Resultado ${formatoReais.format(0)} · a pagar ${formatoReais.format(0)} · Ativa`,
+    );
+  });
+});
+
+describe("ator Sistema", () => {
+  const SISTEMA = "5157e3a0-0000-4000-8000-000000000001";
+
+  it("aparece so como 'Sistema', sem 'você' nem id", () => {
+    expect(rotuloDoAtor({ atorPerfil: "Sistema", atorUsuarioId: SISTEMA, atorEmail: "sistema@duplachance" }, GERENTE)).toEqual({
+      texto: "Sistema",
+      tipo: "sistema",
+    });
+    // Mesmo que o usuario logado tivesse o mesmo id (nao tem), continua "Sistema".
+    expect(rotuloDoAtor({ atorPerfil: "Sistema", atorUsuarioId: SISTEMA, atorEmail: null }, SISTEMA).texto).toBe("Sistema");
+  });
+
+  it("bloqueio automatico por pendencia vencida: ContaBloqueada com ator Sistema e o motivo", () => {
+    const evento = {
+      acao: "ContaBloqueada",
+      atorPerfil: "Sistema",
+      atorUsuarioId: SISTEMA,
+      atorEmail: "sistema@duplachance",
+      detalhes: { motivo: "pendência vencida", estadoAnterior: "Pendente", pendencia: "40.00" },
+    };
+    expect(rotuloDaAcao(evento.acao)).toBe("Conta bloqueada");
+    expect(rotuloDoAtor(evento, GERENTE).texto).toBe("Sistema");
+    expect(detalhesLegiveis(evento)).toBe("pendência vencida");
+  });
+});
+
+describe("PendenciaQuitada", () => {
+  it("rotulo legivel, cor propria e opcao no filtro", () => {
+    expect(rotuloDaAcao("PendenciaQuitada")).toBe("Pendência quitada");
+    expect(corDaAcao("PendenciaQuitada")).toBe("bg-teal-500/15 text-teal-300");
+    expect(ACOES.map((a) => a.valor)).toContain("PendenciaQuitada");
+    expect(new URLSearchParams(montarConsultaAuditoria({ ...FILTRO_INICIAL, acao: "PendenciaQuitada" })).get("acao")).toBe(
+      "PendenciaQuitada",
+    );
+  });
+
+  it("detalhes: valor quitado e estado anterior", () => {
+    expect(
+      detalhesLegiveis({
+        acao: "PendenciaQuitada",
+        detalhes: { valor: "40.00", pendencias: "1", quitadaEm: "2026-11-25T23:06:27Z", estadoAnterior: "Pendente" },
+      }),
+    ).toBe(`${formatoReais.format(40)} quitados · conta estava Pendente`);
+  });
+
+  it("sem estado anterior: so o valor", () => {
+    expect(detalhesLegiveis({ acao: "PendenciaQuitada", detalhes: { valor: "15.50" } })).toBe(`${formatoReais.format(15.5)} quitados`);
   });
 });

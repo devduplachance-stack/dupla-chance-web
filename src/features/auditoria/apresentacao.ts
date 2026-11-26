@@ -1,5 +1,5 @@
 import type { ClienteResposta, EventoAuditoriaResposta } from "@/lib/api/tipos";
-import { quemFez, type QuemFez } from "@/lib/auth/perfis";
+import { PERFIL_SISTEMA, quemFez, type QuemFez } from "@/lib/auth/perfis";
 import { formatoReais } from "@/lib/formatos";
 
 // Como a trilha de auditoria aparece na tela, e como os filtros viram a consulta.
@@ -10,6 +10,8 @@ export const ACOES = [
   { valor: "BilheteLiquidado", rotulo: "Bilhete liquidado", cor: "bg-sky-500/15 text-sky-300" },
   { valor: "ContaBloqueada", rotulo: "Conta bloqueada", cor: "bg-rose-500/15 text-rose-300" },
   { valor: "ContaDesbloqueada", rotulo: "Conta desbloqueada", cor: "bg-amber-500/15 text-amber-300" },
+  { valor: "FechamentoSemana", rotulo: "Fechamento da semana", cor: "bg-violet-500/15 text-violet-300" },
+  { valor: "PendenciaQuitada", rotulo: "Pendência quitada", cor: "bg-teal-500/15 text-teal-300" },
 ] as const;
 
 export type Acao = (typeof ACOES)[number]["valor"];
@@ -34,6 +36,9 @@ function reais(valor: string | null | undefined): string {
  * - BilheteLiquidado: "Ganho, prêmio R$ 92,50" (o bilheteId vai a parte, na tela)
  * - ContaBloqueada: o motivo
  * - ContaDesbloqueada: "—", ou o motivo se o gerente informou um (e opcional)
+ * - FechamentoSemana: "Resultado R$ -40,00 · pendência R$ 40,00 · Pendente" (ou "a pagar R$ …"
+ *   quando o cliente ficou com saldo a receber, ou nada a acertar)
+ * - PendenciaQuitada: "R$ 40,00 quitados · conta estava Pendente"
  * Acao desconhecida: os pares chave: valor.
  */
 export function detalhesLegiveis(evento: Pick<EventoAuditoriaResposta, "acao" | "detalhes">): string {
@@ -47,6 +52,12 @@ export function detalhesLegiveis(evento: Pick<EventoAuditoriaResposta, "acao" | 
       return d.motivo || "–";
     case "ContaDesbloqueada":
       return d.motivo || "—";
+    case "PendenciaQuitada":
+      return [`${reais(d.valor)} quitados`, d.estadoAnterior && `conta estava ${d.estadoAnterior}`].filter(Boolean).join(" · ");
+    case "FechamentoSemana": {
+      const acerto = d.pendencia ? `pendência ${reais(d.pendencia)}` : `a pagar ${reais(d.aPagar)}`;
+      return [`Resultado ${reais(d.resultado)}`, acerto, d.estadoFinal].filter(Boolean).join(" · ");
+    }
     default:
       return Object.entries(d)
         .map(([k, v]) => `${k}: ${v ?? "–"}`)
@@ -62,13 +73,15 @@ export function nomeDoCliente(clienteId: string | null | undefined, clientes: re
 }
 
 /**
- * Ator da auditoria: "Gerente · você" para o proprio usuario; senao "Admin · <e-mail>"; o id so se
- * o evento nao tiver e-mail (registros antigos). Devolve tambem o tipo, para a tela estilizar o id.
+ * Ator da auditoria: "Sistema" nas acoes automaticas (sem "você" nem id); "Gerente · você" para o
+ * proprio usuario; senao "Admin · <e-mail>"; o id so se o evento nao tiver e-mail (registros
+ * antigos). Devolve tambem o tipo, para a tela estilizar o id.
  */
 export function rotuloDoAtor(
   evento: Pick<EventoAuditoriaResposta, "atorPerfil" | "atorUsuarioId" | "atorEmail">,
   eu: string | undefined,
 ): QuemFez {
+  if (evento.atorPerfil === PERFIL_SISTEMA) return { texto: PERFIL_SISTEMA, tipo: "sistema" };
   const quem = quemFez(evento.atorUsuarioId, evento.atorEmail, eu) ?? { texto: "–", tipo: "id" as const };
   return { ...quem, texto: `${evento.atorPerfil} · ${quem.texto}` };
 }

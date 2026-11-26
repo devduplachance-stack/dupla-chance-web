@@ -494,6 +494,79 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/carteira/{clienteId}/quitar-pendencia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    clienteId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["QuitarPendenciaRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["QuitacaoResposta"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErroCarteira"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErroCarteira"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/carteira/creditos": {
         parameters: {
             query?: never;
@@ -618,6 +691,59 @@ export interface paths {
                     content: {
                         "application/json": components["schemas"]["ErroCarteira"];
                     };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/fechamento/vencer-pendencias": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["VencerPendenciasRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VencimentoResposta"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
                 };
             };
         };
@@ -1228,6 +1354,21 @@ export interface components {
             /** Format: int64 */
             versao?: number | null;
         };
+        QuitacaoResposta: {
+            /** Format: uuid */
+            clienteId: string;
+            estado: string;
+            /** Format: double */
+            valorQuitado: number;
+            /** Format: int32 */
+            pendenciasQuitadas: number;
+            /** Format: date-time */
+            quitadaEm: string;
+        };
+        QuitarPendenciaRequest: {
+            /** Format: date-time */
+            agora?: string | null;
+        };
         SaldoResposta: {
             /** Format: uuid */
             clienteId: string;
@@ -1254,6 +1395,16 @@ export interface components {
             clientId?: string | null;
             /** Format: date-time */
             criadoEm: string;
+        };
+        VencerPendenciasRequest: {
+            /** Format: date-time */
+            agora?: string | null;
+        };
+        VencimentoResposta: {
+            /** Format: date-time */
+            agora: string;
+            /** Format: int32 */
+            pendenciasVencidas: number;
         };
     };
     responses: never;

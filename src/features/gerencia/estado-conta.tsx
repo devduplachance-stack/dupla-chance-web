@@ -3,30 +3,36 @@
 import { useState } from "react";
 import { useConta } from "@/features/conta/api";
 import { SeloEstadoConta } from "@/features/conta/componentes";
-import { contaBloqueada, detalhesDoBloqueio } from "@/features/conta/estado";
+import { contaBloqueada, detalhesDoBloqueio, podeQuitarPendencia } from "@/features/conta/estado";
 import { quemFez } from "@/lib/auth/perfis";
-import { formatarDataHora } from "@/lib/formatos";
+import { formatarDataHora, formatoReais } from "@/lib/formatos";
 import { useAuth } from "@/store/auth";
-import { useBloquear, useDesbloquear } from "./api";
+import { useBloquear, useDesbloquear, useQuitarPendencia } from "./api";
 
-/** Estado da conta do cliente, com bloquear (motivo obrigatorio) e desbloquear. So gestao. */
+/**
+ * Estado da conta do cliente, com bloquear (motivo obrigatorio), desbloquear e, com a conta
+ * Pendente, quitar a pendencia. So gestao.
+ */
 export function EstadoContaGerencia({ clienteId }: { clienteId: string }) {
   const conta = useConta(clienteId);
   const bloquear = useBloquear();
   const desbloquear = useDesbloquear();
+  const quitar = useQuitarPendencia();
   const eu = useAuth((s) => s.usuario?.usuarioId);
   const [bloqueando, setBloqueando] = useState(false);
   const [motivo, setMotivo] = useState("");
 
-  const ocupado = bloquear.isPending || desbloquear.isPending;
-  // Erro da ultima acao (400 motivo faltando, 409 ja bloqueada / nao bloqueada): mensagem da API.
-  const erro = bloquear.error ?? desbloquear.error;
+  const ocupado = bloquear.isPending || desbloquear.isPending || quitar.isPending;
+  // Erro da ultima acao (400 motivo faltando; 409 ja bloqueada, nao bloqueada ou sem pendencia a
+  // quitar): mensagem da API.
+  const erro = bloquear.error ?? desbloquear.error ?? quitar.error;
   const detalhes = conta.data ? detalhesDoBloqueio(conta.data) : null;
   const bloqueadoPor = detalhes ? quemFez(detalhes.bloqueadoPor, detalhes.bloqueadoPorEmail, eu) : null;
 
   function limparErros() {
     bloquear.reset();
     desbloquear.reset();
+    quitar.reset();
   }
 
   return (
@@ -38,7 +44,19 @@ export function EstadoContaGerencia({ clienteId }: { clienteId: string }) {
         {conta.data && <SeloEstadoConta estado={conta.data.estado} />}
 
         {conta.data && !bloqueando && (
-          <span className="ml-auto">
+          <span className="ml-auto flex gap-2">
+            {podeQuitarPendencia(conta.data) && (
+              <button
+                onClick={() => {
+                  limparErros();
+                  quitar.mutate({ clienteId });
+                }}
+                disabled={ocupado}
+                className="rounded-md bg-amber-600 px-3 py-1 text-sm font-medium text-white hover:bg-amber-500 disabled:opacity-40"
+              >
+                {quitar.isPending ? "Quitando…" : "Quitar pendência"}
+              </button>
+            )}
             {contaBloqueada(conta.data) ? (
               <button
                 onClick={() => {
@@ -135,6 +153,12 @@ export function EstadoContaGerencia({ clienteId }: { clienteId: string }) {
         </form>
       )}
 
+      {quitar.data && (
+        <p className="px-4 pb-3 text-xs text-emerald-400">
+          {quitar.data.pendenciasQuitadas > 1 ? `${quitar.data.pendenciasQuitadas} pendências quitadas` : "Pendência quitada"}:{" "}
+          {formatoReais.format(quitar.data.valorQuitado)}. Conta {quitar.data.estado}.
+        </p>
+      )}
       {erro && <p className="px-4 pb-3 text-xs text-destructive">{erro.message}</p>}
     </section>
   );

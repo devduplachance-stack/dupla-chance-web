@@ -5,6 +5,7 @@ import { api } from "@/lib/api/client";
 import type {
   ClienteResposta,
   ContaResposta,
+  QuitacaoResposta,
   LiberarCreditoRequest,
   LiquidacaoResposta,
   LiquidarRequest,
@@ -71,6 +72,19 @@ export function useDesbloquear() {
   return useMutation({
     mutationFn: ({ clienteId }: { clienteId: string }) =>
       api<ContaResposta>(`/api/carteira/${clienteId}/desbloquear`, { method: "POST", json: {} }),
+    onSettled: (_, __, { clienteId }) => atualizar(clienteId),
+  });
+}
+
+/**
+ * POST /api/carteira/{id}/quitar-pendencia: o Pix da pendencia caiu (Pendente -> Ativa). Nao leva
+ * valor: quita as pendencias abertas. 409 com a mensagem da API se nao houver o que quitar.
+ */
+export function useQuitarPendencia() {
+  const atualizar = useAtualizarConta();
+  return useMutation({
+    mutationFn: ({ clienteId }: { clienteId: string }) =>
+      api<QuitacaoResposta>(`/api/carteira/${clienteId}/quitar-pendencia`, { method: "POST", json: {} }),
     onSettled: (_, __, { clienteId }) => atualizar(clienteId),
   });
 }
