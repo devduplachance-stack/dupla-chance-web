@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { rotaInicial } from "@/lib/auth/perfis";
+import { destinoAposLogin } from "@/lib/auth/perfis";
 import { useAuth } from "@/store/auth";
 import { useEntrar } from "./api";
 import { BotaoEnviar, Campo, CartaoFormulario, MensagemErro } from "./campos";
-import { codigoTotpValido } from "./dois-fatores";
+import { codigoLoginValido, DICA_CODIGO_LOGIN, filtrarDigitacaoCodigo } from "./dois-fatores";
 
 type Etapa = { tipo: "senha" } | { tipo: "codigo"; aviso: string; erro: string | null };
 
@@ -20,15 +20,17 @@ export function FormularioLogin() {
   const entrar = useEntrar();
   // Perfil de quem esta logado (null sem sessao): define para onde ir.
   const perfil = useAuth((s) => (s.hidratado ? (s.usuario?.perfil ?? null) : null));
+  const deveAtivar2fa = useAuth((s) => s.deveAtivar2fa);
   const [login, setLogin] = useState("");
   const [senha, setSenha] = useState("");
   const [codigo, setCodigo] = useState("");
   const [etapa, setEtapa] = useState<Etapa>({ tipo: "senha" });
 
-  // Ja logado (ou acabou de entrar): Cliente vai para os jogos, Gerente/Admin para a gerencia.
+  // Ja logado (ou acabou de entrar): Cliente vai para os jogos, Gerente/Admin para a gerencia;
+  // Admin sem 2FA vai direto ativar o 2FA.
   useEffect(() => {
-    if (perfil) router.replace(rotaInicial(perfil));
-  }, [perfil, router]);
+    if (perfil) router.replace(destinoAposLogin(perfil, deveAtivar2fa));
+  }, [perfil, deveAtivar2fa, router]);
 
   function enviar(comCodigo: boolean) {
     entrar.mutate(
@@ -55,7 +57,7 @@ export function FormularioLogin() {
   }
 
   if (etapa.tipo === "codigo") {
-    const valido = codigoTotpValido(codigo);
+    const valido = codigoLoginValido(codigo);
     return (
       <CartaoFormulario titulo="Verificação em duas etapas">
         <form
@@ -69,18 +71,22 @@ export function FormularioLogin() {
             {etapa.aviso}. Abra o app autenticador da conta <span className="text-foreground">{login.trim()}</span>.
           </p>
           <Campo
-            rotulo="Código de 6 dígitos"
-            inputMode="numeric"
+            rotulo="Código"
             autoComplete="one-time-code"
+            autoCapitalize="characters"
+            spellCheck={false}
             autoFocus
             required
-            maxLength={7}
+            maxLength={13}
             placeholder="000000"
             value={codigo}
-            onChange={(e) => setCodigo(e.target.value.replace(/[^\d ]/g, ""))}
+            onChange={(e) => setCodigo(filtrarDigitacaoCodigo(e.target.value))}
             aria-invalid={codigo !== "" && !valido}
+            aria-describedby="dica-codigo"
           />
-          {codigo !== "" && !valido && <p className="text-xs text-muted-foreground">O código tem 6 dígitos.</p>}
+          <p id="dica-codigo" className="text-xs text-muted-foreground">
+            {DICA_CODIGO_LOGIN}
+          </p>
           {etapa.erro && <MensagemErro>{etapa.erro}</MensagemErro>}
           {entrar.isError && <MensagemErro>{entrar.error.message}</MensagemErro>}
           <BotaoEnviar disabled={!valido || entrar.isPending}>{entrar.isPending ? "Verificando…" : "Verificar"}</BotaoEnviar>

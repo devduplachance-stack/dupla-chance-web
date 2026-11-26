@@ -25,6 +25,7 @@ describe("rotulo e cor por acao", () => {
       "Conta desbloqueada",
       "Fechamento da semana",
       "Pendência quitada",
+      "2FA desativado",
     ]);
     expect(corDaAcao("CreditoLiberado")).toContain("emerald");
     expect(corDaAcao("BilheteLiquidado")).toContain("sky");
@@ -78,7 +79,7 @@ describe("detalhesLegiveis", () => {
 
 describe("nomeDoCliente", () => {
   const clientes: ClienteResposta[] = [
-    { clientId: ANA, nome: "Ana Lima", email: "ana@exemplo.com", cpf: "52998224725", cadastradoEm: "2026-11-24T13:00:00Z" },
+    { clientId: ANA, usuarioId: "u-ana", nome: "Ana Lima", email: "ana@exemplo.com", cpf: "52998224725", cadastradoEm: "2026-11-24T13:00:00Z" },
   ];
 
   it("resolve o clientId pelo nome da lista (sem diferenciar maiusculas)", () => {
@@ -98,21 +99,21 @@ describe("nomeDoCliente", () => {
 
 describe("rotuloDoAtor", () => {
   it("perfil + 'você' para o proprio usuario, mesmo com e-mail", () => {
-    expect(rotuloDoAtor({ atorPerfil: "Gerente", atorUsuarioId: GERENTE, atorEmail: "gerente@duplachance.dev" }, GERENTE)).toEqual({
+    expect(rotuloDoAtor({ atorPerfil: "Gerente", atorUsuarioId: GERENTE, atorEmail: "gerente@duplachance.dev", atorSistema: false }, GERENTE)).toEqual({
       texto: "Gerente · você",
       tipo: "voce",
     });
   });
 
   it("perfil + e-mail para os outros", () => {
-    expect(rotuloDoAtor({ atorPerfil: "Admin", atorUsuarioId: ADMIN, atorEmail: "admin@duplachance.dev" }, GERENTE)).toEqual({
+    expect(rotuloDoAtor({ atorPerfil: "Admin", atorUsuarioId: ADMIN, atorEmail: "admin@duplachance.dev", atorSistema: false }, GERENTE)).toEqual({
       texto: "Admin · admin@duplachance.dev",
       tipo: "email",
     });
   });
 
   it("evento antigo sem e-mail: perfil + id", () => {
-    expect(rotuloDoAtor({ atorPerfil: "Admin", atorUsuarioId: ADMIN, atorEmail: null }, GERENTE)).toEqual({
+    expect(rotuloDoAtor({ atorPerfil: "Admin", atorUsuarioId: ADMIN, atorEmail: null, atorSistema: false }, GERENTE)).toEqual({
       texto: `Admin · ${ADMIN}`,
       tipo: "id",
     });
@@ -175,16 +176,26 @@ describe("FechamentoSemana", () => {
   });
 });
 
-describe("ator Sistema", () => {
+describe("ator Sistema (pelo booleano atorSistema, sem id fixo)", () => {
   const SISTEMA = "5157e3a0-0000-4000-8000-000000000001";
 
-  it("aparece so como 'Sistema', sem 'você' nem id", () => {
-    expect(rotuloDoAtor({ atorPerfil: "Sistema", atorUsuarioId: SISTEMA, atorEmail: "sistema@duplachance" }, GERENTE)).toEqual({
-      texto: "Sistema",
-      tipo: "sistema",
-    });
+  it("atorSistema true: aparece so como 'Sistema', sem 'você' nem id", () => {
+    expect(
+      rotuloDoAtor({ atorPerfil: "Sistema", atorUsuarioId: SISTEMA, atorEmail: "sistema@duplachance", atorSistema: true }, GERENTE),
+    ).toEqual({ texto: "Sistema", tipo: "sistema" });
     // Mesmo que o usuario logado tivesse o mesmo id (nao tem), continua "Sistema".
-    expect(rotuloDoAtor({ atorPerfil: "Sistema", atorUsuarioId: SISTEMA, atorEmail: null }, SISTEMA).texto).toBe("Sistema");
+    expect(rotuloDoAtor({ atorPerfil: "Sistema", atorUsuarioId: SISTEMA, atorEmail: null, atorSistema: true }, SISTEMA).texto).toBe(
+      "Sistema",
+    );
+  });
+
+  it("e o booleano que decide: qualquer id com atorSistema true e Sistema; o id antigo com false nao e", () => {
+    expect(rotuloDoAtor({ atorPerfil: "Sistema", atorUsuarioId: ADMIN, atorEmail: null, atorSistema: true }, GERENTE).tipo).toBe(
+      "sistema",
+    );
+    expect(
+      rotuloDoAtor({ atorPerfil: "Gerente", atorUsuarioId: SISTEMA, atorEmail: "x@y.com", atorSistema: false }, GERENTE),
+    ).toEqual({ texto: "Gerente · x@y.com", tipo: "email" });
   });
 
   it("bloqueio automatico por pendencia vencida: ContaBloqueada com ator Sistema e o motivo", () => {
@@ -193,6 +204,7 @@ describe("ator Sistema", () => {
       atorPerfil: "Sistema",
       atorUsuarioId: SISTEMA,
       atorEmail: "sistema@duplachance",
+      atorSistema: true,
       detalhes: { motivo: "pendência vencida", estadoAnterior: "Pendente", pendencia: "40.00" },
     };
     expect(rotuloDaAcao(evento.acao)).toBe("Conta bloqueada");
@@ -222,5 +234,34 @@ describe("PendenciaQuitada", () => {
 
   it("sem estado anterior: so o valor", () => {
     expect(detalhesLegiveis({ acao: "PendenciaQuitada", detalhes: { valor: "15.50" } })).toBe(`${formatoReais.format(15.5)} quitados`);
+  });
+});
+
+describe("DoisFatoresDesativado", () => {
+  it("rotulo, cor propria e opcao no filtro", () => {
+    expect(rotuloDaAcao("DoisFatoresDesativado")).toBe("2FA desativado");
+    expect(corDaAcao("DoisFatoresDesativado")).toBe("bg-orange-500/15 text-orange-300");
+    expect(ACOES.map((a) => a.valor)).toContain("DoisFatoresDesativado");
+  });
+
+  it("detalhes: modo (proprio usuario ou reset do admin) e o alvo", () => {
+    expect(
+      detalhesLegiveis({
+        acao: "DoisFatoresDesativado",
+        detalhes: { modo: "proprio usuario", usuarioAlvo: "u-1", loginAlvo: "gerente@duplachance.dev", perfilAlvo: "Gerente" },
+      }),
+    ).toBe("Pelo próprio usuário · gerente@duplachance.dev (Gerente)");
+    expect(
+      detalhesLegiveis({
+        acao: "DoisFatoresDesativado",
+        detalhes: { modo: "reset pelo admin", usuarioAlvo: "u-2", loginAlvo: "ana@exemplo.com", perfilAlvo: "Cliente" },
+      }),
+    ).toBe("Reset pelo admin · ana@exemplo.com (Cliente)");
+  });
+
+  it("sem login do alvo: cai para o id", () => {
+    expect(detalhesLegiveis({ acao: "DoisFatoresDesativado", detalhes: { modo: "reset pelo admin", usuarioAlvo: "u-3" } })).toBe(
+      "Reset pelo admin · u-3",
+    );
   });
 });

@@ -54,6 +54,8 @@ export function detalhesDoBloqueio(conta: ContaResposta): {
   motivo: string | null;
   bloqueadoPor: string | null;
   bloqueadoPorEmail: string | null;
+  /** Bloqueio automatico (pendencia vencida), sinalizado pelo backend. So a gestao recebe. */
+  bloqueadoPorSistema: boolean;
 } | null {
   if (!contaBloqueada(conta)) return null;
   return {
@@ -61,6 +63,7 @@ export function detalhesDoBloqueio(conta: ContaResposta): {
     motivo: conta.bloqueio?.motivo ?? null,
     bloqueadoPor: conta.bloqueio?.bloqueadoPor ?? null,
     bloqueadoPorEmail: conta.bloqueio?.bloqueadoPorEmail ?? null,
+    bloqueadoPorSistema: conta.bloqueio?.bloqueadoPorSistema ?? false,
   };
 }
 

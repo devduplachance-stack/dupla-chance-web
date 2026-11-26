@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { linksDoPerfil, quemFez, rotaInicial } from "./perfis";
+import { destinoAposLogin, linksDoPerfil, precisaIrParaSeguranca, quemFez, rotaInicial } from "./perfis";
 
 describe("linksDoPerfil", () => {
   it("Cliente: Jogos, Minhas apostas, Minha conta, Segurança", () => {
@@ -54,12 +54,33 @@ describe("quemFez (e-mail -> você -> id)", () => {
   });
 });
 
-describe("quemFez com o Sistema", () => {
-  it("o id fixo do Sistema aparece como 'Sistema', antes do e-mail", () => {
-    expect(quemFez("5157e3a0-0000-4000-8000-000000000001", "sistema@duplachance", "outro")).toEqual({
-      texto: "Sistema",
-      tipo: "sistema",
+describe("quemFez com o Sistema (pelo booleano do backend)", () => {
+  it("sistema true: 'Sistema', antes de 'você' e do e-mail", () => {
+    expect(quemFez("qualquer-id", "sistema@duplachance", "outro", true)).toEqual({ texto: "Sistema", tipo: "sistema" });
+    expect(quemFez("eu", "eu@x.com", "eu", true)?.texto).toBe("Sistema");
+  });
+
+  it("sem o booleano, o id que era do Sistema nao tem nada de especial (sem id magico)", () => {
+    expect(quemFez("5157e3a0-0000-4000-8000-000000000001", null, undefined)).toEqual({
+      texto: "5157e3a0-0000-4000-8000-000000000001",
+      tipo: "id",
     });
-    expect(quemFez("5157E3A0-0000-4000-8000-000000000001", null, undefined)?.texto).toBe("Sistema");
+    expect(quemFez("5157e3a0-0000-4000-8000-000000000001", "sistema@duplachance", undefined, false)?.tipo).toBe("email");
+  });
+});
+
+describe("redirect por deveAtivar2fa", () => {
+  it("depois do login, Admin sem 2FA vai para /seguranca; os demais, para a rota do perfil", () => {
+    expect(destinoAposLogin("Admin", true)).toBe("/seguranca");
+    expect(destinoAposLogin("Admin", false)).toBe("/gerencia");
+    expect(destinoAposLogin("Gerente", false)).toBe("/gerencia");
+    expect(destinoAposLogin("Cliente", false)).toBe("/jogos");
+  });
+
+  it("enquanto deve ativar, qualquer tela interna que nao seja /seguranca leva para la", () => {
+    expect(precisaIrParaSeguranca(true, "/gerencia")).toBe(true);
+    expect(precisaIrParaSeguranca(true, "/gerencia/auditoria")).toBe(true);
+    expect(precisaIrParaSeguranca(true, "/seguranca")).toBe(false);
+    expect(precisaIrParaSeguranca(false, "/gerencia")).toBe(false);
   });
 });

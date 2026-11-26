@@ -37,27 +37,48 @@ export function codigoTotpValido(codigo: string): boolean {
 }
 
 /** Resultado de uma tentativa de login: entrou, ou precisa do codigo (com a mensagem da API). */
-export type ResultadoLogin = { tipo: "ok"; token: string } | { tipo: "pedir-codigo"; mensagem: string };
+export type ResultadoLogin =
+  | { tipo: "ok"; token: string; deveAtivar2fa: boolean }
+  | { tipo: "pedir-codigo"; mensagem: string };
 
 /**
  * Uma tentativa de login (com ou sem codigo). O envio e injetado para o fluxo ser testavel sem rede.
- * - 200: { tipo: "ok", token }
+ * - 200: { tipo: "ok", token, deveAtivar2fa } (Admin sem 2FA: deveAtivar2fa true)
  * - 401 DoisFatoresObrigatorio: { tipo: "pedir-codigo", mensagem } (1o passo, ou codigo invalido no 2o)
  * - 401 generico: lanca Error("e-mail ou senha inválidos")
  * - outros erros: relancados como vieram
  */
 export async function tentarLogin(
   req: { login: string; senha: string; codigo?: string },
-  enviar: (corpo: { login: string; senha: string; codigo?: string | null }) => Promise<{ token: string }>,
+  enviar: (corpo: { login: string; senha: string; codigo?: string | null }) => Promise<{ token: string; deveAtivar2fa?: boolean }>,
 ): Promise<ResultadoLogin> {
   const corpo = { login: req.login.trim(), senha: req.senha, codigo: req.codigo ? normalizarCodigo(req.codigo) : null };
   try {
     const resposta = await enviar(corpo);
-    return { tipo: "ok", token: resposta.token };
+    return { tipo: "ok", token: resposta.token, deveAtivar2fa: resposta.deveAtivar2fa === true };
   } catch (e) {
     const falha = classificarFalhaLogin(e);
     if (falha?.tipo === "pedir-codigo") return falha;
     if (falha?.tipo === "credenciais-invalidas") throw new Error(falha.mensagem);
     throw e;
   }
+}
+
+/** Dica do campo de codigo no login: o do app ou um de recuperacao. */
+export const DICA_CODIGO_LOGIN =
+  "Use o código de 6 dígitos do app autenticador ou um dos seus códigos de recuperação (XXXXX-XXXXX).";
+
+/** Codigo de recuperacao: 10 letras/digitos, com ou sem hifen e espacos (a API normaliza). */
+export function codigoRecuperacaoValido(codigo: string): boolean {
+  return /^[A-Za-z0-9]{10}$/.test(codigo.replace(/[\s-]/g, ""));
+}
+
+/** O campo de codigo do login aceita o TOTP (6 digitos) ou um codigo de recuperacao. */
+export function codigoLoginValido(codigo: string): boolean {
+  return codigoTotpValido(codigo) || codigoRecuperacaoValido(codigo);
+}
+
+/** Filtra o que o campo do login aceita digitar: letras, digitos, hifen e espaco; letras em maiusculas. */
+export function filtrarDigitacaoCodigo(valor: string): string {
+  return valor.replace(/[^A-Za-z0-9\s-]/g, "").toUpperCase();
 }

@@ -2,9 +2,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { chaveBilhetes } from "@/features/bilhetes/api";
 import { chaveConta, chaveSaldo } from "@/features/conta/api";
 import { api } from "@/lib/api/client";
+import { destravarDoisFatores, resetarDoisFatores } from "./dois-fatores-admin";
 import type {
   ClienteResposta,
   ContaResposta,
+  DestravarDoisFatoresResposta,
   QuitacaoResposta,
   LiberarCreditoRequest,
   LiquidacaoResposta,
@@ -86,5 +88,25 @@ export function useQuitarPendencia() {
     mutationFn: ({ clienteId }: { clienteId: string }) =>
       api<QuitacaoResposta>(`/api/carteira/${clienteId}/quitar-pendencia`, { method: "POST", json: {} }),
     onSettled: (_, __, { clienteId }) => atualizar(clienteId),
+  });
+}
+
+/** Admin: reseta o 2FA do usuario do cliente (resultado ja com a mensagem: sucesso ou aviso da API). */
+export function useResetarDoisFatores() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (usuarioId: string) =>
+      resetarDoisFatores(usuarioId, (id) => api(`/api/identidade/usuarios/${id}/resetar-2fa`, { method: "POST" })),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["auditoria"] }),
+  });
+}
+
+/** Admin: destrava o 2FA do usuario do cliente (bloqueado por tentativas). */
+export function useDestravarDoisFatores() {
+  return useMutation({
+    mutationFn: (usuarioId: string) =>
+      destravarDoisFatores(usuarioId, (id) =>
+        api<DestravarDoisFatoresResposta>(`/api/identidade/usuarios/${id}/destravar-2fa`, { method: "POST" }),
+      ),
   });
 }

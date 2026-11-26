@@ -27,7 +27,7 @@ const salvo = () => JSON.parse(memoria.getItem(CHAVE_AUTH) ?? "null") as { state
 describe("store de autenticacao", () => {
   beforeEach(() => {
     memoria.clear();
-    useAuth.setState({ token: null, usuario: null, hidratado: false });
+    useAuth.setState({ token: null, usuario: null, hidratado: false, deveAtivar2fa: false });
     memoria.clear();
   });
 
@@ -45,7 +45,7 @@ describe("store de autenticacao", () => {
       perfil: "Cliente",
       clientId: "98ca156a-cf7c-49ce-813b-3b6f887b6a35",
     });
-    expect(salvo()?.state).toEqual({ token: TOKEN_CLIENTE }); // so o token e persistido
+    expect(salvo()?.state).toEqual({ token: TOKEN_CLIENTE, deveAtivar2fa: false }); // so o token e o aviso do 2FA
   });
 
   it("entrar com token malformado ou expirado lanca e nao muda a sessao", () => {
@@ -63,7 +63,7 @@ describe("store de autenticacao", () => {
 
     expect(auth().token).toBeNull();
     expect(auth().usuario).toBeNull();
-    expect(salvo()?.state).toEqual({ token: null });
+    expect(salvo()?.state).toEqual({ token: null, deveAtivar2fa: false });
   });
 
   describe("reidratacao", () => {
@@ -97,7 +97,42 @@ describe("store de autenticacao", () => {
       expect(auth().hidratado).toBe(true);
       expect(auth().token).toBeNull();
       expect(auth().usuario).toBeNull();
-      expect(salvo()?.state).toEqual({ token: null });
+      expect(salvo()?.state).toEqual({ token: null, deveAtivar2fa: false });
     });
+  });
+});
+
+describe("deveAtivar2fa (Admin sem 2FA)", () => {
+  beforeEach(() => {
+    memoria.clear();
+    useAuth.setState({ token: null, usuario: null, hidratado: false, deveAtivar2fa: false });
+    memoria.clear();
+  });
+
+  it("entrar com deveAtivar2fa guarda o aviso e persiste com o token", () => {
+    auth().entrar(TOKEN_GERENTE, { deveAtivar2fa: true });
+
+    expect(auth().deveAtivar2fa).toBe(true);
+    expect(salvo()?.state).toEqual({ token: TOKEN_GERENTE, deveAtivar2fa: true });
+  });
+
+  it("concluirAtivacao2fa libera; sair tambem limpa", () => {
+    auth().entrar(TOKEN_GERENTE, { deveAtivar2fa: true });
+    auth().concluirAtivacao2fa();
+    expect(auth().deveAtivar2fa).toBe(false);
+
+    auth().entrar(TOKEN_GERENTE, { deveAtivar2fa: true });
+    auth().sair();
+    expect(auth().deveAtivar2fa).toBe(false);
+  });
+
+  it("reidrata o aviso junto com o token; token invalido descarta o aviso", async () => {
+    memoria.setItem(CHAVE_AUTH, JSON.stringify({ state: { token: TOKEN_GERENTE, deveAtivar2fa: true }, version: 0 }));
+    await useAuth.persist.rehydrate();
+    expect(auth().deveAtivar2fa).toBe(true);
+
+    memoria.setItem(CHAVE_AUTH, JSON.stringify({ state: { token: "lixo", deveAtivar2fa: true }, version: 0 }));
+    await useAuth.persist.rehydrate();
+    expect(auth().deveAtivar2fa).toBe(false);
   });
 });

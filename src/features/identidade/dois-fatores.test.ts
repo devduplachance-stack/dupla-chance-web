@@ -2,7 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/client";
 import {
   classificarFalhaLogin,
+  codigoLoginValido,
+  codigoRecuperacaoValido,
   codigoTotpValido,
+  DICA_CODIGO_LOGIN,
+  filtrarDigitacaoCodigo,
   CODIGO_DOIS_FATORES_OBRIGATORIO,
   normalizarCodigo,
   tentarLogin,
@@ -43,6 +47,7 @@ describe("tentarLogin (dois passos)", () => {
     expect(await tentarLogin({ login: " gerente@duplachance.dev ", senha: "Gerente@dev123" }, enviar)).toEqual({
       tipo: "ok",
       token: "jwt",
+      deveAtivar2fa: false,
     });
     expect(enviar).toHaveBeenCalledWith({ login: "gerente@duplachance.dev", senha: "Gerente@dev123", codigo: null });
   });
@@ -55,7 +60,7 @@ describe("tentarLogin (dois passos)", () => {
     expect(passo1).toEqual({ tipo: "pedir-codigo", mensagem: "2FA obrigatório: informe o código do app autenticador" });
 
     const passo2 = await tentarLogin({ ...credenciais, codigo: "512 154" }, enviar);
-    expect(passo2).toEqual({ tipo: "ok", token: "jwt-admin" });
+    expect(passo2).toEqual({ tipo: "ok", token: "jwt-admin", deveAtivar2fa: false });
     expect(enviar).toHaveBeenLastCalledWith({ login: "admin@duplachance.dev", senha: "Admin@dev123", codigo: "512154" });
   });
 
@@ -94,5 +99,51 @@ describe("codigoTotpValido", () => {
 
   it("normaliza tirando os espacos", () => {
     expect(normalizarCodigo(" 512 154 ")).toBe("512154");
+  });
+});
+
+describe("campo de codigo do login (TOTP ou recuperacao)", () => {
+  it("a dica diz que vale o codigo do app ou um de recuperacao", () => {
+    expect(DICA_CODIGO_LOGIN).toContain("app autenticador");
+    expect(DICA_CODIGO_LOGIN).toContain("códigos de recuperação");
+  });
+
+  it.each(["123456", "123 456", "D8MNF-HSSKM", "d8mnfhsskm", "D8MNF HSSKM"])("aceita %j", (codigo) => {
+    expect(codigoLoginValido(codigo)).toBe(true);
+  });
+
+  it.each(["", "12345", "D8MNF-HSSK", "D8MNF-HSSKMX", "D8MN!-HSSKM"])("recusa %j", (codigo) => {
+    expect(codigoLoginValido(codigo)).toBe(false);
+  });
+
+  it("codigo de recuperacao: 10 letras/digitos, hifen e espacos opcionais", () => {
+    expect(codigoRecuperacaoValido("ABCDE-FGHJK")).toBe(true);
+    expect(codigoRecuperacaoValido("123456")).toBe(false);
+  });
+
+  it("a digitacao aceita letras, digitos, hifen e espaco, em maiusculas", () => {
+    expect(filtrarDigitacaoCodigo("d8mnf-hs!skm")).toBe("D8MNF-HSSKM");
+  });
+
+  it("login travado (429 muitas tentativas) sai com a mensagem da API", async () => {
+    const enviar = vi
+      .fn()
+      .mockRejectedValue(new ApiError(429, { codigo: "DoisFatoresBloqueado", motivo: "muitas tentativas de código: tente novamente em 15 min" }));
+
+    await expect(tentarLogin({ login: "a@b.com", senha: "x", codigo: "000000" }, enviar)).rejects.toThrow(
+      "muitas tentativas de código: tente novamente em 15 min",
+    );
+  });
+});
+
+describe("deveAtivar2fa no login", () => {
+  it("Admin sem 2FA: o login traz deveAtivar2fa true", async () => {
+    const enviar = vi.fn().mockResolvedValue({ token: "jwt-admin", deveAtivar2fa: true });
+
+    expect(await tentarLogin({ login: "admin@novo.dev", senha: "x" }, enviar)).toEqual({
+      tipo: "ok",
+      token: "jwt-admin",
+      deveAtivar2fa: true,
+    });
   });
 });

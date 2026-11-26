@@ -27,7 +27,9 @@ export function EstadoContaGerencia({ clienteId }: { clienteId: string }) {
   // quitar): mensagem da API.
   const erro = bloquear.error ?? desbloquear.error ?? quitar.error;
   const detalhes = conta.data ? detalhesDoBloqueio(conta.data) : null;
-  const bloqueadoPor = detalhes ? quemFez(detalhes.bloqueadoPor, detalhes.bloqueadoPorEmail, eu) : null;
+  const bloqueadoPor = detalhes
+    ? quemFez(detalhes.bloqueadoPor, detalhes.bloqueadoPorEmail, eu, detalhes.bloqueadoPorSistema)
+    : null;
 
   function limparErros() {
     bloquear.reset();

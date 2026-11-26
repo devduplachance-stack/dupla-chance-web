@@ -1,5 +1,5 @@
 import type { ClienteResposta, EventoAuditoriaResposta } from "@/lib/api/tipos";
-import { PERFIL_SISTEMA, quemFez, type QuemFez } from "@/lib/auth/perfis";
+import { quemFez, type QuemFez } from "@/lib/auth/perfis";
 import { formatoReais } from "@/lib/formatos";
 
 // Como a trilha de auditoria aparece na tela, e como os filtros viram a consulta.
@@ -12,6 +12,7 @@ export const ACOES = [
   { valor: "ContaDesbloqueada", rotulo: "Conta desbloqueada", cor: "bg-amber-500/15 text-amber-300" },
   { valor: "FechamentoSemana", rotulo: "Fechamento da semana", cor: "bg-violet-500/15 text-violet-300" },
   { valor: "PendenciaQuitada", rotulo: "Pendência quitada", cor: "bg-teal-500/15 text-teal-300" },
+  { valor: "DoisFatoresDesativado", rotulo: "2FA desativado", cor: "bg-orange-500/15 text-orange-300" },
 ] as const;
 
 export type Acao = (typeof ACOES)[number]["valor"];
@@ -39,6 +40,7 @@ function reais(valor: string | null | undefined): string {
  * - FechamentoSemana: "Resultado R$ -40,00 · pendência R$ 40,00 · Pendente" (ou "a pagar R$ …"
  *   quando o cliente ficou com saldo a receber, ou nada a acertar)
  * - PendenciaQuitada: "R$ 40,00 quitados · conta estava Pendente"
+ * - DoisFatoresDesativado: "Pelo próprio usuário · gerente@x (Gerente)" ou "Reset pelo admin · ..."
  * Acao desconhecida: os pares chave: valor.
  */
 export function detalhesLegiveis(evento: Pick<EventoAuditoriaResposta, "acao" | "detalhes">): string {
@@ -52,6 +54,11 @@ export function detalhesLegiveis(evento: Pick<EventoAuditoriaResposta, "acao" | 
       return d.motivo || "–";
     case "ContaDesbloqueada":
       return d.motivo || "—";
+    case "DoisFatoresDesativado": {
+      const modo = d.modo === "reset pelo admin" ? "Reset pelo admin" : "Pelo próprio usuário";
+      const alvo = d.loginAlvo ?? d.usuarioAlvo;
+      return [modo, alvo && (d.perfilAlvo ? `${alvo} (${d.perfilAlvo})` : alvo)].filter(Boolean).join(" · ");
+    }
     case "PendenciaQuitada":
       return [`${reais(d.valor)} quitados`, d.estadoAnterior && `conta estava ${d.estadoAnterior}`].filter(Boolean).join(" · ");
     case "FechamentoSemana": {
@@ -78,11 +85,11 @@ export function nomeDoCliente(clienteId: string | null | undefined, clientes: re
  * antigos). Devolve tambem o tipo, para a tela estilizar o id.
  */
 export function rotuloDoAtor(
-  evento: Pick<EventoAuditoriaResposta, "atorPerfil" | "atorUsuarioId" | "atorEmail">,
+  evento: Pick<EventoAuditoriaResposta, "atorPerfil" | "atorUsuarioId" | "atorEmail" | "atorSistema">,
   eu: string | undefined,
 ): QuemFez {
-  if (evento.atorPerfil === PERFIL_SISTEMA) return { texto: PERFIL_SISTEMA, tipo: "sistema" };
-  const quem = quemFez(evento.atorUsuarioId, evento.atorEmail, eu) ?? { texto: "–", tipo: "id" as const };
+  const quem = quemFez(evento.atorUsuarioId, evento.atorEmail, eu, evento.atorSistema) ?? { texto: "–", tipo: "id" as const };
+  if (quem.tipo === "sistema") return quem;
   return { ...quem, texto: `${evento.atorPerfil} · ${quem.texto}` };
 }
 

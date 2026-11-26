@@ -18,13 +18,13 @@ const bloqueadaVistaPelaGestao: ContaResposta = {
   clienteId: CLIENTE,
   estado: "Bloqueada",
   podeApostar: false,
-  bloqueio: { em: EM, motivo: "conferencia de documentos", bloqueadoPor: GERENTE, bloqueadoPorEmail: "gerente@duplachance.dev" },
+  bloqueio: { em: EM, motivo: "conferencia de documentos", bloqueadoPor: GERENTE, bloqueadoPorEmail: "gerente@duplachance.dev", bloqueadoPorSistema: false },
 };
 const bloqueadaVistaPeloCliente: ContaResposta = {
   clienteId: CLIENTE,
   estado: "Bloqueada",
   podeApostar: false,
-  bloqueio: { em: EM, motivo: null, bloqueadoPor: null, bloqueadoPorEmail: null },
+  bloqueio: { em: EM, motivo: null, bloqueadoPor: null, bloqueadoPorEmail: null, bloqueadoPorSistema: null },
 };
 
 describe("corDoEstado e rotuloDoEstado", () => {
@@ -53,6 +53,7 @@ describe("detalhesDoBloqueio (visibilidade pelo que a API manda)", () => {
       motivo: "conferencia de documentos",
       bloqueadoPor: GERENTE,
       bloqueadoPorEmail: "gerente@duplachance.dev",
+      bloqueadoPorSistema: false,
     });
   });
 
@@ -62,6 +63,7 @@ describe("detalhesDoBloqueio (visibilidade pelo que a API manda)", () => {
       motivo: null,
       bloqueadoPor: null,
       bloqueadoPorEmail: null,
+      bloqueadoPorSistema: false,
     });
   });
 
@@ -71,6 +73,7 @@ describe("detalhesDoBloqueio (visibilidade pelo que a API manda)", () => {
       motivo: null,
       bloqueadoPor: null,
       bloqueadoPorEmail: null,
+      bloqueadoPorSistema: false,
     });
   });
 
@@ -102,5 +105,24 @@ describe("podeQuitarPendencia (botao 'Quitar pendência')", () => {
 
   it("nao aparece enquanto a conta nao carregou", () => {
     expect(podeQuitarPendencia(undefined)).toBe(false);
+  });
+});
+
+describe("bloqueio automatico sinalizado pelo backend", () => {
+  it("bloqueadoPorSistema true vira o sinal do detalhe; sem o campo, false", () => {
+    const automatico: ContaResposta = {
+      clienteId: CLIENTE,
+      estado: "Bloqueada",
+      podeApostar: false,
+      bloqueio: {
+        em: EM,
+        motivo: "pendência vencida",
+        bloqueadoPor: "5157e3a0-0000-4000-8000-000000000001",
+        bloqueadoPorEmail: "sistema@duplachance",
+        bloqueadoPorSistema: true,
+      },
+    };
+    expect(detalhesDoBloqueio(automatico)?.bloqueadoPorSistema).toBe(true);
+    expect(detalhesDoBloqueio(bloqueadaVistaPelaGestao)?.bloqueadoPorSistema).toBe(false);
   });
 });

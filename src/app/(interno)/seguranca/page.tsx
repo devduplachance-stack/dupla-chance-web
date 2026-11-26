@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AtivarDoisFatores } from "@/features/seguranca/ativar-dois-fatores";
+import { PainelSeguranca } from "@/features/seguranca/painel-seguranca";
 
 export const metadata: Metadata = {
   title: "Segurança · Dupla Chance",
@@ -10,7 +10,7 @@ export default function SegurancaPage() {
   return (
     <main className="mx-auto w-full max-w-xl flex-1 px-4 py-6">
       <h1 className="mb-4 text-lg font-semibold">Segurança</h1>
-      <AtivarDoisFatores />
+      <PainelSeguranca />
     </main>
   );
 }

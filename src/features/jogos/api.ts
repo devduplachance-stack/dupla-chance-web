@@ -75,3 +75,11 @@ export function descricoesPorSelecao(jogos: Jogo[]): Map<string, DescricaoSeleca
         });
   return descricoes;
 }
+
+/**
+ * A odd pode ser clicada (entrar/sair do bilhete)? So com mercado aberto, preco aberto e a conta do
+ * cliente nao bloqueada (bloqueada, o backend recusa a aposta de qualquer jeito).
+ */
+export function oddClicavel(s: Pick<Selecao, "odd" | "estado">, mercadoAberto: boolean, contaBloqueada: boolean): boolean {
+  return !contaBloqueada && mercadoAberto && s.odd !== null && s.estado === "Open";
+}

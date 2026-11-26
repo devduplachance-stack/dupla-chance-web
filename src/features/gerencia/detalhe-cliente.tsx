@@ -15,6 +15,7 @@ import type { BilheteResposta, ClienteResposta } from "@/lib/api/tipos";
 import { formatarDataHora, formatoReais, mascararCpf } from "@/lib/formatos";
 import { useLiberarCredito, useLiquidarBilhete } from "./api";
 import { bilhetesDoCliente, montarLiquidacao, type ResultadoSelecao } from "./bilhetes";
+import { AcoesDoisFatoresAdmin } from "./acoes-dois-fatores-admin";
 import { EstadoContaGerencia } from "./estado-conta";
 
 /** Detalhe do cliente selecionado: saldo, liberar credito e bilhetes (com liquidacao). */
@@ -29,6 +30,7 @@ export function DetalheCliente({ cliente }: { cliente: ClienteResposta }) {
       </section>
       <EstadoContaGerencia clienteId={cliente.clientId} />
       <SaldoECredito clienteId={cliente.clientId} />
+      <AcoesDoisFatoresAdmin usuarioId={cliente.usuarioId} />
       <BilhetesDoCliente clienteId={cliente.clientId} />
     </div>
   );

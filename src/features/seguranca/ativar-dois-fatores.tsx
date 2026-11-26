@@ -1,23 +1,43 @@
 "use client";
 
-import { useState } from "react";
+import { useReducer, useState } from "react";
 import { codigoTotpValido, normalizarCodigo } from "@/features/identidade/dois-fatores";
 import { useConfirmarDoisFatores, useIniciarDoisFatores } from "./api";
+import { PAINEL_INICIAL, painelCodigos } from "./codigos";
+import { PainelCodigos } from "./painel-codigos";
 
 /**
  * Ativar o 2FA (qualquer perfil logado): gera o segredo, mostra o QR e o segredo para o app
  * autenticador, e confirma com um codigo de 6 digitos. Ate confirmar, o login segue so com senha.
+ * Confirmado, mostra os 10 codigos de recuperacao UMA vez, com a trava "guardei meus códigos".
  */
-export function AtivarDoisFatores() {
+export function AtivarDoisFatores({ onConcluido }: { onConcluido?: () => void } = {}) {
   const iniciar = useIniciarDoisFatores();
   const confirmar = useConfirmarDoisFatores();
   const [codigo, setCodigo] = useState("");
+  const [painel, despachar] = useReducer(painelCodigos, PAINEL_INICIAL);
 
   const iniciado = iniciar.data?.tipo === "iniciado" ? iniciar.data.dados : null;
   const jaAtivo = iniciar.data?.tipo === "ja-ativo" ? iniciar.data.mensagem : null;
   const valido = codigoTotpValido(codigo);
 
-  if (confirmar.isSuccess) {
+  if (painel.tipo === "mostrando") {
+    return (
+      <Cartao>
+        <p className="mb-3 text-sm text-emerald-300">2FA ativado. Agora, os seus códigos de recuperação:</p>
+        <PainelCodigos
+          estado={painel}
+          despachar={(acao) => {
+            despachar(acao);
+            // Guardou os codigos e continuou: o 2FA esta ativo (a pagina troca para o card de regenerar).
+            if (acao.tipo === "continuar" && painel.guardei) onConcluido?.();
+          }}
+        />
+      </Cartao>
+    );
+  }
+
+  if (painel.tipo === "concluido") {
     return (
       <Cartao>
         <p role="status" className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-100">
@@ -77,7 +97,10 @@ export function AtivarDoisFatores() {
             className="mt-2 flex flex-wrap items-center gap-2"
             onSubmit={(e) => {
               e.preventDefault();
-              if (valido) confirmar.mutate(normalizarCodigo(codigo));
+              if (valido)
+                confirmar.mutate(normalizarCodigo(codigo), {
+                  onSuccess: (r) => despachar({ tipo: "mostrar", codigos: r.codigosRecuperacao, origem: "ativacao" }),
+                });
             }}
           >
             <input

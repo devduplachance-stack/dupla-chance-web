@@ -1,7 +1,13 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import QRCode from "qrcode";
 import { api, ApiError } from "@/lib/api/client";
-import type { DoisFatoresIniciadoResposta, DoisFatoresResposta } from "@/lib/api/tipos";
+import type {
+  CodigosRecuperacaoResposta,
+  DoisFatoresIniciadoResposta,
+  DoisFatoresResposta,
+  DoisFatoresStatusResposta,
+} from "@/lib/api/tipos";
+import { desativarDoisFatores, regenerarCodigos } from "./codigos";
 
 /** Segredo pendente + QR (data URL) da URI otpauth:// para o app autenticador ler. */
 export type DoisFatoresIniciado = DoisFatoresIniciadoResposta & { qrDataUrl: string };
@@ -25,10 +31,49 @@ export function useIniciarDoisFatores() {
   });
 }
 
-/** POST /api/identidade/2fa/confirmar { codigo }. 400 codigo invalido; 409 ja ativo / nao iniciado (mensagem da API). */
+/**
+ * POST /api/identidade/2fa/confirmar { codigo }. Sucesso traz os 10 codigos de recuperacao, que a
+ * tela mostra UMA vez. 400 codigo invalido; 409 ja ativo / nao iniciado; 429 bloqueado (mensagem da API).
+ */
 export function useConfirmarDoisFatores() {
   return useMutation({
     mutationFn: (codigo: string) =>
       api<DoisFatoresResposta>("/api/identidade/2fa/confirmar", { method: "POST", json: { codigo } }),
+  });
+}
+
+/**
+ * POST /api/identidade/2fa/codigos-recuperacao { codigo }: exige um TOTP atual; devolve o conjunto
+ * novo (os antigos deixam de valer), para a tela mostrar UMA vez.
+ */
+export function useRegenerarCodigos() {
+  return useMutation({
+    mutationFn: (codigoTotp: string) =>
+      regenerarCodigos(codigoTotp, (corpo) =>
+        api<CodigosRecuperacaoResposta>("/api/identidade/2fa/codigos-recuperacao", { method: "POST", json: corpo }),
+      ),
+  });
+}
+
+export const chaveStatusDoisFatores = ["identidade", "2fa", "status"] as const;
+
+/** GET /api/identidade/2fa/status: 2FA ativo do usuario logado (iniciado e nao confirmado: false). */
+export function useStatusDoisFatores() {
+  return useQuery({
+    queryKey: chaveStatusDoisFatores,
+    queryFn: () => api<DoisFatoresStatusResposta>("/api/identidade/2fa/status"),
+    staleTime: 0,
+  });
+}
+
+/** POST /api/identidade/2fa/desativar { senha, codigo }: depois, atualiza o status (a pagina volta ao card de ativar). */
+export function useDesativarDoisFatores() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ senha, codigo }: { senha: string; codigo: string }) =>
+      desativarDoisFatores(senha, codigo, (corpo) =>
+        api<DoisFatoresStatusResposta>("/api/identidade/2fa/desativar", { method: "POST", json: corpo }),
+      ),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: chaveStatusDoisFatores }),
   });
 }

@@ -1,9 +1,12 @@
 "use client";
 
+import { useConta } from "@/features/conta/api";
+import { contaBloqueada } from "@/features/conta/estado";
 import { ApiError } from "@/lib/api/client";
 import { formatoOdd } from "@/lib/formatos";
+import { useAuth } from "@/store/auth";
 import { useBilhete } from "@/store/bilhete";
-import { useJogos, type Jogo, type Mercado } from "./api";
+import { oddClicavel, useJogos, type Jogo, type Mercado } from "./api";
 
 const formatoData = new Intl.DateTimeFormat("pt-BR", {
   weekday: "short",
@@ -16,6 +19,9 @@ const formatoData = new Intl.DateTimeFormat("pt-BR", {
 
 export function ListaJogos() {
   const { data, isPending, isError, error, refetch } = useJogos();
+  // Conta bloqueada (so cliente tem conta): as odds ficam desabilitadas, alem do aviso no painel.
+  const clienteId = useAuth((s) => s.usuario?.clientId ?? null);
+  const bloqueada = contaBloqueada(useConta(clienteId).data);
 
   if (isPending) {
     return <p className="text-sm text-muted-foreground">Carregando jogos…</p>;
@@ -41,13 +47,13 @@ export function ListaJogos() {
   return (
     <ul className="space-y-3">
       {data.map((jogo) => (
-        <CartaoJogo key={jogo.jogo} jogo={jogo} />
+        <CartaoJogo key={jogo.jogo} jogo={jogo} bloqueada={bloqueada} />
       ))}
     </ul>
   );
 }
 
-function CartaoJogo({ jogo }: { jogo: Jogo }) {
+function CartaoJogo({ jogo, bloqueada }: { jogo: Jogo; bloqueada: boolean }) {
   return (
     <li className="overflow-hidden rounded-lg border border-border bg-card">
       <div className="flex items-baseline justify-between gap-4 border-b border-border px-4 py-2.5">
@@ -58,14 +64,14 @@ function CartaoJogo({ jogo }: { jogo: Jogo }) {
       </div>
       <div className="divide-y divide-border">
         {jogo.mercados.map((mercado) => (
-          <LinhaMercado key={mercado.mercado} jogo={jogo} mercado={mercado} />
+          <LinhaMercado key={mercado.mercado} jogo={jogo} mercado={mercado} bloqueada={bloqueada} />
         ))}
       </div>
     </li>
   );
 }
 
-function LinhaMercado({ jogo, mercado }: { jogo: Jogo; mercado: Mercado }) {
+function LinhaMercado({ jogo, mercado, bloqueada }: { jogo: Jogo; mercado: Mercado; bloqueada: boolean }) {
   const noBilhete = useBilhete((s) => s.selecoes);
   const alternarSelecao = useBilhete((s) => s.alternarSelecao);
 
@@ -74,13 +80,14 @@ function LinhaMercado({ jogo, mercado }: { jogo: Jogo; mercado: Mercado }) {
       <span className="text-xs uppercase tracking-wide text-muted-foreground">{mercado.nome}</span>
       <div className="grid grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-2">
         {mercado.selecoes.map((s) => {
-          const disponivel = mercado.aberto && s.odd !== null && s.estado === "Open";
+          const disponivel = oddClicavel(s, mercado.aberto, bloqueada);
           const selecionada = noBilhete.some((x) => x.selecao === s.selecao);
           return (
             <button
               key={s.selecao}
               type="button"
               disabled={!disponivel}
+              title={bloqueada ? "Conta bloqueada: procure seu gerente" : undefined}
               aria-pressed={selecionada}
               onClick={() =>
                 alternarSelecao({

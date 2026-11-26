@@ -35,3 +35,6 @@ export type QuitacaoResposta = Schemas["QuitacaoResposta"];
 
 export type DoisFatoresIniciadoResposta = Schemas["DoisFatoresIniciadoResposta"];
 export type DoisFatoresResposta = Schemas["DoisFatoresResposta"];
+export type CodigosRecuperacaoResposta = Schemas["CodigosRecuperacaoResposta"];
+export type DoisFatoresStatusResposta = Schemas["DoisFatoresStatusResposta"];
+export type DestravarDoisFatoresResposta = Schemas["DestravarDoisFatoresResposta"];
