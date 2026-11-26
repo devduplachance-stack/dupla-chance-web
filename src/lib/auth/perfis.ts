@@ -6,15 +6,21 @@ export type LinkNav = { href: string; rotulo: string };
 export const PERFIS_CLIENTE: readonly Perfil[] = ["Cliente"];
 export const PERFIS_GESTAO: readonly Perfil[] = ["Gerente", "Admin"];
 
-/** Links do cabecalho de cada perfil. Sem sessao: nenhum (as telas internas exigem login). */
+const SEGURANCA: LinkNav = { href: "/seguranca", rotulo: "Segurança" };
+
+/**
+ * Links do cabecalho de cada perfil; "Segurança" (2FA) para todos os logados. Sem sessao: nenhum
+ * (as telas internas exigem login).
+ */
 export function linksDoPerfil(perfil: Perfil | null | undefined): LinkNav[] {
   if (perfil === "Cliente")
     return [
       { href: "/jogos", rotulo: "Jogos" },
       { href: "/minhas-apostas", rotulo: "Minhas apostas" },
       { href: "/conta", rotulo: "Minha conta" },
+      SEGURANCA,
     ];
-  if (podeGerenciar(perfil)) return [{ href: "/gerencia", rotulo: "Gerência" }];
+  if (podeGerenciar(perfil)) return [{ href: "/gerencia", rotulo: "Gerência" }, SEGURANCA];
   return [];
 }
 

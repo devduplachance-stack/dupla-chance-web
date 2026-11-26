@@ -7,7 +7,14 @@ import { rotaInicial } from "@/lib/auth/perfis";
 import { useAuth } from "@/store/auth";
 import { useEntrar } from "./api";
 import { BotaoEnviar, Campo, CartaoFormulario, MensagemErro } from "./campos";
+import { codigoTotpValido } from "./dois-fatores";
 
+type Etapa = { tipo: "senha" } | { tipo: "codigo"; aviso: string; erro: string | null };
+
+/**
+ * Login em ate dois passos: e-mail + senha; se a conta tem 2FA, a API responde que falta o codigo
+ * e o formulario pede os 6 digitos do app autenticador, reenviando e-mail + senha + codigo.
+ */
 export function FormularioLogin() {
   const router = useRouter();
   const entrar = useEntrar();
@@ -15,11 +22,75 @@ export function FormularioLogin() {
   const perfil = useAuth((s) => (s.hidratado ? (s.usuario?.perfil ?? null) : null));
   const [login, setLogin] = useState("");
   const [senha, setSenha] = useState("");
+  const [codigo, setCodigo] = useState("");
+  const [etapa, setEtapa] = useState<Etapa>({ tipo: "senha" });
 
   // Ja logado (ou acabou de entrar): Cliente vai para os jogos, Gerente/Admin para a gerencia.
   useEffect(() => {
     if (perfil) router.replace(rotaInicial(perfil));
   }, [perfil, router]);
+
+  function enviar(comCodigo: boolean) {
+    entrar.mutate(
+      { login, senha, codigo: comCodigo ? codigo : undefined },
+      {
+        onSuccess: (r) => {
+          if (r.tipo !== "pedir-codigo") return;
+          // 1o passo: a senha estava certa e falta o codigo. 2o passo: o codigo foi recusado.
+          setEtapa((e) =>
+            e.tipo === "senha"
+              ? { tipo: "codigo", aviso: r.mensagem, erro: null }
+              : { tipo: "codigo", aviso: e.aviso, erro: r.mensagem },
+          );
+          setCodigo("");
+        },
+      },
+    );
+  }
+
+  function voltar() {
+    entrar.reset();
+    setCodigo("");
+    setEtapa({ tipo: "senha" });
+  }
+
+  if (etapa.tipo === "codigo") {
+    const valido = codigoTotpValido(codigo);
+    return (
+      <CartaoFormulario titulo="Verificação em duas etapas">
+        <form
+          className="space-y-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (valido) enviar(true);
+          }}
+        >
+          <p className="text-sm text-muted-foreground">
+            {etapa.aviso}. Abra o app autenticador da conta <span className="text-foreground">{login.trim()}</span>.
+          </p>
+          <Campo
+            rotulo="Código de 6 dígitos"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            autoFocus
+            required
+            maxLength={7}
+            placeholder="000000"
+            value={codigo}
+            onChange={(e) => setCodigo(e.target.value.replace(/[^\d ]/g, ""))}
+            aria-invalid={codigo !== "" && !valido}
+          />
+          {codigo !== "" && !valido && <p className="text-xs text-muted-foreground">O código tem 6 dígitos.</p>}
+          {etapa.erro && <MensagemErro>{etapa.erro}</MensagemErro>}
+          {entrar.isError && <MensagemErro>{entrar.error.message}</MensagemErro>}
+          <BotaoEnviar disabled={!valido || entrar.isPending}>{entrar.isPending ? "Verificando…" : "Verificar"}</BotaoEnviar>
+        </form>
+        <button type="button" onClick={voltar} className="mt-4 w-full text-center text-sm text-muted-foreground hover:text-foreground">
+          Voltar
+        </button>
+      </CartaoFormulario>
+    );
+  }
 
   return (
     <CartaoFormulario titulo="Entrar">
@@ -27,7 +98,7 @@ export function FormularioLogin() {
         className="space-y-3"
         onSubmit={(e) => {
           e.preventDefault();
-          entrar.mutate({ login: login.trim(), senha });
+          enviar(false);
         }}
       >
         <Campo rotulo="E-mail" type="email" autoComplete="username" required value={login} onChange={(e) => setLogin(e.target.value)} />

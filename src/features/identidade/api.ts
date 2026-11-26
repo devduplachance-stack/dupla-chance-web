@@ -1,20 +1,22 @@
 import { useMutation } from "@tanstack/react-query";
-import { api, ApiError } from "@/lib/api/client";
+import { api } from "@/lib/api/client";
 import type { DadosCadastroCliente, LoginRequest, TokenResposta, UsuarioResposta } from "@/lib/api/tipos";
 import { useAuth } from "@/store/auth";
+import { tentarLogin } from "./dois-fatores";
 
-/** POST /api/identidade/login; com sucesso, guarda o token no auth store. 401 vira mensagem amigavel. */
+/**
+ * POST /api/identidade/login, em ate dois passos: e-mail + senha e, se o usuario tem 2FA, de novo
+ * com o codigo. Entrou: guarda o token no auth store e devolve { tipo: "ok" }. Pediu o codigo:
+ * devolve { tipo: "pedir-codigo", mensagem }. E-mail ou senha errados: erro "e-mail ou senha inválidos".
+ */
 export function useEntrar() {
   return useMutation({
-    mutationFn: async (req: LoginRequest) => {
-      try {
-        const resposta = await api<TokenResposta>("/api/identidade/login", { method: "POST", json: req });
-        useAuth.getState().entrar(resposta.token);
-        return resposta;
-      } catch (e) {
-        if (e instanceof ApiError && e.status === 401) throw new Error("e-mail ou senha inválidos");
-        throw e;
-      }
+    mutationFn: async (req: { login: string; senha: string; codigo?: string }) => {
+      const r = await tentarLogin(req, (corpo: LoginRequest) =>
+        api<TokenResposta>("/api/identidade/login", { method: "POST", json: corpo }),
+      );
+      if (r.tipo === "ok") useAuth.getState().entrar(r.token);
+      return r;
     },
   });
 }

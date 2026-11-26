@@ -2,12 +2,15 @@ import { describe, expect, it } from "vitest";
 import { linksDoPerfil, quemFez, rotaInicial } from "./perfis";
 
 describe("linksDoPerfil", () => {
-  it("Cliente: Jogos, Minhas apostas, Minha conta", () => {
-    expect(linksDoPerfil("Cliente").map((l) => l.rotulo)).toEqual(["Jogos", "Minhas apostas", "Minha conta"]);
+  it("Cliente: Jogos, Minhas apostas, Minha conta, Segurança", () => {
+    expect(linksDoPerfil("Cliente").map((l) => l.rotulo)).toEqual(["Jogos", "Minhas apostas", "Minha conta", "Segurança"]);
   });
 
-  it.each(["Gerente", "Admin"] as const)("%s: so Gerência", (perfil) => {
-    expect(linksDoPerfil(perfil)).toEqual([{ href: "/gerencia", rotulo: "Gerência" }]);
+  it.each(["Gerente", "Admin"] as const)("%s: Gerência e Segurança", (perfil) => {
+    expect(linksDoPerfil(perfil)).toEqual([
+      { href: "/gerencia", rotulo: "Gerência" },
+      { href: "/seguranca", rotulo: "Segurança" },
+    ]);
   });
 
   it("sem sessao: nenhum link", () => {

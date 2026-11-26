@@ -32,3 +32,6 @@ export type MotivoRequest = Schemas["MotivoRequest"];
 
 export type EventoAuditoriaResposta = Schemas["EventoAuditoriaResposta"];
 export type QuitacaoResposta = Schemas["QuitacaoResposta"];
+
+export type DoisFatoresIniciadoResposta = Schemas["DoisFatoresIniciadoResposta"];
+export type DoisFatoresResposta = Schemas["DoisFatoresResposta"];
