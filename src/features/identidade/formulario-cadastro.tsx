@@ -29,7 +29,7 @@ export function FormularioCadastro() {
   return (
     <CartaoFormulario titulo="Criar conta">
       <form
-        className="space-y-3"
+        className="space-y-[13px]"
         onSubmit={(e) => {
           e.preventDefault();
           cadastrar.mutate(
@@ -72,22 +72,22 @@ export function FormularioCadastro() {
           onChange={(e) => campo("dataNascimento", e.target.value)}
         />
         <Campo rotulo="Chave Pix" required value={dados.chavePix} onChange={(e) => campo("chavePix", e.target.value)} />
-        <label className="flex items-start gap-2 text-sm">
+        <label className="flex cursor-pointer items-start gap-2.5 text-[13px] text-text-dim">
           <input
             type="checkbox"
             required
             checked={dados.aceiteRegulamento}
             onChange={(e) => campo("aceiteRegulamento", e.target.checked)}
-            className="mt-0.5"
+            className="mt-0.5 accent-primary"
           />
           <span>Li e aceito o regulamento. Declaro ter 18 anos ou mais.</span>
         </label>
         {cadastrar.isError && <MensagemErro>{cadastrar.error.message}</MensagemErro>}
         <BotaoEnviar disabled={cadastrar.isPending}>{cadastrar.isPending ? "Cadastrando…" : "Cadastrar"}</BotaoEnviar>
       </form>
-      <p className="mt-4 text-center text-sm text-muted-foreground">
+      <p className="mt-4 text-center text-[13px] text-text-dim">
         Já tem conta?{" "}
-        <Link href="/login" className="text-foreground underline underline-offset-4">
+        <Link href="/login" className="font-semibold text-amber hover:underline underline-offset-4">
           Entrar
         </Link>
       </p>

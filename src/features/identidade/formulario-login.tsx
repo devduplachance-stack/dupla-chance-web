@@ -8,6 +8,7 @@ import { useAuth } from "@/store/auth";
 import { useEntrar } from "./api";
 import { BotaoEnviar, Campo, CartaoFormulario, MensagemErro } from "./campos";
 import { codigoLoginValido, DICA_CODIGO_LOGIN, filtrarDigitacaoCodigo } from "./dois-fatores";
+import { proximoSeguro } from "./proximo";
 
 type Etapa = { tipo: "senha" } | { tipo: "codigo"; aviso: string; erro: string | null };
 
@@ -26,10 +27,14 @@ export function FormularioLogin() {
   const [codigo, setCodigo] = useState("");
   const [etapa, setEtapa] = useState<Etapa>({ tipo: "senha" });
 
-  // Ja logado (ou acabou de entrar): Cliente vai para os jogos, Gerente/Admin para a gerencia;
-  // Admin sem 2FA vai direto ativar o 2FA.
+  // Ja logado (ou acabou de entrar): volta para o ?next= (ex.: "Entrar para apostar" na vitrine);
+  // sem next, Cliente vai para os jogos e Gerente/Admin para a gerencia. Admin sem 2FA vai direto
+  // ativar o 2FA, com ou sem next. O next e lido do location aqui (efeito, so no navegador) para a
+  // pagina nao precisar de Suspense em volta do useSearchParams.
   useEffect(() => {
-    if (perfil) router.replace(destinoAposLogin(perfil, deveAtivar2fa));
+    if (!perfil) return;
+    const next = deveAtivar2fa ? null : proximoSeguro(new URLSearchParams(window.location.search).get("next"));
+    router.replace(next ?? destinoAposLogin(perfil, deveAtivar2fa));
   }, [perfil, deveAtivar2fa, router]);
 
   function enviar(comCodigo: boolean) {
@@ -61,13 +66,13 @@ export function FormularioLogin() {
     return (
       <CartaoFormulario titulo="Verificação em duas etapas">
         <form
-          className="space-y-3"
+          className="space-y-[13px]"
           onSubmit={(e) => {
             e.preventDefault();
             if (valido) enviar(true);
           }}
         >
-          <p className="text-sm text-muted-foreground">
+          <p className="text-[13px] text-text-dim">
             {etapa.aviso}. Abra o app autenticador da conta <span className="text-foreground">{login.trim()}</span>.
           </p>
           <Campo
@@ -84,14 +89,14 @@ export function FormularioLogin() {
             aria-invalid={codigo !== "" && !valido}
             aria-describedby="dica-codigo"
           />
-          <p id="dica-codigo" className="text-xs text-muted-foreground">
+          <p id="dica-codigo" className="text-[11px] text-text-faint">
             {DICA_CODIGO_LOGIN}
           </p>
           {etapa.erro && <MensagemErro>{etapa.erro}</MensagemErro>}
           {entrar.isError && <MensagemErro>{entrar.error.message}</MensagemErro>}
           <BotaoEnviar disabled={!valido || entrar.isPending}>{entrar.isPending ? "Verificando…" : "Verificar"}</BotaoEnviar>
         </form>
-        <button type="button" onClick={voltar} className="mt-4 w-full text-center text-sm text-muted-foreground hover:text-foreground">
+        <button type="button" onClick={voltar} className="mt-4 w-full text-center text-[13px] font-semibold text-text-dim hover:text-foreground">
           Voltar
         </button>
       </CartaoFormulario>
@@ -101,7 +106,7 @@ export function FormularioLogin() {
   return (
     <CartaoFormulario titulo="Entrar">
       <form
-        className="space-y-3"
+        className="space-y-[13px]"
         onSubmit={(e) => {
           e.preventDefault();
           enviar(false);
@@ -119,9 +124,9 @@ export function FormularioLogin() {
         {entrar.isError && <MensagemErro>{entrar.error.message}</MensagemErro>}
         <BotaoEnviar disabled={entrar.isPending}>{entrar.isPending ? "Entrando…" : "Entrar"}</BotaoEnviar>
       </form>
-      <p className="mt-4 text-center text-sm text-muted-foreground">
+      <p className="mt-4 text-center text-[13px] text-text-dim">
         Não tem conta?{" "}
-        <Link href="/cadastro" className="text-foreground underline underline-offset-4">
+        <Link href="/cadastro" className="font-semibold text-amber hover:underline underline-offset-4">
           Cadastre-se
         </Link>
       </p>

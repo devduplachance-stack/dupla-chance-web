@@ -4,10 +4,10 @@ import type { ComponentProps, ReactNode } from "react";
 
 export function CartaoFormulario({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <main className="mx-auto w-full max-w-sm flex-1 px-4 py-10">
-      <section className="rounded-lg border border-border bg-card">
-        <h1 className="border-b border-border px-5 py-3 text-lg font-semibold">{titulo}</h1>
-        <div className="px-5 py-4">{children}</div>
+    <main className="mx-auto w-full max-w-[440px] flex-1 px-4 py-12">
+      <section className="rounded-[18px] border border-border bg-card p-[22px]">
+        <h1 className="titulo-pagina mb-4">{titulo}</h1>
+        {children}
       </section>
     </main>
   );
@@ -15,11 +15,11 @@ export function CartaoFormulario({ titulo, children }: { titulo: string; childre
 
 export function Campo({ rotulo, ...input }: { rotulo: string } & ComponentProps<"input">) {
   return (
-    <label className="block space-y-1 text-sm">
-      <span className="text-muted-foreground">{rotulo}</span>
+    <label className="block">
+      <span className="mb-1.5 block text-xs font-semibold text-text-dim">{rotulo}</span>
       <input
         {...input}
-        className="w-full rounded-md border border-border bg-muted/40 px-3 py-2 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+        className="w-full rounded-[10px] border border-border bg-surface-2 px-[13px] py-[11px] text-sm text-foreground outline-none placeholder:text-text-faint focus:border-primary aria-invalid:border-destructive [color-scheme:dark]"
       />
     </label>
   );
@@ -30,7 +30,7 @@ export function BotaoEnviar({ children, ...props }: ComponentProps<"button">) {
     <button
       type="submit"
       {...props}
-      className="w-full rounded-md bg-emerald-600 px-3 py-2 font-medium text-white hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-40"
+      className="w-full rounded-[11px] bg-primary p-[13px] text-[15px] font-bold text-primary-foreground transition-colors hover:bg-orange-deep disabled:cursor-not-allowed disabled:bg-surface-3 disabled:text-text-faint"
     >
       {children}
     </button>
@@ -39,7 +39,7 @@ export function BotaoEnviar({ children, ...props }: ComponentProps<"button">) {
 
 export function MensagemErro({ children }: { children: ReactNode }) {
   return (
-    <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm">
+    <p role="alert" className="rounded-[10px] border border-[#7a2d1e] bg-surface-2 px-3 py-2.5 text-xs leading-snug text-[#f0b9a6]">
       {children}
     </p>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import { useBilhetes } from "@/features/bilhetes/api";
 import { STATUS_ABERTO } from "@/features/bilhetes/apresentacao";
 import {
@@ -21,10 +22,10 @@ import { EstadoContaGerencia } from "./estado-conta";
 /** Detalhe do cliente selecionado: saldo, liberar credito e bilhetes (com liquidacao). */
 export function DetalheCliente({ cliente }: { cliente: ClienteResposta }) {
   return (
-    <div className="space-y-4">
-      <section className="rounded-lg border border-border bg-card px-4 py-3">
-        <h2 className="font-medium">{cliente.nome}</h2>
-        <p className="text-xs text-muted-foreground">
+    <div className="space-y-3">
+      <section className="cartao px-[15px] py-[14px]">
+        <h2 className="titulo-secao">{cliente.nome}</h2>
+        <p className="mt-1 text-xs text-text-dim">
           {cliente.email} · CPF {mascararCpf(cliente.cpf)} · cadastro em {formatarDataHora(cliente.cadastradoEm)}
         </p>
       </section>
@@ -45,16 +46,16 @@ function SaldoECredito({ clienteId }: { clienteId: string }) {
   const valorValido = Number.isFinite(valorNumero) && valorNumero > 0;
 
   return (
-    <section className="rounded-lg border border-border bg-card">
-      <div className="px-4 py-3">
-        <p className="text-xs text-muted-foreground">Saldo disponível</p>
-        <p className="font-mono text-2xl font-semibold tabular-nums">
+    <section className="cartao">
+      <div className="px-[15px] py-[14px]">
+        <p className="text-xs text-text-dim">Saldo disponível</p>
+        <p className="mt-1.5 font-heading text-[25px] leading-none font-extrabold tabular-nums">
           {saldo.isPending ? "…" : saldo.isError ? "–" : formatoReais.format(saldo.data.saldo)}
         </p>
         {saldo.isError && <p className="mt-1 text-xs text-destructive">{saldo.error.message}</p>}
       </div>
       <form
-        className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3"
+        className="flex flex-wrap items-center gap-2 border-t border-line-soft px-[15px] py-3"
         onSubmit={(e) => {
           e.preventDefault();
           // Uma chave por envio: a API ignora a mesma liberacao repetida.
@@ -62,25 +63,25 @@ function SaldoECredito({ clienteId }: { clienteId: string }) {
         }}
       >
         <label className="flex items-center gap-2 text-sm">
-          <span className="text-muted-foreground">R$</span>
+          <span className="font-semibold text-text-faint">R$</span>
           <input
             inputMode="decimal"
             value={valor}
             onChange={(e) => setValor(e.target.value)}
             aria-label="Valor do crédito"
-            className="w-28 rounded-md border border-border bg-muted/40 px-2 py-1 tabular-nums"
+            className="campo w-28 py-[7px] text-right font-bold tabular-nums"
           />
         </label>
         <button
           type="submit"
           disabled={!valorValido || liberar.isPending}
-          className="rounded-md bg-emerald-600 px-3 py-1 text-sm font-medium text-white hover:bg-emerald-500 disabled:opacity-40"
+          className={buttonVariants()}
         >
           {liberar.isPending ? "Liberando…" : "Liberar crédito"}
         </button>
-        {liberar.isSuccess && <span className="text-xs text-emerald-400">Crédito liberado.</span>}
+        {liberar.isSuccess && <span className="pill pill-ok">Crédito liberado</span>}
       </form>
-      {liberar.isError && <p className="px-4 pb-3 text-xs text-destructive">{liberar.error.message}</p>}
+      {liberar.isError && <p className="px-[15px] pb-3 text-xs text-destructive">{liberar.error.message}</p>}
     </section>
   );
 }
@@ -91,14 +92,14 @@ function BilhetesDoCliente({ clienteId }: { clienteId: string }) {
   const doCliente = bilhetes.data ? bilhetesDoCliente(bilhetes.data, clienteId) : [];
 
   return (
-    <section className="rounded-lg border border-border bg-card">
-      <h2 className="border-b border-border px-4 py-2.5 font-medium">Bilhetes</h2>
-      {bilhetes.isPending && <p className="px-4 py-6 text-sm text-muted-foreground">Carregando…</p>}
-      {bilhetes.isError && <p className="px-4 py-6 text-sm text-destructive">{bilhetes.error.message}</p>}
+    <section className="cartao">
+      <h2 className="titulo-secao px-[15px] pt-[14px] pb-2.5">Bilhetes</h2>
+      {bilhetes.isPending && <p className="px-[15px] pb-[14px] text-sm text-text-dim">Carregando…</p>}
+      {bilhetes.isError && <p className="px-[15px] pb-[14px] text-sm text-destructive">{bilhetes.error.message}</p>}
       {bilhetes.data && doCliente.length === 0 && (
-        <p className="px-4 py-6 text-sm text-muted-foreground">Este cliente ainda não apostou.</p>
+        <p className="px-[15px] pb-[14px] text-sm text-text-faint">Este cliente ainda não apostou.</p>
       )}
-      <ul className="divide-y divide-border">
+      <ul className="divide-y divide-line-soft border-t border-line-soft">
         {doCliente.map((b) => (
           <ItemBilhete key={b.id} bilhete={b} descricoes={descricoes} />
         ))}
@@ -111,7 +112,7 @@ function ItemBilhete({ bilhete, descricoes }: { bilhete: BilheteResposta; descri
   const [liquidando, setLiquidando] = useState(false);
 
   return (
-    <li className="space-y-2 px-4 py-3 text-sm">
+    <li className="space-y-2.5 px-[15px] py-3 text-sm">
       <ResumoBilhete bilhete={bilhete} />
 
       {liquidando ? (
@@ -122,7 +123,7 @@ function ItemBilhete({ bilhete, descricoes }: { bilhete: BilheteResposta; descri
           {bilhete.status === STATUS_ABERTO && (
             <button
               onClick={() => setLiquidando(true)}
-              className="shrink-0 rounded-md border border-border px-3 py-1 text-sm hover:bg-muted"
+              className={buttonVariants({ variant: "outline", size: "sm", className: "shrink-0" })}
             >
               Liquidar
             </button>
@@ -154,7 +155,7 @@ function FormularioLiquidacao({
 
   return (
     <form
-      className="space-y-2 rounded-md border border-border bg-muted/30 p-3"
+      className="space-y-2.5 rounded-[11px] border border-line-soft bg-surface-2 p-3"
       onSubmit={(e) => {
         e.preventDefault();
         if (corpo) liquidar.mutate({ bilheteId: bilhete.id, clienteId: bilhete.clienteId, corpo }, { onSuccess: onFechar });
@@ -163,7 +164,7 @@ function FormularioLiquidacao({
       {bilhete.selecoes.map((s) => (
         <fieldset key={s.selecao} className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <legend className="sr-only">Resultado de {descricoes.get(s.selecao)?.rotulo ?? s.selecao}</legend>
-          <span className="text-muted-foreground">
+          <span className="text-text-dim">
             <SelecaoLegivel id={s.selecao} odd={s.odd} descricoes={descricoes} />
           </span>
           <span className="flex gap-1">
@@ -173,12 +174,12 @@ function FormularioLiquidacao({
                 <label
                   key={valor}
                   className={[
-                    "cursor-pointer rounded-md border px-2 py-1 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/50",
+                    "cursor-pointer rounded-lg border px-2.5 py-1 font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/50",
                     !marcado
-                      ? "border-border hover:bg-muted"
+                      ? "border-border bg-card text-text-dim hover:text-foreground"
                       : valor === "Won"
-                        ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-200"
-                        : "border-rose-500/60 bg-rose-500/15 text-rose-200",
+                        ? "pill-ok border-[#1e5a38]"
+                        : "pill-bad border-[#7a2d1e]",
                   ].join(" ")}
                 >
                   <input
@@ -198,17 +199,13 @@ function FormularioLiquidacao({
       ))}
       {liquidar.isError && <p className="text-xs text-destructive">{liquidar.error.message}</p>}
       <div className="flex justify-end gap-2">
-        <button
-          type="button"
-          onClick={onFechar}
-          className="rounded-md px-3 py-1 text-sm text-muted-foreground hover:text-foreground"
-        >
+        <button type="button" onClick={onFechar} className={buttonVariants({ variant: "ghost", size: "sm" })}>
           Cancelar
         </button>
         <button
           type="submit"
           disabled={!corpo || liquidar.isPending}
-          className="rounded-md bg-emerald-600 px-3 py-1 text-sm font-medium text-white hover:bg-emerald-500 disabled:opacity-40"
+          className={buttonVariants({ size: "sm" })}
         >
           {liquidar.isPending ? "Liquidando…" : "Confirmar liquidação"}
         </button>

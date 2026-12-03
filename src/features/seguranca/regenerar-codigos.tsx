@@ -1,6 +1,7 @@
 "use client";
 
 import { useReducer, useState } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import { codigoTotpValido } from "@/features/identidade/dois-fatores";
 import { useRegenerarCodigos } from "./api";
 import { PAINEL_INICIAL, painelCodigos } from "./codigos";
@@ -18,19 +19,19 @@ export function RegenerarCodigos() {
   const valido = codigoTotpValido(codigo);
 
   return (
-    <section className="rounded-lg border border-border bg-card">
-      <h2 className="border-b border-border px-4 py-2.5 font-medium">Códigos de recuperação</h2>
-      <div className="space-y-3 px-4 py-3 text-sm">
+    <section className="cartao">
+      <h2 className="titulo-secao px-[15px] pt-[14px] pb-2">Códigos de recuperação</h2>
+      <div className="space-y-3 px-[15px] pb-[15px] text-sm">
         {painel.tipo === "mostrando" ? (
           <PainelCodigos estado={painel} despachar={despachar} />
         ) : (
           <>
             {painel.tipo === "concluido" && (
-              <p role="status" className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-emerald-100">
+              <p role="status" className="aviso aviso-ok">
                 Códigos novos gerados. Os antigos não valem mais.
               </p>
             )}
-            <p className="text-muted-foreground">
+            <p className="text-text-dim">
               Perdeu ou usou seus códigos? Gere um conjunto novo. Os códigos atuais deixam de valer.
             </p>
             {!aberto ? (
@@ -41,7 +42,7 @@ export function RegenerarCodigos() {
                   setCodigo("");
                   setAberto(true);
                 }}
-                className="rounded-md border border-border px-3 py-1.5 hover:bg-muted"
+                className={buttonVariants({ variant: "outline" })}
               >
                 Regenerar códigos de recuperação
               </button>
@@ -67,29 +68,29 @@ export function RegenerarCodigos() {
                   value={codigo}
                   onChange={(e) => setCodigo(e.target.value.replace(/[^\d ]/g, ""))}
                   aria-label="Código atual do app autenticador"
-                  className="w-32 rounded-md border border-border bg-muted/40 px-2 py-1.5 font-mono tracking-widest"
+                  className="campo w-36 font-mono tracking-widest"
                 />
                 <button
                   type="submit"
                   disabled={!valido || regenerar.isPending}
-                  className="rounded-md bg-emerald-600 px-3 py-1.5 font-medium text-white hover:bg-emerald-500 disabled:opacity-40"
+                  className={buttonVariants()}
                 >
                   {regenerar.isPending ? "Gerando…" : "Gerar novos"}
                 </button>
                 <button
                   type="button"
                   onClick={() => setAberto(false)}
-                  className="px-2 py-1.5 text-muted-foreground hover:text-foreground"
+                  className={buttonVariants({ variant: "ghost" })}
                 >
                   Cancelar
                 </button>
-                <p className="w-full text-xs text-muted-foreground">
+                <p className="w-full text-[11px] text-text-faint">
                   Confirme com o código atual do app autenticador (um código de recuperação não serve aqui).
                 </p>
               </form>
             )}
             {regenerar.isError && (
-              <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2">
+              <p role="alert" className="aviso aviso-bad">
                 {regenerar.error.message}
               </p>
             )}

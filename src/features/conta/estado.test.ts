@@ -29,13 +29,13 @@ const bloqueadaVistaPeloCliente: ContaResposta = {
 
 describe("corDoEstado e rotuloDoEstado", () => {
   it("Ativa verde, Pendente amarelo, Bloqueada vermelho", () => {
-    expect(corDoEstado("Ativa")).toContain("emerald");
-    expect(corDoEstado("Pendente")).toContain("amber");
-    expect(corDoEstado("Bloqueada")).toContain("rose");
+    expect(corDoEstado("Ativa")).toBe("pill-ok");
+    expect(corDoEstado("Pendente")).toBe("pill-wait");
+    expect(corDoEstado("Bloqueada")).toBe("pill-bad");
   });
 
   it("estado desconhecido fica neutro e com o proprio nome", () => {
-    expect(corDoEstado("Encerrada")).toBe("bg-muted text-muted-foreground");
+    expect(corDoEstado("Encerrada")).toBe("pill-neutral");
     expect(rotuloDoEstado("Encerrada")).toBe("Encerrada");
   });
 

@@ -7,8 +7,8 @@ export const metadata: Metadata = {
 
 export default function MinhasApostasPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
-      <h1 className="mb-4 text-lg font-semibold">Minhas apostas</h1>
+    <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-[14px] pb-16">
+      <h1 className="titulo-pagina mb-[14px]">Minhas apostas</h1>
       <ListaMinhasApostas />
     </main>
   );

@@ -27,17 +27,17 @@ describe("rotulo e cor por acao", () => {
       "Pendência quitada",
       "2FA desativado",
     ]);
-    expect(corDaAcao("CreditoLiberado")).toContain("emerald");
-    expect(corDaAcao("BilheteLiquidado")).toContain("sky");
-    expect(corDaAcao("ContaBloqueada")).toContain("rose");
-    expect(corDaAcao("ContaDesbloqueada")).toContain("amber");
-    expect(corDaAcao("FechamentoSemana")).toContain("violet");
+    expect(corDaAcao("CreditoLiberado")).toBe("pill-ok");
+    expect(corDaAcao("BilheteLiquidado")).toBe("pill-info");
+    expect(corDaAcao("ContaBloqueada")).toBe("pill-bad");
+    expect(corDaAcao("ContaDesbloqueada")).toBe("pill-wait");
+    expect(corDaAcao("FechamentoSemana")).toBe("pill-neutral");
     expect(new Set(ACOES.map((a) => a.cor)).size).toBe(ACOES.length);
   });
 
   it("acao desconhecida: o proprio nome e cor neutra", () => {
     expect(rotuloDaAcao("FechamentoSemanal")).toBe("FechamentoSemanal");
-    expect(corDaAcao("FechamentoSemanal")).toBe("bg-muted text-muted-foreground");
+    expect(corDaAcao("FechamentoSemanal")).toBe("pill-neutral");
   });
 });
 
@@ -147,7 +147,7 @@ describe("montarConsultaAuditoria", () => {
 describe("FechamentoSemana", () => {
   it("rotulo legivel, cor propria e opcao no dropdown do filtro", () => {
     expect(rotuloDaAcao("FechamentoSemana")).toBe("Fechamento da semana");
-    expect(corDaAcao("FechamentoSemana")).toBe("bg-violet-500/15 text-violet-300");
+    expect(corDaAcao("FechamentoSemana")).toBe("pill-neutral");
     expect(ACOES.map((a) => a.valor)).toContain("FechamentoSemana");
     expect(new URLSearchParams(montarConsultaAuditoria({ ...FILTRO_INICIAL, acao: "FechamentoSemana" })).get("acao")).toBe(
       "FechamentoSemana",
@@ -216,7 +216,7 @@ describe("ator Sistema (pelo booleano atorSistema, sem id fixo)", () => {
 describe("PendenciaQuitada", () => {
   it("rotulo legivel, cor propria e opcao no filtro", () => {
     expect(rotuloDaAcao("PendenciaQuitada")).toBe("Pendência quitada");
-    expect(corDaAcao("PendenciaQuitada")).toBe("bg-teal-500/15 text-teal-300");
+    expect(corDaAcao("PendenciaQuitada")).toBe("pill-gold");
     expect(ACOES.map((a) => a.valor)).toContain("PendenciaQuitada");
     expect(new URLSearchParams(montarConsultaAuditoria({ ...FILTRO_INICIAL, acao: "PendenciaQuitada" })).get("acao")).toBe(
       "PendenciaQuitada",
@@ -240,7 +240,7 @@ describe("PendenciaQuitada", () => {
 describe("DoisFatoresDesativado", () => {
   it("rotulo, cor propria e opcao no filtro", () => {
     expect(rotuloDaAcao("DoisFatoresDesativado")).toBe("2FA desativado");
-    expect(corDaAcao("DoisFatoresDesativado")).toBe("bg-orange-500/15 text-orange-300");
+    expect(corDaAcao("DoisFatoresDesativado")).toBe("pill-live");
     expect(ACOES.map((a) => a.valor)).toContain("DoisFatoresDesativado");
   });
 

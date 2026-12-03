@@ -10,14 +10,14 @@ export function ListaMinhasApostas() {
   const bilhetes = useBilhetes();
   const descricoes = useDescricoesSelecoes();
 
-  if (bilhetes.isPending) return <p className="text-sm text-muted-foreground">Carregando…</p>;
+  if (bilhetes.isPending) return <p className="text-sm text-text-dim">Carregando…</p>;
   if (bilhetes.isError) return <p className="text-sm text-destructive">{bilhetes.error.message}</p>;
 
   if (bilhetes.data.length === 0) {
     return (
-      <div className="rounded-lg border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
+      <div className="rounded-(--radius) border border-dashed border-border px-4 py-11 text-center text-sm text-text-faint">
         <p>Você ainda não fez apostas.</p>
-        <Link href="/jogos" className="mt-2 inline-block text-foreground underline underline-offset-4">
+        <Link href="/jogos" className="mt-2 inline-block font-semibold text-amber hover:underline underline-offset-4">
           Ver jogos
         </Link>
       </div>
@@ -25,9 +25,9 @@ export function ListaMinhasApostas() {
   }
 
   return (
-    <ul className="divide-y divide-border rounded-lg border border-border bg-card">
+    <ul className="space-y-[9px]">
       {maisRecentesPrimeiro(bilhetes.data).map((b) => (
-        <li key={b.id} className="space-y-2 px-4 py-3">
+        <li key={b.id} className="cartao space-y-2.5 px-[14px] py-3 transition-colors hover:border-border">
           <ResumoBilhete bilhete={b} />
           <ListaSelecoes bilhete={b} descricoes={descricoes} />
         </li>

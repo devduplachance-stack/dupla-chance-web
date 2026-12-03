@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import { useAuth } from "@/store/auth";
 import { useDestravarDoisFatores, useResetarDoisFatores } from "./api";
 import { mostrarAcoesDoisFatoresAdmin, type ResultadoAcaoAdmin } from "./dois-fatores-admin";
@@ -23,14 +24,14 @@ export function AcoesDoisFatoresAdmin({ usuarioId }: { usuarioId: string }) {
   const erro = resetar.error ?? destravar.error;
 
   return (
-    <section className="rounded-lg border border-border bg-card">
-      <h2 className="flex items-center gap-2 border-b border-border px-4 py-2.5 font-medium">
+    <section className="cartao">
+      <h2 className="titulo-secao flex items-center gap-2 px-[15px] pt-[14px] pb-2">
         2FA do cliente
-        <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-xs font-medium text-amber-300">admin</span>
+        <span className="pill pill-live font-sans not-italic normal-case">admin</span>
       </h2>
-      <div className="space-y-3 px-4 py-3 text-sm">
+      <div className="space-y-3 px-[15px] pb-[14px] text-sm">
         {confirmandoReset ? (
-          <div className="space-y-2 rounded-md border border-rose-500/40 bg-rose-500/10 p-3">
+          <div className="aviso aviso-bad space-y-2.5">
             <p>
               Resetar o 2FA? O cliente fica sem 2FA até ativar de novo, e os códigos de recuperação dele deixam de
               valer. Use quando ele perdeu o celular e os códigos.
@@ -47,14 +48,14 @@ export function AcoesDoisFatoresAdmin({ usuarioId }: { usuarioId: string }) {
                     },
                   })
                 }
-                className="rounded-md bg-rose-600 px-3 py-1.5 font-medium text-white hover:bg-rose-500 disabled:opacity-40"
+                className={buttonVariants({ variant: "perigo", size: "sm" })}
               >
                 {resetar.isPending ? "Resetando…" : "Confirmar reset"}
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmandoReset(false)}
-                className="px-2 py-1.5 text-muted-foreground hover:text-foreground"
+                className={buttonVariants({ variant: "ghost", size: "sm" })}
               >
                 Cancelar
               </button>
@@ -69,7 +70,7 @@ export function AcoesDoisFatoresAdmin({ usuarioId }: { usuarioId: string }) {
                 setResultado(null);
                 setConfirmandoReset(true);
               }}
-              className="rounded-md border border-rose-500/50 px-3 py-1.5 text-rose-200 hover:bg-rose-500/10 disabled:opacity-40"
+              className={buttonVariants({ variant: "destructive" })}
             >
               Resetar 2FA
             </button>
@@ -80,7 +81,7 @@ export function AcoesDoisFatoresAdmin({ usuarioId }: { usuarioId: string }) {
                 setResultado(null);
                 destravar.mutate(usuarioId, { onSuccess: mostrar });
               }}
-              className="rounded-md border border-border px-3 py-1.5 hover:bg-muted disabled:opacity-40"
+              className={buttonVariants({ variant: "outline" })}
             >
               {destravar.isPending ? "Destravando…" : "Destravar 2FA"}
             </button>
@@ -92,8 +93,8 @@ export function AcoesDoisFatoresAdmin({ usuarioId }: { usuarioId: string }) {
             role="status"
             className={
               resultado.tipo === "sucesso"
-                ? "rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-emerald-100"
-                : "rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-amber-100"
+                ? "aviso aviso-ok"
+                : "aviso aviso-wait"
             }
           >
             {resultado.mensagem}

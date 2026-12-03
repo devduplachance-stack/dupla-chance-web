@@ -27,7 +27,7 @@ export function PainelSeguranca() {
   }, [status.data?.ativo, deveAtivar2fa, concluirAtivacao2fa]);
 
   const avisoObrigatorio = deveAtivar2fa && (
-    <p role="alert" className="mb-4 rounded-md border border-amber-500/50 bg-amber-500/10 px-3 py-2 text-sm text-amber-100">
+    <p role="alert" className="aviso aviso-wait mb-3">
       <span className="font-semibold">Ative o 2FA para continuar.</span> Como Admin, você precisa ativar a verificação
       em duas etapas antes de usar o sistema.
     </p>
@@ -35,7 +35,7 @@ export function PainelSeguranca() {
 
   if (card === "carregando") {
     return (
-      <section aria-busy="true" className="rounded-lg border border-border bg-card px-4 py-6 text-sm text-muted-foreground">
+      <section aria-busy="true" className="cartao px-[15px] py-6 text-sm text-text-dim">
         Carregando…
       </section>
     );
@@ -43,7 +43,7 @@ export function PainelSeguranca() {
 
   if (card === "erro") {
     return (
-      <section className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm">
+      <section className="aviso aviso-bad">
         Não foi possível ver o status do 2FA. {status.error?.message}
       </section>
     );
@@ -67,8 +67,8 @@ export function PainelSeguranca() {
   }
 
   return (
-    <div className="space-y-4">
-      <p role="status" className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-100">
+    <div className="space-y-3">
+      <p role="status" className="aviso aviso-ok">
         {recemAtivado
           ? "2FA ativado. A partir do próximo login, além da senha, será pedido o código do app autenticador."
           : "O 2FA está ativo nesta conta."}

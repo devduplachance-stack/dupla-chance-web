@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import { useClientes } from "@/features/gerencia/api";
 import type { ClienteResposta, EventoAuditoriaResposta } from "@/lib/api/tipos";
 import { formatarDataHora } from "@/lib/formatos";
@@ -31,9 +32,9 @@ export function PainelAuditoria() {
   const periodoInvalido = rascunho.de !== "" && rascunho.ate !== "" && rascunho.de > rascunho.ate;
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 space-y-4 px-4 py-6">
+    <main className="mx-auto w-full max-w-6xl flex-1 space-y-3 px-4 pt-[14px] pb-16">
       <form
-        className="flex flex-wrap items-end gap-3 rounded-lg border border-border bg-card px-4 py-3 text-sm"
+        className="cartao flex flex-wrap items-end gap-3 px-[15px] py-[14px] text-sm"
         onSubmit={(e) => {
           e.preventDefault();
           if (!periodoInvalido) setAplicado(rascunho);
@@ -78,7 +79,7 @@ export function PainelAuditoria() {
           <button
             type="submit"
             disabled={periodoInvalido}
-            className="rounded-md bg-emerald-600 px-3 py-1.5 font-medium text-white hover:bg-emerald-500 disabled:opacity-40"
+            className={buttonVariants({ className: "h-[39px]" })}
           >
             Aplicar
           </button>
@@ -88,26 +89,30 @@ export function PainelAuditoria() {
               setRascunho(FILTRO_INICIAL);
               setAplicado(FILTRO_INICIAL);
             }}
-            className="rounded-md px-3 py-1.5 text-muted-foreground hover:text-foreground"
+            className={buttonVariants({ variant: "ghost", className: "h-[39px]" })}
           >
             Limpar
           </button>
         </div>
         {periodoInvalido && <p className="w-full text-xs text-destructive">&quot;De&quot; deve ser anterior ou igual a &quot;Até&quot;.</p>}
-        <p className="w-full text-xs text-muted-foreground">Datas e horários no horário de Brasília.</p>
+        <p className="w-full text-[11px] text-text-faint">Datas e horários no horário de Brasília.</p>
       </form>
 
-      <section className="rounded-lg border border-border bg-card">
-        <h2 className="flex items-baseline gap-2 border-b border-border px-4 py-2.5 font-medium">
+      <section className="cartao overflow-hidden">
+        <h2 className="titulo-secao flex items-baseline gap-2 px-[15px] pt-[14px] pb-2.5">
           Trilha
-          {trilha.data && <span className="text-xs text-muted-foreground">{trilha.data.length} evento(s)</span>}
-          {trilha.isFetching && !trilha.isPending && <span className="text-xs text-muted-foreground">atualizando…</span>}
+          {trilha.data && (
+            <span className="font-sans text-xs font-semibold normal-case not-italic text-text-faint">{trilha.data.length} evento(s)</span>
+          )}
+          {trilha.isFetching && !trilha.isPending && (
+            <span className="font-sans text-xs font-semibold normal-case not-italic text-amber">atualizando…</span>
+          )}
         </h2>
 
-        {trilha.isPending && <p className="px-4 py-6 text-sm text-muted-foreground">Carregando…</p>}
-        {trilha.isError && <p className="px-4 py-6 text-sm text-destructive">{trilha.error.message}</p>}
+        {trilha.isPending && <p className="px-[15px] pb-[14px] text-sm text-text-dim">Carregando…</p>}
+        {trilha.isError && <p className="px-[15px] pb-[14px] text-sm text-destructive">{trilha.error.message}</p>}
         {trilha.data?.length === 0 && (
-          <p className="px-4 py-10 text-center text-sm text-muted-foreground">Nenhum evento de auditoria para esses filtros.</p>
+          <p className="px-4 py-11 text-center text-sm text-text-faint">Nenhum evento de auditoria para esses filtros.</p>
         )}
         {trilha.data && trilha.data.length > 0 && <TabelaAuditoria eventos={trilha.data} clientes={clientes.data} eu={eu} />}
       </section>
@@ -119,19 +124,19 @@ function Ator({ evento, eu }: { evento: EventoAuditoriaResposta; eu: string | un
   const ator = rotuloDoAtor(evento, eu);
   if (ator.tipo === "sistema")
     return (
-      <span className="italic text-muted-foreground" title={evento.atorEmail ?? undefined}>
+      <span className="italic text-text-dim" title={evento.atorEmail ?? undefined}>
         {ator.texto}
       </span>
     );
   return <span className={ator.tipo === "id" ? "font-mono break-all" : "break-all"}>{ator.texto}</span>;
 }
 
-const estiloCampo = "rounded-md border border-border bg-muted/40 px-2 py-1.5 text-foreground";
+const estiloCampo = "campo text-[13px]";
 
 function Filtro({ rotulo, children }: { rotulo: string; children: React.ReactNode }) {
   return (
-    <label className="flex flex-col gap-1">
-      <span className="text-xs text-muted-foreground">{rotulo}</span>
+    <label className="flex flex-col">
+      <span className="rotulo-campo">{rotulo}</span>
       {children}
     </label>
   );
@@ -148,30 +153,30 @@ function TabelaAuditoria({
 }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead className="text-left text-xs text-muted-foreground">
-          <tr className="border-b border-border">
-            <th className="px-4 py-2 font-normal">Quando</th>
-            <th className="px-4 py-2 font-normal">Ação</th>
-            <th className="px-4 py-2 font-normal">Ator</th>
-            <th className="px-4 py-2 font-normal">Cliente</th>
-            <th className="px-4 py-2 font-normal">Detalhes</th>
+      <table className="tabela">
+        <thead>
+          <tr>
+            <th>Quando</th>
+            <th>Ação</th>
+            <th>Ator</th>
+            <th>Cliente</th>
+            <th>Detalhes</th>
           </tr>
         </thead>
         <tbody>
           {eventos.map((e) => (
-            <tr key={e.id} className="border-b border-border align-top last:border-0">
-              <td className="whitespace-nowrap px-4 py-2 tabular-nums text-muted-foreground">{formatarDataHora(e.em)}</td>
-              <td className="whitespace-nowrap px-4 py-2">
-                <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${corDaAcao(e.acao)}`}>{rotuloDaAcao(e.acao)}</span>
+            <tr key={e.id} className="align-top">
+              <td className="whitespace-nowrap tabular-nums text-text-dim">{formatarDataHora(e.em)}</td>
+              <td className="whitespace-nowrap">
+                <span className={`pill ${corDaAcao(e.acao)}`}>{rotuloDaAcao(e.acao)}</span>
               </td>
-              <td className="px-4 py-2 text-xs">
+              <td className="text-xs">
                 <Ator evento={e} eu={eu} />
               </td>
-              <td className="px-4 py-2">{nomeDoCliente(e.clienteId, clientes)}</td>
-              <td className="px-4 py-2">
+              <td className="font-medium">{nomeDoCliente(e.clienteId, clientes)}</td>
+              <td className="tabular-nums">
                 <span className="whitespace-pre-wrap">{detalhesLegiveis(e)}</span>
-                {e.bilheteId && <span className="block font-mono text-xs text-muted-foreground">bilhete {e.bilheteId}</span>}
+                {e.bilheteId && <span className="block font-mono text-[11px] text-text-faint">bilhete {e.bilheteId}</span>}
               </td>
             </tr>
           ))}

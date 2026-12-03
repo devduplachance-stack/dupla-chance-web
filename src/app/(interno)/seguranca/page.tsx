@@ -8,8 +8,8 @@ export const metadata: Metadata = {
 /** Segurança da conta: qualquer perfil logado (o layout de (interno) ja exige login). */
 export default function SegurancaPage() {
   return (
-    <main className="mx-auto w-full max-w-xl flex-1 px-4 py-6">
-      <h1 className="mb-4 text-lg font-semibold">Segurança</h1>
+    <main className="mx-auto w-full max-w-xl flex-1 px-4 pt-[14px] pb-16">
+      <h1 className="titulo-pagina mb-[14px]">Segurança</h1>
       <PainelSeguranca />
     </main>
   );

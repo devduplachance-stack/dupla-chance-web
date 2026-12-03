@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import { codigoLoginValido, filtrarDigitacaoCodigo } from "@/features/identidade/dois-fatores";
 import { useAuth } from "@/store/auth";
 import { useDesativarDoisFatores } from "./api";
@@ -19,16 +20,16 @@ export function DesativarDoisFatores() {
   const preenchido = senha !== "" && codigoLoginValido(codigo);
 
   return (
-    <section className="rounded-lg border border-border bg-card">
-      <h2 className="border-b border-border px-4 py-2.5 font-medium">Desativar 2FA</h2>
-      <div className="space-y-3 px-4 py-3 text-sm">
+    <section className="cartao">
+      <h2 className="titulo-secao px-[15px] pt-[14px] pb-2">Desativar 2FA</h2>
+      <div className="space-y-3 px-[15px] pb-[15px] text-sm">
         {!podeDesativarDoisFatores(perfil) ? (
-          <p className="text-muted-foreground">
+          <p className="text-text-dim">
             O 2FA é obrigatório para Admin e não pode ser desativado pelo próprio admin.
           </p>
         ) : !aberto ? (
           <>
-            <p className="text-muted-foreground">Sem o 2FA, o login volta a pedir só a senha. Os códigos de recuperação são apagados.</p>
+            <p className="text-text-dim">Sem o 2FA, o login volta a pedir só a senha. Os códigos de recuperação são apagados.</p>
             <button
               type="button"
               onClick={() => {
@@ -37,31 +38,31 @@ export function DesativarDoisFatores() {
                 setCodigo("");
                 setAberto(true);
               }}
-              className="rounded-md border border-rose-500/50 px-3 py-1.5 text-rose-200 hover:bg-rose-500/10"
+              className={buttonVariants({ variant: "destructive" })}
             >
               Desativar 2FA
             </button>
           </>
         ) : (
           <form
-            className="space-y-2"
+            className="space-y-3"
             onSubmit={(e) => {
               e.preventDefault();
               if (preenchido) desativar.mutate({ senha, codigo });
             }}
           >
-            <label className="block space-y-1">
-              <span className="text-muted-foreground">Senha atual</span>
+            <label className="block">
+              <span className="rotulo-campo">Senha atual</span>
               <input
                 type="password"
                 autoComplete="current-password"
                 value={senha}
                 onChange={(e) => setSenha(e.target.value)}
-                className="w-full rounded-md border border-border bg-muted/40 px-2 py-1.5"
+                className="campo w-full"
               />
             </label>
-            <label className="block space-y-1">
-              <span className="text-muted-foreground">Código do app ou de recuperação</span>
+            <label className="block">
+              <span className="rotulo-campo">Código do app ou de recuperação</span>
               <input
                 autoComplete="one-time-code"
                 autoCapitalize="characters"
@@ -70,11 +71,11 @@ export function DesativarDoisFatores() {
                 placeholder="000000"
                 value={codigo}
                 onChange={(e) => setCodigo(filtrarDigitacaoCodigo(e.target.value))}
-                className="w-48 rounded-md border border-border bg-muted/40 px-2 py-1.5 font-mono tracking-widest"
+                className="campo w-52 font-mono tracking-widest"
               />
             </label>
             {desativar.isError && (
-              <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2">
+              <p role="alert" className="aviso aviso-bad">
                 {desativar.error.message}
               </p>
             )}
@@ -82,11 +83,11 @@ export function DesativarDoisFatores() {
               <button
                 type="submit"
                 disabled={!preenchido || desativar.isPending}
-                className="rounded-md bg-rose-600 px-3 py-1.5 font-medium text-white hover:bg-rose-500 disabled:opacity-40"
+                className={buttonVariants({ variant: "perigo" })}
               >
                 {desativar.isPending ? "Desativando…" : "Confirmar desativação"}
               </button>
-              <button type="button" onClick={() => setAberto(false)} className="px-2 py-1.5 text-muted-foreground hover:text-foreground">
+              <button type="button" onClick={() => setAberto(false)} className={buttonVariants({ variant: "ghost" })}>
                 Cancelar
               </button>
             </div>

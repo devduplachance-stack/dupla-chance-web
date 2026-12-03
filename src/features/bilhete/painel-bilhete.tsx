@@ -1,11 +1,14 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { chaveBilhetes } from "@/features/bilhetes/api";
 import { chaveConta, chaveSaldo, useConta } from "@/features/conta/api";
 import { AvisoContaBloqueada } from "@/features/conta/componentes";
 import { contaBloqueada, MOTIVO_CONTA_BLOQUEADA } from "@/features/conta/estado";
+import { loginComRetorno } from "@/features/identidade/proximo";
 import { buscarJogos, chaveJogos, precosPorSelecao } from "@/features/jogos/api";
 import { formatoOdd, formatoReais } from "@/lib/formatos";
 import { useBilhete, type OddAlterada } from "@/store/bilhete";
@@ -23,6 +26,9 @@ export function PainelBilhete() {
   const { selecoes, tipo, remover, definirTipo, limpar, atualizarOdds } = useBilhete();
   // O cliente da aposta e o do token. O backend ainda le clienteId do corpo, entao vai la tambem.
   const clienteId = useAuth((s) => s.usuario?.clientId ?? null);
+  // Visitante (vitrine publica): monta o bilhete a vontade; para apostar, entra.
+  const logado = useAuth((s) => s.usuario !== null);
+  const pathname = usePathname();
   const queryClient = useQueryClient();
   const apostar = useApostar();
   const [valor, setValor] = useState("10");
@@ -75,11 +81,15 @@ export function PainelBilhete() {
     }
   }
 
+  // Bilhete vazio: nao aparece (a vitrine vira uma coluna so). Com aviso aberto continua, para a
+  // confirmacao de "aposta aceita" (que acontece logo depois de limpar o bilhete) nao sumir.
+  if (selecoes.length === 0 && aviso === null) return null;
+
   if (bloqueada) {
     return (
-      <aside className="rounded-lg border border-border bg-card">
-        <h2 className="border-b border-border px-4 py-2.5 font-medium">Bilhete</h2>
-        <div className="p-2">
+      <aside className="rounded-(--radius) border border-border bg-card">
+        <h2 className="titulo-secao px-[15px] pt-[15px] pb-[11px]">Bilhete</h2>
+        <div className="px-[15px] pb-[15px]">
           <AvisoContaBloqueada desde={conta.data?.bloqueio?.em} />
         </div>
       </aside>
@@ -87,17 +97,22 @@ export function PainelBilhete() {
   }
 
   return (
-    <aside className="rounded-lg border border-border bg-card">
-      <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
-        <h2 className="font-medium">Bilhete</h2>
+    <aside className="overflow-hidden rounded-(--radius) border border-border bg-card">
+      <div className="flex items-center gap-[9px] px-[15px] pt-[15px] pb-[11px]">
+        <h2 className="titulo-secao">Bilhete</h2>
         {selecoes.length > 0 && (
-          <button onClick={limpar} className="text-xs text-muted-foreground hover:text-foreground">
+          <span className="grid h-[21px] min-w-[21px] place-items-center rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground">
+            {selecoes.length}
+          </span>
+        )}
+        {selecoes.length > 0 && (
+          <button onClick={limpar} className="ml-auto text-xs font-semibold text-text-faint hover:text-foreground">
             Limpar
           </button>
         )}
       </div>
 
-      <div className="flex gap-1 border-b border-border p-2" role="tablist">
+      <div className="mx-[15px] mb-[11px] flex gap-1 rounded-[10px] bg-surface-2 p-1" role="tablist">
         {(["Simples", "Multipla"] as const).map((t) => (
           <button
             key={t}
@@ -105,8 +120,8 @@ export function PainelBilhete() {
             aria-selected={tipo === t}
             onClick={() => definirTipo(t)}
             className={[
-              "flex-1 rounded-md px-3 py-1.5 text-sm",
-              tipo === t ? "bg-muted font-medium" : "text-muted-foreground hover:text-foreground",
+              "flex-1 rounded-[7px] p-2 text-[12.5px] font-semibold",
+              tipo === t ? "bg-surface-4 text-foreground" : "text-text-dim hover:text-foreground",
             ].join(" ")}
           >
             {t === "Multipla" ? "Múltipla" : t}
@@ -115,23 +130,25 @@ export function PainelBilhete() {
       </div>
 
       {selecoes.length === 0 ? (
-        <p className="px-4 py-6 text-center text-sm text-muted-foreground">Clique numa odd para adicionar.</p>
+        <p className="px-[18px] py-11 text-center text-text-faint">Clique numa odd para adicionar.</p>
       ) : (
-        <ul className="divide-y divide-border">
+        <ul className="space-y-[7px] px-[15px] pb-[11px]">
           {selecoes.map((s) => (
-            <li key={s.selecao} className="flex items-start justify-between gap-3 px-4 py-2.5 text-sm">
+            <li
+              key={s.selecao}
+              className="flex items-start justify-between gap-3 rounded-[11px] border border-line-soft bg-surface-2 px-3 py-2.5"
+            >
               <div className="min-w-0">
-                <p className="truncate font-medium">{s.rotulo}</p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {s.nomeMercado} · {s.descricaoJogo}
-                </p>
+                <p className="truncate text-[11px] text-text-faint">{s.descricaoJogo}</p>
+                <p className="truncate text-[13px] font-semibold">{s.rotulo}</p>
+                <p className="truncate text-[11px] text-text-dim">{s.nomeMercado}</p>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="font-mono font-semibold tabular-nums text-amber-300">{formatoOdd.format(s.odd)}</span>
+              <div className="flex flex-col items-end gap-[5px]">
+                <span className="font-bold tabular-nums">{formatoOdd.format(s.odd)}</span>
                 <button
                   onClick={() => remover(s.selecao)}
                   aria-label={`Remover ${s.rotulo}`}
-                  className="text-muted-foreground hover:text-foreground"
+                  className="p-0.5 text-[13px] text-text-faint hover:text-primary"
                 >
                   ×
                 </button>
@@ -142,50 +159,59 @@ export function PainelBilhete() {
       )}
 
       {selecoes.length > 0 && (
-        <div className="space-y-2 border-t border-border px-4 py-3 text-sm">
+        <div className="space-y-2 border-t border-border px-[15px] py-[13px] text-[13px]">
           {tipo === "Multipla" && selecoes.length > 1 && (
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Odd total</span>
-              <span className="font-mono font-semibold tabular-nums text-amber-300">{formatoOdd.format(oddTotal)}</span>
+              <span className="text-text-dim">Odd total</span>
+              <span className="font-bold tabular-nums">{formatoOdd.format(oddTotal)}</span>
             </div>
           )}
-          <label className="flex items-center justify-between gap-3">
-            <span className="text-muted-foreground">Valor (R$)</span>
+          <label className="flex items-center gap-2 rounded-[10px] border border-line-soft bg-surface-2 px-3 py-2.5 focus-within:border-primary">
+            <span className="text-[13px] font-semibold text-text-faint">Valor (R$)</span>
             <input
               inputMode="decimal"
               value={valor}
               onChange={(e) => setValor(e.target.value)}
-              className="w-28 rounded-md border border-border bg-muted/40 px-2 py-1 text-right tabular-nums"
+              className="w-full flex-1 bg-transparent text-right text-base font-bold tabular-nums outline-none"
             />
           </label>
           {valorValido && quantidadeOk && (
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Retorno possível</span>
-              <span className="font-mono tabular-nums">{formatoReais.format(valorNumero * oddTotal)}</span>
+              <span className="text-text-dim">Retorno possível</span>
+              <span className="text-[15px] font-bold tabular-nums text-amber">{formatoReais.format(valorNumero * oddTotal)}</span>
             </div>
           )}
-          {clienteId === null && (
-            <p className="text-xs text-muted-foreground">Só clientes apostam: entre com uma conta de cliente.</p>
+          {logado && clienteId === null && (
+            <p className="text-[11px] text-text-faint">Só clientes apostam: entre com uma conta de cliente.</p>
           )}
           {!quantidadeOk && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-[11px] text-text-faint">
               {tipo === "Simples"
                 ? "Simples aceita uma seleção só: remova as outras ou troque para Múltipla."
                 : "Múltipla precisa de pelo menos duas seleções."}
             </p>
           )}
-          <button
-            onClick={enviar}
-            disabled={!podeApostar}
-            className="w-full rounded-md bg-emerald-600 px-3 py-2 font-medium text-white hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {apostar.isPending ? "Enviando…" : "Apostar"}
-          </button>
+          {!logado ? (
+            <Link
+              href={loginComRetorno(pathname)}
+              className="block w-full rounded-[11px] bg-primary p-[13px] text-center text-[15px] font-bold text-primary-foreground transition-colors hover:bg-orange-deep"
+            >
+              Entrar para apostar
+            </Link>
+          ) : (
+            <button
+              onClick={enviar}
+              disabled={!podeApostar}
+              className="w-full rounded-[11px] bg-primary p-[13px] text-[15px] font-bold text-primary-foreground transition-colors hover:bg-orange-deep disabled:cursor-not-allowed disabled:bg-surface-3 disabled:text-text-faint"
+            >
+              {apostar.isPending ? "Enviando…" : "Apostar"}
+            </button>
+          )}
         </div>
       )}
 
       {aviso?.tipo === "bloqueada" ? (
-        <div className="p-2">
+        <div className="px-[15px] pb-[15px]">
           <AvisoContaBloqueada desde={conta.data?.bloqueio?.em} />
         </div>
       ) : (
@@ -198,21 +224,21 @@ export function PainelBilhete() {
 function AvisoAposta({ aviso, onFechar }: { aviso: Exclude<Aviso, { tipo: "bloqueada" }>; onFechar: () => void }) {
   const estilo =
     aviso.tipo === "aceita"
-      ? "border-emerald-500/40 bg-emerald-500/10"
+      ? "border-[#1e5a38] text-[#6fdd9e]"
       : aviso.tipo === "recusada"
-        ? "border-amber-500/40 bg-amber-500/10"
-        : "border-destructive/40 bg-destructive/10";
+        ? "border-[#6a5420] text-[#e9cf9a]"
+        : "border-[#7a2d1e] text-[#f0b9a6]";
 
   return (
-    <div role="status" className={`m-2 rounded-md border p-3 text-sm ${estilo}`}>
+    <div role="status" className={`mx-[15px] mb-[15px] rounded-[10px] border bg-surface-2 px-3 py-2.5 text-xs ${estilo}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 space-y-1">
           {aviso.tipo === "aceita" && <ApostaAceita resultado={aviso.resultado} />}
           {aviso.tipo === "recusada" && (
             <>
-              <p className="font-medium">Aposta recusada: {aviso.motivo}</p>
+              <p className="font-semibold">Aposta recusada: {aviso.motivo}</p>
               {aviso.oddsAlteradas && aviso.oddsAlteradas.length > 0 && (
-                <ul className="text-xs text-muted-foreground">
+                <ul className="text-text-dim">
                   {aviso.oddsAlteradas.map((o) => (
                     <li key={o.selecao}>
                       {o.rotulo}: {formatoOdd.format(o.de)} →{" "}
@@ -221,12 +247,12 @@ function AvisoAposta({ aviso, onFechar }: { aviso: Exclude<Aviso, { tipo: "bloqu
                   ))}
                 </ul>
               )}
-              {aviso.oddsAlteradas && <p className="text-xs">Confira o bilhete atualizado e aposte de novo.</p>}
+              {aviso.oddsAlteradas && <p>Confira o bilhete atualizado e aposte de novo.</p>}
             </>
           )}
-          {aviso.tipo === "erro" && <p className="font-medium">Erro ao apostar: {aviso.mensagem}</p>}
+          {aviso.tipo === "erro" && <p className="font-semibold">Erro ao apostar: {aviso.mensagem}</p>}
         </div>
-        <button onClick={onFechar} aria-label="Fechar aviso" className="text-muted-foreground hover:text-foreground">
+        <button onClick={onFechar} aria-label="Fechar aviso" className="text-text-faint hover:text-foreground">
           ×
         </button>
       </div>
@@ -238,18 +264,18 @@ function ApostaAceita({ resultado }: { resultado: Extract<ResultadoAposta, { tip
   const r = resultado.resposta;
   return (
     <>
-      <p className="font-medium">
+      <p className="font-semibold">
         Aposta aceita{r.mesaDeRisco ? " (em análise pela mesa de risco)" : ""}
       </p>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 text-xs">
-        <dt className="text-muted-foreground">Bilhete</dt>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 text-foreground">
+        <dt className="text-text-dim">Bilhete</dt>
         <dd className="truncate font-mono">{r.bilheteId}</dd>
-        <dt className="text-muted-foreground">Valor</dt>
-        <dd className="font-mono tabular-nums">{formatoReais.format(resultado.valor)}</dd>
-        <dt className="text-muted-foreground">Odd total</dt>
-        <dd className="font-mono tabular-nums">{r.oddTotal != null ? formatoOdd.format(r.oddTotal) : "–"}</dd>
-        <dt className="text-muted-foreground">Prêmio potencial</dt>
-        <dd className="font-mono tabular-nums">
+        <dt className="text-text-dim">Valor</dt>
+        <dd className="font-semibold tabular-nums">{formatoReais.format(resultado.valor)}</dd>
+        <dt className="text-text-dim">Odd total</dt>
+        <dd className="font-semibold tabular-nums">{r.oddTotal != null ? formatoOdd.format(r.oddTotal) : "–"}</dd>
+        <dt className="text-text-dim">Prêmio potencial</dt>
+        <dd className="font-semibold tabular-nums">
           {r.premioPotencial != null ? formatoReais.format(r.premioPotencial) : "–"}
         </dd>
       </dl>

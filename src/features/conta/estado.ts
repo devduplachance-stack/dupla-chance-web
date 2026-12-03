@@ -11,9 +11,9 @@ export const ESTADO_BLOQUEADA = "Bloqueada";
 export const MOTIVO_CONTA_BLOQUEADA = "conta bloqueada";
 
 const CORES: Record<string, string> = {
-  [ESTADO_ATIVA]: "bg-emerald-500/15 text-emerald-300",
-  [ESTADO_PENDENTE]: "bg-amber-500/15 text-amber-300",
-  [ESTADO_BLOQUEADA]: "bg-rose-500/15 text-rose-300",
+  [ESTADO_ATIVA]: "pill-ok",
+  [ESTADO_PENDENTE]: "pill-wait",
+  [ESTADO_BLOQUEADA]: "pill-bad",
 };
 
 const ROTULOS: Record<string, string> = {
@@ -22,9 +22,9 @@ const ROTULOS: Record<string, string> = {
   [ESTADO_BLOQUEADA]: "Bloqueada",
 };
 
-/** Selo: verde Ativa, amarelo Pendente, vermelho Bloqueada; desconhecido, neutro. */
+/** Cor do selo (utilitario pill-* do globals.css): verde Ativa, ambar Pendente, vermelho Bloqueada; desconhecido, neutro. */
 export function corDoEstado(estado: string): string {
-  return CORES[estado] ?? "bg-muted text-muted-foreground";
+  return CORES[estado] ?? "pill-neutral";
 }
 
 export function rotuloDoEstado(estado: string): string {

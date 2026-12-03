@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import { useConta } from "@/features/conta/api";
 import { SeloEstadoConta } from "@/features/conta/componentes";
 import { contaBloqueada, detalhesDoBloqueio, podeQuitarPendencia } from "@/features/conta/estado";
@@ -38,10 +39,10 @@ export function EstadoContaGerencia({ clienteId }: { clienteId: string }) {
   }
 
   return (
-    <section className="rounded-lg border border-border bg-card">
-      <div className="flex flex-wrap items-center gap-3 px-4 py-3">
-        <span className="text-xs text-muted-foreground">Conta</span>
-        {conta.isPending && <span className="text-sm text-muted-foreground">…</span>}
+    <section className="cartao">
+      <div className="flex flex-wrap items-center gap-3 px-[15px] py-3">
+        <span className="text-xs text-text-dim">Conta</span>
+        {conta.isPending && <span className="text-sm text-text-dim">…</span>}
         {conta.isError && <span className="text-sm text-destructive">{conta.error.message}</span>}
         {conta.data && <SeloEstadoConta estado={conta.data.estado} />}
 
@@ -54,7 +55,7 @@ export function EstadoContaGerencia({ clienteId }: { clienteId: string }) {
                   quitar.mutate({ clienteId });
                 }}
                 disabled={ocupado}
-                className="rounded-md bg-amber-600 px-3 py-1 text-sm font-medium text-white hover:bg-amber-500 disabled:opacity-40"
+                className={buttonVariants({ variant: "destaque", size: "sm" })}
               >
                 {quitar.isPending ? "Quitando…" : "Quitar pendência"}
               </button>
@@ -66,7 +67,7 @@ export function EstadoContaGerencia({ clienteId }: { clienteId: string }) {
                   desbloquear.mutate({ clienteId });
                 }}
                 disabled={ocupado}
-                className="rounded-md bg-emerald-600 px-3 py-1 text-sm font-medium text-white hover:bg-emerald-500 disabled:opacity-40"
+                className={buttonVariants({ size: "sm" })}
               >
                 {desbloquear.isPending ? "Desbloqueando…" : "Desbloquear"}
               </button>
@@ -77,7 +78,7 @@ export function EstadoContaGerencia({ clienteId }: { clienteId: string }) {
                   setBloqueando(true);
                 }}
                 disabled={ocupado}
-                className="rounded-md border border-rose-500/50 px-3 py-1 text-sm text-rose-200 hover:bg-rose-500/10 disabled:opacity-40"
+                className={buttonVariants({ variant: "destructive", size: "sm" })}
               >
                 Bloquear
               </button>
@@ -87,18 +88,18 @@ export function EstadoContaGerencia({ clienteId }: { clienteId: string }) {
       </div>
 
       {detalhes && (
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-t border-border px-4 py-3 text-xs">
-          <dt className="text-muted-foreground">Bloqueada em</dt>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-t border-line-soft px-[15px] py-3 text-xs [&_dt]:text-text-dim">
+          <dt>Bloqueada em</dt>
           <dd className="tabular-nums">{detalhes.em ? formatarDataHora(detalhes.em) : "– (bloqueio por pendência vencida)"}</dd>
           {detalhes.motivo && (
             <>
-              <dt className="text-muted-foreground">Motivo</dt>
+              <dt>Motivo</dt>
               <dd className="whitespace-pre-wrap">{detalhes.motivo}</dd>
             </>
           )}
           {bloqueadoPor && (
             <>
-              <dt className="text-muted-foreground">Bloqueado por</dt>
+              <dt>Bloqueado por</dt>
               <dd className={bloqueadoPor.tipo === "id" ? "font-mono break-all" : "break-all"}>{bloqueadoPor.texto}</dd>
             </>
           )}
@@ -107,7 +108,7 @@ export function EstadoContaGerencia({ clienteId }: { clienteId: string }) {
 
       {bloqueando && (
         <form
-          className="space-y-2 border-t border-border px-4 py-3"
+          className="space-y-2.5 border-t border-line-soft px-[15px] py-3"
           onSubmit={(e) => {
             e.preventDefault();
             bloquear.mutate(
@@ -121,15 +122,15 @@ export function EstadoContaGerencia({ clienteId }: { clienteId: string }) {
             );
           }}
         >
-          <label className="block space-y-1 text-sm">
-            <span className="text-muted-foreground">Motivo do bloqueio (obrigatório)</span>
+          <label className="block">
+            <span className="rotulo-campo">Motivo do bloqueio (obrigatório)</span>
             <textarea
               value={motivo}
               onChange={(e) => setMotivo(e.target.value)}
               maxLength={500}
               rows={2}
               autoFocus
-              className="w-full rounded-md border border-border bg-muted/40 px-2 py-1 text-sm"
+              className="campo w-full text-sm"
             />
           </label>
           <div className="flex justify-end gap-2">
@@ -139,7 +140,7 @@ export function EstadoContaGerencia({ clienteId }: { clienteId: string }) {
                 setBloqueando(false);
                 limparErros();
               }}
-              className="rounded-md px-3 py-1 text-sm text-muted-foreground hover:text-foreground"
+              className={buttonVariants({ variant: "ghost", size: "sm" })}
             >
               Cancelar
             </button>
@@ -147,7 +148,7 @@ export function EstadoContaGerencia({ clienteId }: { clienteId: string }) {
             <button
               type="submit"
               disabled={ocupado}
-              className="rounded-md bg-rose-600 px-3 py-1 text-sm font-medium text-white hover:bg-rose-500 disabled:opacity-40"
+              className={buttonVariants({ variant: "perigo", size: "sm" })}
             >
               {bloquear.isPending ? "Bloqueando…" : "Confirmar bloqueio"}
             </button>
@@ -156,12 +157,12 @@ export function EstadoContaGerencia({ clienteId }: { clienteId: string }) {
       )}
 
       {quitar.data && (
-        <p className="px-4 pb-3 text-xs text-emerald-400">
+        <p role="status" className="aviso aviso-ok mx-[15px] mb-3">
           {quitar.data.pendenciasQuitadas > 1 ? `${quitar.data.pendenciasQuitadas} pendências quitadas` : "Pendência quitada"}:{" "}
           {formatoReais.format(quitar.data.valorQuitado)}. Conta {quitar.data.estado}.
         </p>
       )}
-      {erro && <p className="px-4 pb-3 text-xs text-destructive">{erro.message}</p>}
+      {erro && <p className="px-[15px] pb-3 text-xs text-destructive">{erro.message}</p>}
     </section>
   );
 }

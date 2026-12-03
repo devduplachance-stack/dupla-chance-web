@@ -16,30 +16,30 @@ export function useDescricoesSelecoes(): Descricoes {
 }
 
 export function SeloStatus({ status }: { status: string }) {
-  return <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${corDoStatus(status)}`}>{status}</span>;
+  return <span className={`pill ${corDoStatus(status)}`}>{status}</span>;
 }
 
 /** Linha de resumo: status, tipo, valor, odd total, premio e datas. */
 export function ResumoBilhete({ bilhete }: { bilhete: BilheteResposta }) {
   const premio = premioDoBilhete(bilhete);
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
       <SeloStatus status={bilhete.status} />
-      <span className="font-medium">{rotuloDoTipo(bilhete.tipo)}</span>
+      <span className="font-semibold">{rotuloDoTipo(bilhete.tipo)}</span>
       <span>
-        <span className="text-muted-foreground">valor </span>
-        <span className="font-mono tabular-nums">{formatoReais.format(bilhete.valor)}</span>
+        <span className="text-text-dim">valor </span>
+        <span className="font-bold tabular-nums">{formatoReais.format(bilhete.valor)}</span>
       </span>
       <span>
-        <span className="text-muted-foreground">odd </span>
-        <span className="font-mono tabular-nums text-amber-300">{formatoOdd.format(bilhete.oddTotal)}</span>
+        <span className="text-text-dim">odd </span>
+        <span className="font-bold tabular-nums">{formatoOdd.format(bilhete.oddTotal)}</span>
       </span>
       <span>
-        <span className="text-muted-foreground">{premio.rotulo.toLowerCase()} </span>
-        <span className="font-mono tabular-nums">{premio.valor === null ? "–" : formatoReais.format(premio.valor)}</span>
+        <span className="text-text-dim">{premio.rotulo.toLowerCase()} </span>
+        <span className="font-bold tabular-nums text-amber">{premio.valor === null ? "–" : formatoReais.format(premio.valor)}</span>
       </span>
-      {bilhete.mesaDeRisco && <span className="text-xs text-amber-300">mesa de risco</span>}
-      <span className="ml-auto text-xs tabular-nums text-muted-foreground">
+      {bilhete.mesaDeRisco && <span className="pill pill-live">mesa de risco</span>}
+      <span className="ml-auto text-[11.5px] tabular-nums text-text-faint">
         {formatarDataHora(bilhete.criadoEm)}
         {bilhete.liquidadoEm ? ` · liquidado ${formatarDataHora(bilhete.liquidadoEm)}` : ""}
       </span>
@@ -55,14 +55,14 @@ export function SelecaoLegivel({ id, odd, descricoes }: { id: string; odd: numbe
       <span className="text-foreground">{d?.rotulo ?? id}</span>
       {d && ` · ${d.nomeMercado} · ${d.descricaoJogo}`}
       {" · "}
-      <span className="font-mono tabular-nums">{formatoOdd.format(odd)}</span>
+      <span className="font-semibold tabular-nums text-foreground">{formatoOdd.format(odd)}</span>
     </>
   );
 }
 
 export function ListaSelecoes({ bilhete, descricoes }: { bilhete: BilheteResposta; descricoes: Descricoes }) {
   return (
-    <ul className="space-y-0.5 text-xs text-muted-foreground">
+    <ul className="space-y-0.5 border-l-2 border-line-soft pl-2.5 text-xs text-text-dim">
       {bilhete.selecoes.map((s) => (
         <li key={s.selecao}>
           <SelecaoLegivel id={s.selecao} odd={s.odd} descricoes={descricoes} />

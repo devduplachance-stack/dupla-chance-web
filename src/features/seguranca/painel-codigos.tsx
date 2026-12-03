@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import { useAuth } from "@/store/auth";
 import { AVISO_EXIBICAO_UNICA, podeContinuar, textoDosCodigos, type AcaoPainelCodigos, type EstadoPainelCodigos } from "./codigos";
 
@@ -35,7 +36,7 @@ export function PainelCodigos({
 
   return (
     <div className="space-y-3">
-      <div role="alert" className="rounded-md border border-amber-500/50 bg-amber-500/10 px-3 py-2 text-sm text-amber-100">
+      <div role="alert" className="aviso aviso-wait">
         <p className="font-semibold">{AVISO_EXIBICAO_UNICA}</p>
         <p className="mt-1 text-xs">
           Cada código vale uma vez, no lugar do código do app, se você perder o celular.
@@ -43,24 +44,25 @@ export function PainelCodigos({
         </p>
       </div>
 
-      <ol className="grid grid-cols-2 gap-x-6 gap-y-1 rounded-md bg-muted px-4 py-3 font-mono text-sm tracking-wider">
+      <ol className="grid grid-cols-2 gap-x-6 gap-y-1 rounded-[10px] border border-line-soft bg-surface-2 px-4 py-3 font-mono text-sm tracking-wider">
         {estado.codigos.map((c) => (
           <li key={c}>{c}</li>
         ))}
       </ol>
 
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={copiar} className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted">
+        <button type="button" onClick={copiar} className={buttonVariants({ variant: "outline", size: "sm" })}>
           {copiado ? "Copiado" : "Copiar"}
         </button>
-        <button type="button" onClick={baixar} className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted">
+        <button type="button" onClick={baixar} className={buttonVariants({ variant: "outline", size: "sm" })}>
           Baixar .txt
         </button>
       </div>
 
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex cursor-pointer items-center gap-2.5 text-[13px] text-text-dim">
         <input
           type="checkbox"
+          className="accent-primary"
           checked={estado.guardei}
           onChange={(e) => despachar({ tipo: "marcar-guardei", guardei: e.target.checked })}
         />
@@ -71,7 +73,7 @@ export function PainelCodigos({
         type="button"
         onClick={() => despachar({ tipo: "continuar" })}
         disabled={!podeContinuar(estado)}
-        className="rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-40"
+        className={buttonVariants()}
       >
         Continuar
       </button>

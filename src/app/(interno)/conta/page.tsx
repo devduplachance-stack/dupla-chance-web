@@ -7,8 +7,8 @@ export const metadata: Metadata = {
 
 export default function ContaPage() {
   return (
-    <main className="mx-auto w-full max-w-xl flex-1 px-4 py-6">
-      <h1 className="mb-4 text-lg font-semibold">Minha conta</h1>
+    <main className="mx-auto w-full max-w-xl flex-1 px-4 pt-[14px] pb-16">
+      <h1 className="titulo-pagina mb-[14px]">Minha conta</h1>
       <MinhaConta />
     </main>
   );

@@ -4,15 +4,15 @@ import { formatoReais } from "@/lib/formatos";
 
 // Como a trilha de auditoria aparece na tela, e como os filtros viram a consulta.
 
-/** Acoes validas (AcaoAuditoria no backend), com rotulo e cor. A ordem e a do dropdown. */
+/** Acoes validas (AcaoAuditoria no backend), com rotulo e cor (utilitario pill-*). A ordem e a do dropdown. */
 export const ACOES = [
-  { valor: "CreditoLiberado", rotulo: "Crédito liberado", cor: "bg-emerald-500/15 text-emerald-300" },
-  { valor: "BilheteLiquidado", rotulo: "Bilhete liquidado", cor: "bg-sky-500/15 text-sky-300" },
-  { valor: "ContaBloqueada", rotulo: "Conta bloqueada", cor: "bg-rose-500/15 text-rose-300" },
-  { valor: "ContaDesbloqueada", rotulo: "Conta desbloqueada", cor: "bg-amber-500/15 text-amber-300" },
-  { valor: "FechamentoSemana", rotulo: "Fechamento da semana", cor: "bg-violet-500/15 text-violet-300" },
-  { valor: "PendenciaQuitada", rotulo: "Pendência quitada", cor: "bg-teal-500/15 text-teal-300" },
-  { valor: "DoisFatoresDesativado", rotulo: "2FA desativado", cor: "bg-orange-500/15 text-orange-300" },
+  { valor: "CreditoLiberado", rotulo: "Crédito liberado", cor: "pill-ok" },
+  { valor: "BilheteLiquidado", rotulo: "Bilhete liquidado", cor: "pill-info" },
+  { valor: "ContaBloqueada", rotulo: "Conta bloqueada", cor: "pill-bad" },
+  { valor: "ContaDesbloqueada", rotulo: "Conta desbloqueada", cor: "pill-wait" },
+  { valor: "FechamentoSemana", rotulo: "Fechamento da semana", cor: "pill-neutral" },
+  { valor: "PendenciaQuitada", rotulo: "Pendência quitada", cor: "pill-gold" },
+  { valor: "DoisFatoresDesativado", rotulo: "2FA desativado", cor: "pill-live" },
 ] as const;
 
 export type Acao = (typeof ACOES)[number]["valor"];
@@ -22,7 +22,7 @@ export function rotuloDaAcao(acao: string): string {
 }
 
 export function corDaAcao(acao: string): string {
-  return ACOES.find((a) => a.valor === acao)?.cor ?? "bg-muted text-muted-foreground";
+  return ACOES.find((a) => a.valor === acao)?.cor ?? "pill-neutral";
 }
 
 /** Valor monetario dos detalhes (texto invariante "200.00") em reais; invalido volta como veio. */

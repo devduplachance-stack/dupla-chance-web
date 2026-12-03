@@ -3,13 +3,13 @@ import { corDoStatus, maisRecentesPrimeiro, premioDoBilhete, rotuloDoTipo } from
 
 describe("corDoStatus", () => {
   it("Aberto azul, Ganho verde, Perdido vermelho", () => {
-    expect(corDoStatus("Aberto")).toContain("sky");
-    expect(corDoStatus("Ganho")).toContain("emerald");
-    expect(corDoStatus("Perdido")).toContain("rose");
+    expect(corDoStatus("Aberto")).toBe("pill-wait");
+    expect(corDoStatus("Ganho")).toBe("pill-ok");
+    expect(corDoStatus("Perdido")).toBe("pill-bad");
   });
 
   it("status desconhecido fica neutro", () => {
-    expect(corDoStatus("Cancelado")).toBe("bg-muted text-muted-foreground");
+    expect(corDoStatus("Cancelado")).toBe("pill-neutral");
   });
 });
 

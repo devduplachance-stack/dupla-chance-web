@@ -1,6 +1,7 @@
 "use client";
 
 import { useReducer, useState } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import { codigoTotpValido, normalizarCodigo } from "@/features/identidade/dois-fatores";
 import { useConfirmarDoisFatores, useIniciarDoisFatores } from "./api";
 import { PAINEL_INICIAL, painelCodigos } from "./codigos";
@@ -24,7 +25,7 @@ export function AtivarDoisFatores({ onConcluido }: { onConcluido?: () => void } 
   if (painel.tipo === "mostrando") {
     return (
       <Cartao>
-        <p className="mb-3 text-sm text-emerald-300">2FA ativado. Agora, os seus códigos de recuperação:</p>
+        <p className="mb-3 text-sm font-semibold text-green">2FA ativado. Agora, os seus códigos de recuperação:</p>
         <PainelCodigos
           estado={painel}
           despachar={(acao) => {
@@ -40,7 +41,7 @@ export function AtivarDoisFatores({ onConcluido }: { onConcluido?: () => void } 
   if (painel.tipo === "concluido") {
     return (
       <Cartao>
-        <p role="status" className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-100">
+        <p role="status" className="aviso aviso-ok">
           2FA ativado. A partir do próximo login, além da senha, será pedido o código do app autenticador.
         </p>
       </Cartao>
@@ -51,7 +52,7 @@ export function AtivarDoisFatores({ onConcluido }: { onConcluido?: () => void } 
     return (
       <Cartao>
         <p className="text-sm">O 2FA já está ativo nesta conta.</p>
-        <p className="mt-1 text-xs text-muted-foreground">({jaAtivo})</p>
+        <p className="mt-1 text-xs text-text-faint">({jaAtivo})</p>
       </Cartao>
     );
   }
@@ -59,7 +60,7 @@ export function AtivarDoisFatores({ onConcluido }: { onConcluido?: () => void } 
   if (!iniciado) {
     return (
       <Cartao>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-text-dim">
           Com o 2FA ativo, o login pede, além da senha, um código de 6 dígitos gerado por um app autenticador (Google
           Authenticator, Microsoft Authenticator, 1Password…).
         </p>
@@ -67,7 +68,7 @@ export function AtivarDoisFatores({ onConcluido }: { onConcluido?: () => void } 
         <button
           onClick={() => iniciar.mutate()}
           disabled={iniciar.isPending}
-          className="mt-3 rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-500 disabled:opacity-40"
+          className={buttonVariants({ className: "mt-3" })}
         >
           {iniciar.isPending ? "Gerando…" : "Ativar 2FA"}
         </button>
@@ -77,16 +78,18 @@ export function AtivarDoisFatores({ onConcluido }: { onConcluido?: () => void } 
 
   return (
     <Cartao>
-      <ol className="list-decimal space-y-3 pl-5 text-sm">
+      <ol className="list-decimal space-y-4 pl-5 text-sm marker:font-bold marker:text-primary">
         <li>
           Escaneie o QR code no app autenticador:
           {/* eslint-disable-next-line @next/next/no-img-element -- data URL gerada no cliente, nao ha o que otimizar */}
-          <img src={iniciado.qrDataUrl} alt="QR code para o app autenticador" width={192} height={192} className="mt-2 rounded bg-white p-1" />
+          <img src={iniciado.qrDataUrl} alt="QR code para o app autenticador" width={192} height={192} className="mt-2 rounded-[10px] bg-white p-1.5" />
         </li>
         <li>
           Ou digite o segredo manualmente:
-          <code className="mt-1 block break-all rounded bg-muted px-2 py-1 font-mono text-xs tracking-wider">{iniciado.segredo}</code>
-          <details className="mt-1 text-xs text-muted-foreground">
+          <code className="mt-1.5 block break-all rounded-[10px] border border-line-soft bg-surface-2 px-3 py-2 font-mono text-xs tracking-wider">
+            {iniciado.segredo}
+          </code>
+          <details className="mt-1.5 text-xs text-text-faint">
             <summary className="cursor-pointer">Ver a URI otpauth://</summary>
             <code className="block break-all">{iniciado.uriOtpAuth}</code>
           </details>
@@ -112,17 +115,17 @@ export function AtivarDoisFatores({ onConcluido }: { onConcluido?: () => void } 
               onChange={(e) => setCodigo(e.target.value.replace(/[^\d ]/g, ""))}
               aria-label="Código de 6 dígitos"
               aria-invalid={codigo !== "" && !valido}
-              className="w-32 rounded-md border border-border bg-muted/40 px-2 py-1.5 font-mono tracking-widest"
+              className="campo w-36 font-mono tracking-widest"
             />
             <button
               type="submit"
               disabled={!valido || confirmar.isPending}
-              className="rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-500 disabled:opacity-40"
+              className={buttonVariants()}
             >
               {confirmar.isPending ? "Confirmando…" : "Confirmar"}
             </button>
           </form>
-          {codigo !== "" && !valido && <p className="mt-1 text-xs text-muted-foreground">O código tem 6 dígitos.</p>}
+          {codigo !== "" && !valido && <p className="mt-1 text-[11px] text-text-faint">O código tem 6 dígitos.</p>}
           {confirmar.isError && <Erro>{confirmar.error.message}</Erro>}
         </li>
       </ol>
@@ -132,16 +135,16 @@ export function AtivarDoisFatores({ onConcluido }: { onConcluido?: () => void } 
 
 function Cartao({ children }: { children: React.ReactNode }) {
   return (
-    <section className="rounded-lg border border-border bg-card">
-      <h2 className="border-b border-border px-4 py-2.5 font-medium">Verificação em duas etapas (2FA)</h2>
-      <div className="px-4 py-3">{children}</div>
+    <section className="cartao">
+      <h2 className="titulo-secao px-[15px] pt-[14px] pb-2">Verificação em duas etapas (2FA)</h2>
+      <div className="px-[15px] pb-[15px]">{children}</div>
     </section>
   );
 }
 
 function Erro({ children }: { children: React.ReactNode }) {
   return (
-    <p role="alert" className="mt-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm">
+    <p role="alert" className="aviso aviso-bad mt-2">
       {children}
     </p>
   );

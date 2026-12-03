@@ -8,14 +8,14 @@ export const STATUS_GANHO = "Ganho";
 export const STATUS_PERDIDO = "Perdido";
 
 const CORES_STATUS: Record<string, string> = {
-  [STATUS_ABERTO]: "bg-sky-500/15 text-sky-300",
-  [STATUS_GANHO]: "bg-emerald-500/15 text-emerald-300",
-  [STATUS_PERDIDO]: "bg-rose-500/15 text-rose-300",
+  [STATUS_ABERTO]: "pill-wait",
+  [STATUS_GANHO]: "pill-ok",
+  [STATUS_PERDIDO]: "pill-bad",
 };
 
-/** Classes do selo de status: azul Aberto, verde Ganho, vermelho Perdido; desconhecido, neutro. */
+/** Cor do selo (utilitario pill-* do globals.css): ambar Aberto, verde Ganho, vermelho Perdido; desconhecido, neutro. */
 export function corDoStatus(status: string): string {
-  return CORES_STATUS[status] ?? "bg-muted text-muted-foreground";
+  return CORES_STATUS[status] ?? "pill-neutral";
 }
 
 /** "Multipla" da API vira "Múltipla" na tela. */
