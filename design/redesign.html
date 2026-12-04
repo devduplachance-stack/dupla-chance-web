@@ -1,0 +1,655 @@
+<title>Direção Dupla Chance</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Sportsbook escuro e quente. Base da marca Dupla Chance (laranja sobre marrom-carvão),
+   execução elevada: hierarquia por tamanho/peso, ícones de linha (sem emoji), odds tabulares,
+   bilhete flutuante. Tema único (dark) — produto de aposta é dark por natureza. */
+:root{
+  color-scheme: dark;
+  --bg:#110F0E; --surface:#1B1816; --surface-2:#252220; --surface-3:#312B27; --surface-4:#3C3531;
+  --line:#39332E; --line-soft:#2A2623;
+  --text:#F8F5F3; --dim:#A79F98; --faint:#6E665F;
+  --orange:#F5581E; --orange-deep:#E8430D; --amber:#F9A03F; --gold:#FFC24B;
+  --green:#28B463; --red:#E0564A; --live:#FF5A3C; --blue:#5B7CFF;
+  --sans:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  --disp:'Saira Condensed','Inter',system-ui,sans-serif;
+  --r:14px; --r-sm:10px; --r-lg:20px;
+  --maxw:1180px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:60}
+h1,h2,h3{margin:0;font-family:var(--disp);font-weight:800;font-style:italic;text-transform:uppercase}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:none;font-size:inherit}
+svg{display:block}
+.tnum{font-variant-numeric:tabular-nums}
+.dim{color:var(--dim)} .faint{color:var(--faint)}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:var(--surface-3);border-radius:8px}::-webkit-scrollbar-track{background:transparent}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px;border-radius:6px}
+
+/* ---------- App bar ---------- */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar-in{max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;gap:18px;height:62px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.brand .mk{width:40px;height:28px;background:var(--text);border-radius:6px;display:grid;place-items:center}
+.brand .mk span{font-family:var(--disp);font-weight:800;font-style:italic;color:var(--orange);font-size:18px;letter-spacing:-.04em}
+.brand .wm{font-family:var(--disp);font-weight:800;font-size:19px;letter-spacing:.01em}
+.brand .wm em{font-style:normal;font-weight:600;color:var(--dim)}
+.nav{display:flex;align-items:center;gap:2px;margin-left:8px}
+.nav a{display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:9px;color:var(--dim);font-weight:500;font-size:13.5px}
+.nav a:hover{background:var(--surface-2);color:var(--text)}
+.nav a.on{background:var(--surface-2);color:var(--text)}
+.nav .soon{font-size:9.5px;font-weight:700;letter-spacing:.04em;color:var(--faint);border:1px solid var(--line);border-radius:5px;padding:1px 5px;text-transform:uppercase}
+.spacer{flex:1}
+.auth{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.btn{display:inline-flex;align-items:center;gap:7px;border-radius:10px;font-weight:600;font-size:13px;padding:9px 15px}
+.btn-primary{background:var(--orange);color:#fff}
+.btn-primary:hover{background:var(--orange-deep)}
+.btn-ghost{background:var(--surface-2);border:1px solid var(--line);color:var(--text)}
+.btn-ghost:hover{border-color:var(--faint)}
+.icon-btn{width:38px;height:38px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center;color:var(--dim)}
+.icon-btn:hover{color:var(--text);border-color:var(--faint)}
+
+/* view-switch bar (protótipo) */
+.proto{max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:10px max(16px,env(safe-area-inset-left,0px));color:var(--faint);font-size:12px}
+.proto b{color:var(--amber);font-weight:700}
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{padding:5px 13px;border-radius:999px;font-weight:600;font-size:12px;color:var(--dim)}
+.seg button.on{background:var(--orange);color:#fff}
+
+/* ---------- Shell ---------- */
+.wrap{max-width:var(--maxw);margin:0 auto;display:grid;grid-template-columns:232px 1fr;gap:22px;
+  padding:20px max(16px,env(safe-area-inset-left,0px)) 120px;}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}.side{display:none}}
+
+/* ---------- Sidebar ---------- */
+.side{position:sticky;top:96px;align-self:start;background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--r);padding:8px}
+.side .lab{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--faint);font-weight:700;padding:13px 11px 6px}
+.side .it{position:relative;display:flex;align-items:center;gap:11px;width:100%;padding:9px 11px;border-radius:9px;color:var(--dim);font-weight:500;font-size:13.5px;text-align:left}
+.side .it .c{margin-left:auto;font-size:10.5px;background:var(--surface-2);color:var(--faint);padding:1px 7px;border-radius:999px;font-weight:700}
+.side .it:hover{background:var(--surface-2);color:var(--text)}
+.side .it.on{background:var(--surface-2);color:var(--text)}
+.side .it.on::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:18px;background:var(--orange);border-radius:0 3px 3px 0}
+.side .it[disabled]{opacity:.5;cursor:not-allowed}
+.side .it .soon{margin-left:auto;font-size:9px;font-weight:700;letter-spacing:.04em;color:var(--faint);text-transform:uppercase}
+
+/* ---------- Content ---------- */
+.feature{position:relative;border-radius:var(--r-lg);overflow:hidden;padding:26px 28px;margin-bottom:22px;
+  background:linear-gradient(105deg,var(--orange-deep),var(--orange) 55%,var(--amber))}
+.feature .tag{position:absolute;top:14px;right:16px;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#fff;opacity:.8;border:1px solid #ffffff55;border-radius:999px;padding:3px 10px}
+.feature h2{color:#fff;font-size:34px;line-height:.95;max-width:16ch}
+.feature p{color:#fff;opacity:.92;margin:8px 0 0;font-weight:500;max-width:46ch}
+
+.secth{display:flex;align-items:center;gap:10px;margin:4px 2px 12px}
+.secth h3{font-size:20px}
+.secth .ic{color:var(--orange)}
+.secth .more{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--amber)}
+
+/* league group */
+.league{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--r);overflow:hidden;margin-bottom:14px}
+.league-h{display:flex;align-items:center;gap:12px;padding:13px 15px;border-bottom:1px solid var(--line-soft);background:var(--surface)}
+.crest{width:34px;height:34px;border-radius:9px;background:var(--surface-3);border:1px solid var(--line);display:grid;place-items:center;flex-shrink:0;
+  font-family:var(--disp);font-weight:800;font-style:italic;font-size:12px;color:var(--amber)}
+.league-h .nm{font-weight:700;font-size:14.5px;line-height:1.15}
+.league-h .co{font-size:11.5px;color:var(--faint);display:flex;align-items:center;gap:5px;margin-top:1px}
+.flag{width:16px;height:11px;border-radius:2px;overflow:hidden;display:inline-block;flex-shrink:0;line-height:0;box-shadow:0 0 0 1px #0005}
+.flag svg{width:100%;height:100%;display:block}
+.league-h .fav{margin-left:auto;color:var(--faint)}
+.league-h .fav:hover{color:var(--gold)}
+.league-h .chev{color:var(--faint)}
+
+/* event row — variante A (odds à direita) */
+.ev{display:grid;grid-template-columns:150px 1fr auto;align-items:center;gap:14px;padding:12px 15px;border-bottom:1px solid var(--line-soft);cursor:pointer}
+.ev:last-child{border-bottom:none}
+.ev:hover{background:var(--surface-2)}
+.ev .when{font-size:11.5px;color:var(--dim);display:flex;align-items:center;gap:6px}
+.ev .when.live{color:var(--live);font-weight:700}
+.ev .teams{min-width:0}
+.ev .teams .t{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;padding:1px 0}
+.ev .teams .t .st{color:var(--amber);font-weight:800;margin-left:auto;font-variant-numeric:tabular-nums}
+.ev .star{color:var(--faint);flex-shrink:0}
+.ev .star:hover{color:var(--gold)}
+.ev .star.on{color:var(--gold)}
+.odds{display:flex;gap:7px;align-items:stretch}
+.odds .mkt-lab{align-self:center;font-size:10px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em;margin-right:4px;max-width:66px}
+.odd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:62px;height:50px;
+  border:1px solid var(--line-soft);background:var(--surface-2);border-radius:10px;padding:0 10px;transition:border-color .12s,transform .08s}
+.odd:hover{border-color:var(--orange)}
+.odd:active{transform:scale(.96)}
+.odd .k{font-size:10px;font-weight:600;color:var(--faint)}
+.odd .v{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.odd.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.odd.on .k{color:#ffffffcc}
+.ev .plus{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--faint);grid-column:3;justify-self:end;margin-top:2px}
+@media(max-width:620px){
+  .ev{grid-template-columns:1fr;gap:10px}
+  .odds{justify-content:space-between}.odds .odd{flex:1}
+}
+
+/* variação B (odds em faixa abaixo) */
+.evb{padding:12px 15px;border-bottom:1px solid var(--line-soft);cursor:pointer}
+.evb:hover{background:var(--surface-2)}
+.evb .top{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.evb .top .when{font-size:11px;color:var(--dim);min-width:78px}
+.evb .top .m{font-weight:600;font-size:13.5px}
+.evb .top .x{color:var(--faint);font-weight:500;margin:0 6px}
+.evb .top .star{margin-left:auto;color:var(--faint)}
+.evb .orow{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+
+/* compare block */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+@media(max-width:720px){.compare{grid-template-columns:1fr}}
+.vcard{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--r);overflow:hidden}
+.vcard .vh{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--amber);padding:9px 14px;border-bottom:1px solid var(--line-soft)}
+
+/* ---------- Event detail ---------- */
+.back{display:inline-flex;align-items:center;gap:7px;color:var(--dim);font-weight:600;font-size:13px;margin-bottom:12px}
+.back:hover{color:var(--text)}
+.match{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--r);overflow:hidden;margin-bottom:16px}
+.match-h{padding:18px;display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--line-soft)}
+.match-h .vs{flex:1;display:flex;align-items:center;justify-content:center;gap:18px;text-align:center}
+.match-h .vs .side{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px}
+.match-h .vs .side .lg{width:46px;height:46px;border-radius:12px;background:var(--surface-3);border:1px solid var(--line);display:grid;place-items:center;font-family:var(--disp);font-style:italic;font-weight:800;color:var(--dim)}
+.match-h .vs .side .nm{font-weight:700;font-size:15px}
+.match-h .vs .mid{font-family:var(--disp);font-style:italic;font-weight:800;color:var(--faint);font-size:20px}
+.match-h .favbig{color:var(--faint)}
+.match-h .favbig.on{color:var(--gold)}
+.info{display:flex;flex-wrap:wrap;gap:8px 22px;padding:13px 18px;background:var(--surface-2)}
+.info .i{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--dim)}
+.info .i svg{color:var(--faint)}
+.info .i b{color:var(--text);font-weight:600}
+
+.mgroup{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--r);margin-bottom:12px;overflow:hidden}
+.mgroup-h{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer}
+.mgroup-h h3{font-size:16px}
+.mgroup-h .chev{margin-left:auto;color:var(--faint)}
+.mgroup-b{padding:0 16px 16px}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mgrid.two{grid-template-columns:repeat(2,1fr)}
+@media(max-width:520px){.mgrid,.mgrid.two{grid-template-columns:repeat(2,1fr)}}
+.oddwide{display:flex;align-items:center;justify-content:space-between;gap:10px;height:48px;padding:0 14px;
+  border:1px solid var(--line-soft);background:var(--surface-2);border-radius:10px;transition:border-color .12s,transform .08s}
+.oddwide:hover{border-color:var(--orange)}
+.oddwide:active{transform:scale(.98)}
+.oddwide .k{font-size:12.5px;color:var(--dim)}
+.oddwide .v{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.oddwide.on{background:var(--orange);border-color:var(--orange);color:#fff}.oddwide.on .k{color:#fff}
+
+/* ---------- Age gate ---------- */
+.gate{min-height:calc(100dvh - 62px);display:grid;place-items:center;padding:40px max(16px,env(safe-area-inset-left,0px)) 80px;
+  background:radial-gradient(120% 90% at 50% -10%,#241a14 0%,var(--bg) 60%)}
+.gate-card{width:100%;max-width:440px;text-align:center}
+.gate .mkbig{width:62px;height:44px;background:var(--text);border-radius:9px;display:inline-grid;place-items:center;margin-bottom:20px}
+.gate .mkbig span{font-family:var(--disp);font-weight:800;font-style:italic;color:var(--orange);font-size:27px;letter-spacing:-.04em}
+.gate h1{font-size:40px;line-height:.95;margin-bottom:10px}
+.gate .lead{color:var(--dim);font-size:15px;max-width:34ch;margin:0 auto 22px}
+.gate .q{font-weight:600;font-size:15px;margin-bottom:14px}
+.gate .acts{display:flex;flex-direction:column;gap:10px}
+.gate .big{display:block;width:100%;padding:15px;border-radius:12px;font-weight:700;font-size:15px}
+.gate .big.yes{background:var(--orange);color:#fff}
+.gate .big.yes:hover{background:var(--orange-deep)}
+.gate .big.no{background:transparent;border:1px solid var(--line);color:var(--dim)}
+.gate .big.no:hover{border-color:var(--faint);color:var(--text)}
+.gate .fine{margin-top:20px;font-size:12px;color:var(--faint);line-height:1.6}
+.gate .fine a{color:var(--amber);text-decoration:underline;text-underline-offset:2px}
+.gate .badges{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:18px;color:var(--faint)}
+.gate .b18{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:11px;font-weight:700;color:var(--amber)}
+.blocked{display:none}
+.blocked .big.no{margin-top:4px}
+
+/* ---------- Bet slip (flutuante) ---------- */
+.slip-pill{position:fixed;z-index:70;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));
+  display:flex;align-items:center;gap:11px;background:var(--orange);color:#fff;border-radius:999px;padding:12px 16px 12px 14px;
+  box-shadow:0 10px 30px #0007;font-weight:700}
+.slip-pill .n{background:#fff;color:var(--orange);min-width:22px;height:22px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:800}
+.slip-pill .od{font-variant-numeric:tabular-nums;opacity:.9;font-size:13px;font-weight:700}
+.slip-pill.pulse{animation:pp .5s ease}
+@keyframes pp{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+
+.slip{position:fixed;z-index:71;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));
+  width:min(360px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  box-shadow:0 20px 50px #0009;display:none;flex-direction:column;max-height:min(78vh,620px)}
+.slip.open{display:flex}
+.slip-h{display:flex;align-items:center;gap:10px;padding:13px 15px;border-bottom:1px solid var(--line-soft)}
+.slip-h h3{font-size:17px}
+.slip-h .n{background:var(--orange);color:#fff;min-width:22px;height:22px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:800;font-style:normal;font-family:var(--sans)}
+.slip-h .x{margin-left:auto;color:var(--faint)}
+.slip-h .x:hover{color:var(--text)}
+.tabs{display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px;margin:12px 15px 6px}
+.tabs button{flex:1;padding:7px;border-radius:999px;font-weight:600;font-size:12.5px;color:var(--dim)}
+.tabs button.on{background:var(--orange);color:#fff}
+.legs{overflow-y:auto;padding:6px 15px;flex:1}
+.leg{padding:11px 0;border-bottom:1px solid var(--line-soft)}
+.leg:last-child{border-bottom:none}
+.leg .l1{display:flex;align-items:start;gap:8px}
+.leg .sel{font-weight:600;font-size:13.5px}
+.leg .rm{margin-left:auto;color:var(--faint)}
+.leg .rm:hover{color:var(--red)}
+.leg .l2{font-size:11.5px;color:var(--faint);margin-top:2px}
+.leg .l3{display:flex;align-items:center;margin-top:6px}
+.leg .mk{font-size:11.5px;color:var(--dim)}
+.leg .od{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums;font-size:14px}
+.slip-f{padding:13px 15px;border-top:1px solid var(--line-soft);background:var(--surface)}
+.stake{display:flex;align-items:center;gap:10px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:11px}
+.stake label{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em}
+.stake input{margin-left:auto;background:none;border:none;outline:none;color:var(--text);text-align:right;font-weight:700;font-size:15px;width:90px;font-variant-numeric:tabular-nums}
+.ret{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;font-size:13px}
+.ret b{color:var(--amber);font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}
+.place{width:100%;padding:13px;border-radius:11px;background:var(--orange);color:#fff;font-weight:700;font-size:14.5px}
+.place:hover{background:var(--orange-deep)}
+.slip-empty{padding:30px 20px;text-align:center;color:var(--faint);font-size:13px}
+
+.foot{max-width:var(--maxw);margin:0 auto;padding:10px max(16px,env(safe-area-inset-left,0px)) 30px;color:var(--faint);font-size:11.5px;text-align:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<!-- ================= APP BAR ================= -->
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="#" onclick="go('jogos');return false">
+      <span class="mk"><span>DC</span></span>
+      <span class="wm">DUPLA <em>CHANCE</em></span>
+    </a>
+    <nav class="nav">
+      <a href="#" class="on" id="nav-jogos" onclick="go('jogos');return false">Esportes</a>
+      <a href="#" onclick="return false">Ao vivo <span class="soon">em breve</span></a>
+      <a href="#" onclick="return false">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17.3 6.2 20l1.1-6.5L2.6 8.9l6.5-.9L12 2l2.9 6 6.5.9-4.7 4.6 1.1 6.5z"/></svg>
+        Favoritos</a>
+    </nav>
+    <div class="spacer"></div>
+    <div class="auth">
+      <button class="icon-btn" title="Buscar" aria-label="Buscar">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <a class="btn btn-ghost" href="#" onclick="return false">Criar conta</a>
+      <a class="btn btn-primary" href="#" onclick="return false">Entrar</a>
+    </div>
+  </div>
+</header>
+
+<!-- proto switcher -->
+<div class="proto">
+  <span>Protótipo de direção — <b>Dupla Chance</b>. Alternar telas:</span>
+  <span class="seg">
+    <button id="s-entrada" onclick="go('entrada')">Entrada</button>
+    <button id="s-jogos" class="on" onclick="go('jogos')">Jogos</button>
+    <button id="s-jogo" onclick="go('jogo')">Detalhe do jogo</button>
+  </span>
+</div>
+
+<!-- ================= ENTRADA (age gate) ================= -->
+<section id="view-entrada" hidden>
+  <div class="gate">
+    <div class="gate-card">
+      <div id="gate-main">
+        <div class="mkbig"><span>DC</span></div>
+        <h1>Bem-vindo à<br>Dupla Chance</h1>
+        <p class="lead">Odds de futebol, bilhete simples ou múltiplo, e acompanhamento das suas apostas em um só lugar.</p>
+        <p class="q">Para continuar, confirme sua idade.</p>
+        <div class="acts">
+          <button class="big yes" onclick="go('jogos')">Tenho 18 anos ou mais</button>
+          <button class="big no" onclick="blockUnder()">Sou menor de 18 anos</button>
+        </div>
+        <div class="badges">
+          <span class="b18">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Proibido para menores de 18
+          </span>
+        </div>
+        <p class="fine">
+          Ao entrar, você concorda com os <a href="#" onclick="return false">Termos de Uso</a> e a
+          <a href="#" onclick="return false">Política de Privacidade</a>.<br>
+          Aposta é entretenimento adulto. Jogue com responsabilidade.
+        </p>
+      </div>
+      <div id="gate-blocked" class="blocked">
+        <div class="mkbig"><span>DC</span></div>
+        <h1>Acesso restrito</h1>
+        <p class="lead">A Dupla Chance é destinada apenas a pessoas com 18 anos ou mais. Volte quando atingir a maioridade.</p>
+        <p class="fine">Precisa de apoio? Procure orientação sobre jogo responsável com um serviço especializado da sua região.</p>
+        <button class="big no" onclick="unblock()">Voltar</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= JOGOS ================= -->
+<section id="view-jogos">
+  <div class="wrap">
+    <aside class="side">
+      <div class="lab">Esportes</div>
+      <button class="it on">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18M3 12h18M12 7l3 2-1 3h-4l-1-3z"/></svg>
+        Futebol <span class="c">16</span></button>
+      <button class="it" disabled>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M6 6c3 2 3 10 0 12M18 6c-3 2-3 10 0 12"/></svg>
+        Basquete <span class="soon">em breve</span></button>
+      <button class="it" disabled>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.1 5.9a9 9 0 0 1 0 12.2M5.9 18.1A9 9 0 0 1 5.9 5.9M12 3a9 9 0 0 1 0 18 9 9 0 0 1 0-18z"/></svg>
+        Tênis <span class="soon">em breve</span></button>
+      <div class="lab">Minha conta</div>
+      <button class="it">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16v12H4zM4 7l2-3h12l2 3M9 12h6"/></svg>
+        Minhas apostas</button>
+      <button class="it">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17.3 6.2 20l1.1-6.5L2.6 8.9l6.5-.9L12 2l2.9 6 6.5.9-4.7 4.6 1.1 6.5z"/></svg>
+        Favoritos <span class="c">3</span></button>
+    </aside>
+
+    <main>
+      <div class="feature">
+        <span class="tag">Ilustrativo</span>
+        <h2>Brasileirão, rodada completa</h2>
+        <p>Resultado, dupla chance, ambas marcam e gols em cada partida da rodada.</p>
+      </div>
+
+      <div class="secth">
+        <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v6m0 0c-3 0-5 2-5 5a5 5 0 0 0 10 0c0-3-2-5-5-5zM8 20h8"/></svg></span>
+        <h3>Jogos de hoje</h3>
+        <span class="more">Ver todos</span>
+      </div>
+
+      <!-- League: Brasileirão -->
+      <div class="league">
+        <div class="league-h">
+          <div class="crest">BRA</div>
+          <div>
+            <div class="nm">Brasileirão Série A</div>
+            <div class="co"><span class="flag"><svg viewBox="0 0 28 20" preserveAspectRatio="none"><rect width="28" height="20" fill="#009c3b"/><polygon points="14,2.5 25.5,10 14,17.5 2.5,10" fill="#ffdf00"/><circle cx="14" cy="10" r="4" fill="#002776"/></svg></span>Brasil</div>
+          </div>
+          <button class="fav" aria-label="Favoritar liga" onclick="fav(this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17.3 6.2 20l1.1-6.5L2.6 8.9l6.5-.9L12 2l2.9 6 6.5.9-4.7 4.6 1.1 6.5z"/></svg></button>
+          <span class="chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span>
+        </div>
+
+        <div class="ev" onclick="go('jogo')">
+          <div class="when live">● Ao vivo · 68'</div>
+          <div class="teams">
+            <div class="t">Flamengo <span class="st">1</span></div>
+            <div class="t">Palmeiras <span class="st">1</span></div>
+          </div>
+          <div class="odds" onclick="event.stopPropagation()">
+            <span class="mkt-lab">Resultado final</span>
+            <button class="odd" onclick="add('Flamengo','Flamengo x Palmeiras','Resultado final',2.10,this)"><span class="k">Casa</span><span class="v">2.10</span></button>
+            <button class="odd" onclick="add('Empate','Flamengo x Palmeiras','Resultado final',3.20,this)"><span class="k">Empate</span><span class="v">3.20</span></button>
+            <button class="odd" onclick="add('Palmeiras','Flamengo x Palmeiras','Resultado final',3.40,this)"><span class="k">Fora</span><span class="v">3.40</span></button>
+          </div>
+          <div class="plus"><button class="star" aria-label="Favoritar jogo" onclick="event.stopPropagation();fav(this)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17.3 6.2 20l1.1-6.5L2.6 8.9l6.5-.9L12 2l2.9 6 6.5.9-4.7 4.6 1.1 6.5z"/></svg></button> +14 mercados <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></div>
+        </div>
+
+        <div class="ev" onclick="go('jogo')">
+          <div class="when"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Hoje 16:00</div>
+          <div class="teams">
+            <div class="t">Corinthians</div>
+            <div class="t">São Paulo</div>
+          </div>
+          <div class="odds" onclick="event.stopPropagation()">
+            <span class="mkt-lab">Resultado final</span>
+            <button class="odd" onclick="add('Corinthians','Corinthians x São Paulo','Resultado final',2.45,this)"><span class="k">Casa</span><span class="v">2.45</span></button>
+            <button class="odd" onclick="add('Empate','Corinthians x São Paulo','Resultado final',3.00,this)"><span class="k">Empate</span><span class="v">3.00</span></button>
+            <button class="odd" onclick="add('São Paulo','Corinthians x São Paulo','Resultado final',2.90,this)"><span class="k">Fora</span><span class="v">2.90</span></button>
+          </div>
+          <div class="plus"><button class="star" aria-label="Favoritar jogo" onclick="event.stopPropagation();fav(this)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17.3 6.2 20l1.1-6.5L2.6 8.9l6.5-.9L12 2l2.9 6 6.5.9-4.7 4.6 1.1 6.5z"/></svg></button> +16 mercados <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></div>
+        </div>
+
+        <div class="ev" onclick="go('jogo')">
+          <div class="when"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Hoje 18:30</div>
+          <div class="teams">
+            <div class="t">Grêmio</div>
+            <div class="t">Internacional</div>
+          </div>
+          <div class="odds" onclick="event.stopPropagation()">
+            <span class="mkt-lab">Resultado final</span>
+            <button class="odd" onclick="add('Grêmio','Grêmio x Internacional','Resultado final',2.30,this)"><span class="k">Casa</span><span class="v">2.30</span></button>
+            <button class="odd" onclick="add('Empate','Grêmio x Internacional','Resultado final',3.10,this)"><span class="k">Empate</span><span class="v">3.10</span></button>
+            <button class="odd" onclick="add('Internacional','Grêmio x Internacional','Resultado final',3.10,this)"><span class="k">Fora</span><span class="v">3.10</span></button>
+          </div>
+          <div class="plus"><button class="star" aria-label="Favoritar jogo" onclick="event.stopPropagation();fav(this)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17.3 6.2 20l1.1-6.5L2.6 8.9l6.5-.9L12 2l2.9 6 6.5.9-4.7 4.6 1.1 6.5z"/></svg></button> +15 mercados <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></div>
+        </div>
+      </div>
+
+      <div class="secth" style="margin-top:22px">
+        <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+        <h3>Próximos jogos</h3>
+      </div>
+
+      <!-- League: Premier League (slot de logo real) -->
+      <div class="league">
+        <div class="league-h">
+          <div class="crest">PL</div>
+          <div>
+            <div class="nm">Premier League</div>
+            <div class="co"><span class="flag"><svg viewBox="0 0 28 20" preserveAspectRatio="none"><rect width="28" height="20" fill="#fff"/><rect x="11.5" width="5" height="20" fill="#ce1124"/><rect y="7.5" width="28" height="5" fill="#ce1124"/></svg></span>Inglaterra</div>
+          </div>
+          <button class="fav" aria-label="Favoritar liga" onclick="fav(this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17.3 6.2 20l1.1-6.5L2.6 8.9l6.5-.9L12 2l2.9 6 6.5.9-4.7 4.6 1.1 6.5z"/></svg></button>
+          <span class="chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span>
+        </div>
+
+        <div class="ev" onclick="go('jogo')">
+          <div class="when"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Sáb 11:30</div>
+          <div class="teams">
+            <div class="t">Arsenal</div>
+            <div class="t">Chelsea</div>
+          </div>
+          <div class="odds" onclick="event.stopPropagation()">
+            <span class="mkt-lab">Resultado final</span>
+            <button class="odd" onclick="add('Arsenal','Arsenal x Chelsea','Resultado final',1.95,this)"><span class="k">Casa</span><span class="v">1.95</span></button>
+            <button class="odd" onclick="add('Empate','Arsenal x Chelsea','Resultado final',3.60,this)"><span class="k">Empate</span><span class="v">3.60</span></button>
+            <button class="odd" onclick="add('Chelsea','Arsenal x Chelsea','Resultado final',3.80,this)"><span class="k">Fora</span><span class="v">3.80</span></button>
+          </div>
+          <div class="plus"><button class="star" aria-label="Favoritar jogo" onclick="event.stopPropagation();fav(this)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17.3 6.2 20l1.1-6.5L2.6 8.9l6.5-.9L12 2l2.9 6 6.5.9-4.7 4.6 1.1 6.5z"/></svg></button> +18 mercados <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></div>
+        </div>
+        <div class="ev" onclick="go('jogo')">
+          <div class="when"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Sáb 14:00</div>
+          <div class="teams">
+            <div class="t">Liverpool</div>
+            <div class="t">Man City</div>
+          </div>
+          <div class="odds" onclick="event.stopPropagation()">
+            <span class="mkt-lab">Resultado final</span>
+            <button class="odd" onclick="add('Liverpool','Liverpool x Man City','Resultado final',2.60,this)"><span class="k">Casa</span><span class="v">2.60</span></button>
+            <button class="odd" onclick="add('Empate','Liverpool x Man City','Resultado final',3.50,this)"><span class="k">Empate</span><span class="v">3.50</span></button>
+            <button class="odd" onclick="add('Man City','Liverpool x Man City','Resultado final',2.55,this)"><span class="k">Fora</span><span class="v">2.55</span></button>
+          </div>
+          <div class="plus"><button class="star" aria-label="Favoritar jogo" onclick="event.stopPropagation();fav(this)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17.3 6.2 20l1.1-6.5L2.6 8.9l6.5-.9L12 2l2.9 6 6.5.9-4.7 4.6 1.1 6.5z"/></svg></button> +18 mercados <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></div>
+        </div>
+      </div>
+
+      <!-- Variações do card -->
+      <div class="secth" style="margin-top:24px">
+        <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+        <h3>Como cada card é usado</h3>
+      </div>
+      <div class="compare">
+        <div class="vcard">
+          <div class="vh">Variação A · listas (densa, muitos jogos)</div>
+          <div class="ev" style="grid-template-columns:120px 1fr auto">
+            <div class="when"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Dom 16:00</div>
+            <div class="teams"><div class="t">Fluminense</div><div class="t">Botafogo</div></div>
+            <div class="odds">
+              <button class="odd"><span class="k">Casa</span><span class="v">2.20</span></button>
+              <button class="odd"><span class="k">Empate</span><span class="v">3.10</span></button>
+              <button class="odd"><span class="k">Fora</span><span class="v">3.30</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="vcard">
+          <div class="vh">Variação B · destaques e mobile (respiro)</div>
+          <div class="evb">
+            <div class="top">
+              <span class="when">Dom 16:00</span>
+              <span class="m">Fluminense <span class="x">x</span> Botafogo</span>
+              <button class="star" onclick="fav(this)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17.3 6.2 20l1.1-6.5L2.6 8.9l6.5-.9L12 2l2.9 6 6.5.9-4.7 4.6 1.1 6.5z"/></svg></button>
+            </div>
+            <div class="orow">
+              <button class="odd" style="flex-direction:row;height:44px;justify-content:space-between"><span class="k">Casa</span><span class="v">2.20</span></button>
+              <button class="odd" style="flex-direction:row;height:44px;justify-content:space-between"><span class="k">Empate</span><span class="v">3.10</span></button>
+              <button class="odd" style="flex-direction:row;height:44px;justify-content:space-between"><span class="k">Fora</span><span class="v">3.30</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- ================= JOGO (detalhe) ================= -->
+<section id="view-jogo" hidden>
+  <div class="wrap" style="grid-template-columns:1fr">
+    <main style="max-width:760px;margin:0 auto;width:100%">
+      <a class="back" href="#" onclick="go('jogos');return false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg> Voltar aos jogos</a>
+
+      <div class="match">
+        <div class="match-h">
+          <div class="crest" style="width:30px;height:30px">BRA</div>
+          <div class="vs">
+            <div class="side"><div class="lg" style="background:#17120f;border-color:#b31217;color:#e8c23a">FLA</div><div class="nm">Flamengo</div></div>
+            <div class="mid">x</div>
+            <div class="side"><div class="lg" style="background:#0a3326;border-color:#1a7a4f;color:#cfe8d8">PAL</div><div class="nm">Palmeiras</div></div>
+          </div>
+          <button class="favbig" aria-label="Favoritar jogo" onclick="fav(this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17.3 6.2 20l1.1-6.5L2.6 8.9l6.5-.9L12 2l2.9 6 6.5.9-4.7 4.6 1.1 6.5z"/></svg></button>
+        </div>
+        <div class="info">
+          <span class="i"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> <b>Hoje</b> · 16:00</span>
+          <span class="i"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg> <b>Maracanã</b> · Rio de Janeiro</span>
+          <span class="i"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v7a6 6 0 0 0 12 0V3M4 21h16M9 21v-4m6 4v-4"/></svg> Árbitro: <b>Anderson Daronco</b> (BRA)</span>
+          <span class="i"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M4 4h16v6a8 8 0 0 1-16 0zM4 6H2v2a3 3 0 0 0 3 3M20 6h2v2a3 3 0 0 1-3 3"/></svg> <b>Rodada 38</b> · Brasileirão</span>
+        </div>
+      </div>
+
+      <div class="mgroup">
+        <div class="mgroup-h"><h3>Resultado final</h3><span class="chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span></div>
+        <div class="mgroup-b"><div class="mgrid">
+          <button class="oddwide" onclick="add('Flamengo','Flamengo x Palmeiras','Resultado final',2.10,this)"><span class="k">Flamengo</span><span class="v">2.10</span></button>
+          <button class="oddwide" onclick="add('Empate','Flamengo x Palmeiras','Resultado final',3.20,this)"><span class="k">Empate</span><span class="v">3.20</span></button>
+          <button class="oddwide" onclick="add('Palmeiras','Flamengo x Palmeiras','Resultado final',3.40,this)"><span class="k">Palmeiras</span><span class="v">3.40</span></button>
+        </div></div>
+      </div>
+
+      <div class="mgroup">
+        <div class="mgroup-h"><h3>Dupla chance</h3><span class="chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span></div>
+        <div class="mgroup-b"><div class="mgrid">
+          <button class="oddwide" onclick="add('Flamengo ou empate','Flamengo x Palmeiras','Dupla chance',1.28,this)"><span class="k">1X</span><span class="v">1.28</span></button>
+          <button class="oddwide" onclick="add('Não sai empate','Flamengo x Palmeiras','Dupla chance',1.32,this)"><span class="k">12</span><span class="v">1.32</span></button>
+          <button class="oddwide" onclick="add('Palmeiras ou empate','Flamengo x Palmeiras','Dupla chance',1.65,this)"><span class="k">X2</span><span class="v">1.65</span></button>
+        </div></div>
+      </div>
+
+      <div class="mgroup">
+        <div class="mgroup-h"><h3>Ambas marcam</h3><span class="chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span></div>
+        <div class="mgroup-b"><div class="mgrid two">
+          <button class="oddwide" onclick="add('Ambas marcam: Sim','Flamengo x Palmeiras','Ambas marcam',1.72,this)"><span class="k">Sim</span><span class="v">1.72</span></button>
+          <button class="oddwide" onclick="add('Ambas marcam: Não','Flamengo x Palmeiras','Ambas marcam',2.00,this)"><span class="k">Não</span><span class="v">2.00</span></button>
+        </div></div>
+      </div>
+
+      <div class="mgroup">
+        <div class="mgroup-h"><h3>Total de gols 2.5</h3><span class="chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span></div>
+        <div class="mgroup-b"><div class="mgrid two">
+          <button class="oddwide" onclick="add('Mais de 2.5 gols','Flamengo x Palmeiras','Total de gols 2.5',2.05,this)"><span class="k">Mais de 2.5</span><span class="v">2.05</span></button>
+          <button class="oddwide" onclick="add('Menos de 2.5 gols','Flamengo x Palmeiras','Total de gols 2.5',1.78,this)"><span class="k">Menos de 2.5</span><span class="v">1.78</span></button>
+        </div></div>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- ================= BET SLIP flutuante ================= -->
+<button class="slip-pill" id="pill" onclick="openSlip()" hidden>
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16v12H4zM4 7l2-3h12l2 3M9 12h6"/></svg>
+  <span>Bilhete</span><span class="n" id="pill-n">0</span><span class="od" id="pill-od"></span>
+</button>
+
+<div class="slip" id="slip">
+  <div class="slip-h">
+    <h3>Bilhete</h3><span class="n" id="slip-n">0</span>
+    <button class="x" aria-label="Fechar" onclick="closeSlip()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="tabs"><button class="on" id="tab-s" onclick="setTab('s')">Simples</button><button id="tab-m" onclick="setTab('m')">Múltipla</button></div>
+  <div class="legs" id="legs"></div>
+  <div class="slip-empty" id="slip-empty">Clique numa odd para montar seu bilhete.</div>
+  <div class="slip-f" id="slip-f" hidden>
+    <div class="stake"><label for="stake">Valor da aposta</label><input id="stake" value="R$ 20,00" oninput="calc()"></div>
+    <div class="ret"><span class="dim">Retorno potencial</span><b id="ret">R$ 0,00</b></div>
+    <button class="place" id="place">Entrar para apostar</button>
+  </div>
+</div>
+
+<div class="foot">Protótipo de direção visual · conteúdo ilustrativo · logos de ligas são do titular da marca e entram manualmente.</div>
+
+<script>
+  var views={entrada:'view-entrada',jogos:'view-jogos',jogo:'view-jogo'};
+  function go(v){
+    for(var k in views){document.getElementById(views[k]).hidden=(k!==v);}
+    ['entrada','jogos','jogo'].forEach(function(k){var b=document.getElementById('s-'+k);if(b)b.classList.toggle('on',k===v);});
+    document.getElementById('nav-jogos').classList.toggle('on',v==='jogos');
+    window.scrollTo(0,0);
+    // bilhete só aparece nas telas de jogos/jogo
+    syncPill();
+  }
+  function blockUnder(){document.getElementById('gate-main').style.display='none';document.getElementById('gate-blocked').style.display='block';}
+  function unblock(){document.getElementById('gate-main').style.display='block';document.getElementById('gate-blocked').style.display='none';}
+
+  function fav(el){el.classList.toggle('on');
+    var p=el.querySelector('path');
+    if(el.classList.contains('on')){el.querySelector('svg').setAttribute('fill','currentColor');}
+    else{el.querySelector('svg').setAttribute('fill','none');}
+  }
+
+  // ---- bet slip ----
+  var legs=[]; var tab='s';
+  function add(sel,match,market,odd,el){
+    var i=legs.findIndex(function(l){return l.sel===sel && l.match===match;});
+    if(i>=0){legs.splice(i,1);el.classList.remove('on');}
+    else{legs.push({sel:sel,match:match,market:market,odd:odd});el.classList.add('on');}
+    render(); pulse();
+  }
+  function removeLeg(i){
+    var l=legs[i]; legs.splice(i,1);
+    document.querySelectorAll('.odd.on,.oddwide.on').forEach(function(b){
+      if(b.textContent.indexOf(l.sel)>=0||true){} // simples: re-render limpa estado visual na próxima interação
+    });
+    render();
+  }
+  function render(){
+    document.getElementById('slip-n').textContent=legs.length;
+    document.getElementById('pill-n').textContent=legs.length;
+    var box=document.getElementById('legs'); box.innerHTML='';
+    legs.forEach(function(l,idx){
+      var d=document.createElement('div'); d.className='leg';
+      d.innerHTML='<div class="l1"><span class="sel">'+l.sel+'</span><button class="rm" aria-label="Remover" onclick="removeLeg('+idx+')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>'+
+        '<div class="l2">'+l.match+'</div>'+
+        '<div class="l3"><span class="mk">'+l.market+'</span><span class="od">'+l.odd.toFixed(2)+'</span></div>';
+      box.appendChild(d);
+    });
+    document.getElementById('slip-empty').style.display=legs.length?'none':'block';
+    document.getElementById('slip-f').hidden=!legs.length;
+    syncPill(); calc();
+  }
+  function totalOdd(){
+    if(!legs.length) return 0;
+    if(tab==='m') return legs.reduce(function(p,l){return p*l.odd;},1);
+    return legs[0].odd; // simples: usa a 1ª como referência de exibição
+  }
+  function calc(){
+    var raw=(document.getElementById('stake').value||'').replace(/[^\d,]/g,'').replace(',','.');
+    var stake=parseFloat(raw)||0; var ret=stake*totalOdd();
+    document.getElementById('ret').textContent='R$ '+ret.toFixed(2).replace('.',',');
+    var od=totalOdd();
+    document.getElementById('pill-od').textContent=od?('@ '+od.toFixed(2)):'';
+  }
+  function setTab(t){tab=t;document.getElementById('tab-s').classList.toggle('on',t==='s');document.getElementById('tab-m').classList.toggle('on',t==='m');calc();}
+  function openSlip(){document.getElementById('slip').classList.add('open');document.getElementById('pill').hidden=true;}
+  function closeSlip(){document.getElementById('slip').classList.remove('open');syncPill();}
+  function syncPill(){
+    var onGame = !document.getElementById('view-jogos').hidden || !document.getElementById('view-jogo').hidden;
+    var slipOpen=document.getElementById('slip').classList.contains('open');
+    document.getElementById('pill').hidden = !(legs.length>0 && onGame && !slipOpen);
+  }
+  function pulse(){var p=document.getElementById('pill');if(p.hidden)return;p.classList.remove('pulse');void p.offsetWidth;p.classList.add('pulse');}
+  render();
+</script>
