@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BriefcaseBusiness, ScrollText, Users } from "lucide-react";
+import { TituloPagina } from "@/components/titulo-pagina";
 
 const ABAS = [
-  { href: "/gerencia", rotulo: "Clientes" },
-  { href: "/gerencia/auditoria", rotulo: "Auditoria" },
+  { href: "/gerencia", rotulo: "Clientes", icone: Users },
+  { href: "/gerencia/auditoria", rotulo: "Auditoria", icone: ScrollText },
 ] as const;
 
 /** Cabecalho da gerencia com as abas Clientes / Auditoria. */
@@ -14,7 +16,9 @@ export function NavGerencia() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pt-[14px]">
-      <h1 className="titulo-pagina">Gerência</h1>
+      <TituloPagina icone={BriefcaseBusiness} className="">
+        Gerência
+      </TituloPagina>
       <nav className="mt-3 flex gap-1 border-b border-border">
         {ABAS.map((a) => {
           const ativa = pathname === a.href;
@@ -24,10 +28,11 @@ export function NavGerencia() {
               href={a.href}
               aria-current={ativa ? "page" : undefined}
               className={[
-                "-mb-px border-b-[3px] px-3 py-2 text-[13.5px] font-medium transition-colors",
+                "-mb-px flex items-center gap-[7px] border-b-[3px] px-3 py-2 text-[13.5px] font-medium transition-colors",
                 ativa ? "border-primary text-foreground" : "border-transparent text-text-dim hover:text-foreground",
               ].join(" ")}
             >
+              <a.icone aria-hidden size={15} strokeWidth={2} />
               {a.rotulo}
             </Link>
           );

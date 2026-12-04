@@ -1,17 +1,20 @@
 "use client";
 
 import { useMemo, type ReactNode } from "react";
-import { PainelBilhete } from "@/features/bilhete/painel-bilhete";
+import { CalendarDays, Check, ClipboardList, Flame, Pin, Sparkles, Timer, type LucideIcon } from "lucide-react";
+import { TAMANHO_ICONE, TRACO_ICONE } from "@/components/icones";
+import { BilheteFlutuante } from "@/features/bilhete/bilhete-flutuante";
 import { useConta } from "@/features/conta/api";
 import { contaBloqueada } from "@/features/conta/estado";
-import { PainelConta } from "@/features/conta/painel-conta";
 import { useJogos, type Jogo } from "@/features/jogos/api";
+import { CartaoJogoRespiro } from "@/features/jogos/cartao-jogo-respiro";
 import { ListaJogos } from "@/features/jogos/lista-jogos";
 import { formatoOdd } from "@/lib/formatos";
 import { useAuth } from "@/store/auth";
 import { useBilhete } from "@/store/bilhete";
 import { Carrossel } from "./carrossel";
 import { separarHoje } from "./dias";
+import { CRITERIO_EM_DESTAQUE, jogosEmDestaque } from "./em-destaque";
 import { maioresOdds, multiplasSugeridas, paraBilhete, type Destaque, type MultiplaSugerida } from "./destaques";
 import { FaixaEsportes, MenuEsportes } from "./menu-esportes";
 
@@ -40,6 +43,7 @@ export function Vitrine() {
   const todos = jogos.data;
   const destaques = useMemo(() => maioresOdds(todos ?? []), [todos]);
   const multiplas = useMemo(() => multiplasSugeridas(todos ?? []), [todos]);
+  const emDestaque = useMemo(() => jogosEmDestaque(todos ?? []), [todos]);
   // "Hoje" (Brasilia) so aparece com jogo hoje; o resto (ou tudo) fica em "Proximos jogos".
   // A data so e lida com o book ja carregado (no navegador): no prerender nao ha jogos, e ler o
   // relogio ali quebraria o build (cacheComponents).
@@ -56,27 +60,19 @@ export function Vitrine() {
   const quantidadeFutebol = todos?.length ?? null;
 
   return (
-    // Desktop: menu | conteudo | coluna direita. A coluna direita so entra no grid quando tem
-    // conteudo (saldo do cliente e/ou bilhete com selecao); vazia, some (:empty) e o conteudo
-    // ocupa a largura. Abaixo de lg: uma coluna so, com os esportes numa faixa no topo.
-    <main
-      className={[
-        "grid w-full flex-1",
-        "lg:grid-cols-[68px_minmax(0,1fr)] xl:grid-cols-[230px_minmax(0,1fr)]",
-        "lg:has-[>[data-coluna-direita]:not(:empty)]:grid-cols-[68px_minmax(0,1fr)_20rem]",
-        "xl:has-[>[data-coluna-direita]:not(:empty)]:grid-cols-[230px_minmax(0,1fr)_22rem]",
-      ].join(" ")}
-    >
+    // Desktop: menu | conteudo. Abaixo de lg: uma coluna so, com os esportes numa faixa no topo. O
+    // bilhete flutua no canto (BilheteFlutuante) e o saldo do cliente fica na barra do topo.
+    <main className="grid w-full flex-1 lg:grid-cols-[68px_minmax(0,1fr)] xl:grid-cols-[230px_minmax(0,1fr)]">
       <MenuEsportes quantidadeFutebol={quantidadeFutebol} alvo={ID_LISTA} />
 
-      <div className="min-w-0 px-4 pt-[14px] pb-16 lg:px-[18px]">
-        <h1 className="sr-only">Dupla Chance: jogos e odds do Brasileirão</h1>
+      <div className="min-w-0 px-4 pt-[14px] pb-28 lg:px-[18px]">
+        <h1 className="sr-only">Dupla Chance: jogos e odds de futebol, por liga</h1>
         <FaixaEsportes quantidadeFutebol={quantidadeFutebol} alvo={ID_LISTA} />
         <Carrossel alvo={ID_LISTA} />
 
         {destaques.length > 0 && (
           <>
-            <TituloSecao icone="🔥" nota="Maior odd do Resultado final de cada jogo">
+            <TituloSecao icone={Flame} nota="Maior odd do Resultado final de cada jogo">
               Maiores odds
             </TituloSecao>
             <div className={`${FAIXA} gap-3 pb-1.5`}>
@@ -96,7 +92,7 @@ export function Vitrine() {
 
         {multiplas.length > 0 && (
           <>
-            <TituloSecao icone="📋" nota="Montadas por regra fixa, não são as mais apostadas">
+            <TituloSecao icone={ClipboardList} nota="Montadas por regra fixa, não são as mais apostadas">
               Múltiplas sugeridas
             </TituloSecao>
             <div className={`${FAIXA} gap-3 pb-1.5`}>
@@ -108,29 +104,34 @@ export function Vitrine() {
         )}
 
         <div id={ID_LISTA} className="scroll-mt-[58px]">
+          {emDestaque.length > 0 && (
+            <>
+              <TituloSecao icone={Pin} nota={CRITERIO_EM_DESTAQUE}>
+                Em destaque
+              </TituloSecao>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {emDestaque.map((j) => (
+                  <CartaoJogoRespiro key={j.jogo} jogo={j} bloqueada={bloqueada} />
+                ))}
+              </div>
+            </>
+          )}
           {temHoje && (
             <>
-              <TituloSecao icone="⚡">Hoje</TituloSecao>
+              <TituloSecao icone={Timer}>Hoje</TituloSecao>
               <ListaJogos filtro={soHoje} />
             </>
           )}
           {(temProximos || !temHoje) && (
             <>
-              <TituloSecao icone="📅">Próximos jogos</TituloSecao>
+              <TituloSecao icone={CalendarDays}>Próximos jogos</TituloSecao>
               <ListaJogos filtro={temHoje ? semHoje : undefined} />
             </>
           )}
         </div>
       </div>
 
-      <div
-        data-coluna-direita
-        className="space-y-3 px-4 pb-6 empty:hidden lg:sticky lg:top-[58px] lg:max-h-[calc(100vh-58px)] lg:self-start lg:overflow-y-auto lg:py-[14px] lg:pr-[18px] lg:pl-0"
-      >
-        {/* Saldo so para cliente logado. O bilhete se esconde sozinho quando esta vazio. */}
-        {clienteId && <PainelConta />}
-        <PainelBilhete />
-      </div>
+      <BilheteFlutuante />
     </main>
   );
 }
@@ -138,15 +139,15 @@ export function Vitrine() {
 // Faixa com rolagem horizontal sem barra (.chip-row / .hscroll).
 const FAIXA = "flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 
-function TituloSecao({ id, icone, nota, children }: { id?: string; icone: string; nota?: string; children: ReactNode }) {
+function TituloSecao({ id, icone: Icone, nota, children }: { id?: string; icone: LucideIcon; nota?: string; children: ReactNode }) {
   return (
-    <h2 id={id} className="titulo-secao mx-0.5 mt-[22px] mb-[11px] flex scroll-mt-[72px] items-center gap-[9px]">
-      <span aria-hidden className="text-base not-italic">
-        {icone}
-      </span>
+    <h2 id={id} className="titulo-secao mx-0.5 mt-[22px] mb-[11px] flex scroll-mt-[72px] flex-wrap items-center gap-x-[9px] gap-y-0.5">
+      {/* .secth .ic do redesign: icone de linha laranja */}
+      <Icone aria-hidden size={TAMANHO_ICONE} strokeWidth={TRACO_ICONE} className="shrink-0 text-primary" />
       {children}
       {nota && (
-        <span className="ml-auto hidden font-sans text-xs font-semibold normal-case not-italic text-text-faint sm:inline">
+        // O criterio nao some no celular: quebra para a linha de baixo.
+        <span className="w-full font-sans text-xs font-semibold normal-case not-italic text-text-faint sm:ml-auto sm:w-auto">
           {nota}
         </span>
       )}
@@ -182,7 +183,13 @@ function CartaoDestaque({ destaque, bloqueada }: { destaque: Destaque; bloqueada
             noBilhete ? "border border-gold bg-transparent text-gold" : "bg-gold text-[#3a2600] hover:bg-[#ffd06e]",
           ].join(" ")}
         >
-          {noBilhete ? "No bilhete ✓" : "Adicionar"}
+          {noBilhete ? (
+            <span className="inline-flex items-center gap-1">
+              No bilhete <Check aria-hidden size={14} strokeWidth={2.5} />
+            </span>
+          ) : (
+            "Adicionar"
+          )}
         </button>
       </div>
     </div>
@@ -202,12 +209,12 @@ function CartaoMultipla({ multipla, bloqueada }: { multipla: MultiplaSugerida; b
   return (
     <div className="flex w-[280px] shrink-0 flex-col rounded-(--radius) border border-line-soft bg-card p-[14px]">
       <p className="mb-2.5 flex items-center gap-[7px] text-[11.5px] font-semibold text-text-faint">
-        <span aria-hidden className="text-amber">✦</span>
+        <Sparkles aria-hidden size={14} strokeWidth={TRACO_ICONE} className="shrink-0 text-amber" />
         <span className="text-text-dim">{multipla.titulo}</span>· {multipla.criterio}
       </p>
       {multipla.pernas.map((p) => (
         <div key={p.selecao} className="flex items-start gap-[9px] py-1.5 text-[12.5px]">
-          <span aria-hidden className="shrink-0 text-green">✓</span>
+          <Check aria-hidden size={15} strokeWidth={2.5} className="mt-0.5 shrink-0 text-green" />
           <div className="min-w-0">
             <p className="truncate font-semibold">{p.rotulo}</p>
             <p className="truncate text-[11px] text-text-faint">
@@ -225,7 +232,13 @@ function CartaoMultipla({ multipla, bloqueada }: { multipla: MultiplaSugerida; b
           onClick={adicionarTodas}
           className="ml-auto rounded-[9px] bg-primary px-3.5 py-2 text-[13px] font-bold text-primary-foreground transition-colors hover:bg-orange-deep disabled:cursor-not-allowed disabled:bg-surface-3 disabled:text-text-faint"
         >
-          {noBilhete ? "No bilhete ✓" : "Adicionar"}
+          {noBilhete ? (
+            <span className="inline-flex items-center gap-1">
+              No bilhete <Check aria-hidden size={14} strokeWidth={2.5} />
+            </span>
+          ) : (
+            "Adicionar"
+          )}
         </button>
       </div>
     </div>

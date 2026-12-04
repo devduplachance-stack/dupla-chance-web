@@ -195,6 +195,13 @@ export interface paths {
                         "application/json": components["schemas"]["ErroOrquestrador"];
                     };
                 };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
             };
         };
         put?: never;
@@ -246,6 +253,20 @@ export interface paths {
                     content: {
                         "application/json": components["schemas"]["ErroOrquestrador"];
                     };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
                 };
                 /** @description Not Found */
                 404: {
@@ -607,6 +628,20 @@ export interface paths {
                         "application/json": components["schemas"]["ErroCarteira"];
                     };
                 };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
             };
         };
         delete?: never;
@@ -641,6 +676,13 @@ export interface paths {
                     content: {
                         "application/json": components["schemas"]["SaldoResposta"];
                     };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
                 };
             };
         };
@@ -1905,6 +1947,16 @@ export interface components {
             inicio: string;
             status: string;
             mercados: components["schemas"]["PrecosMercadoResposta"][];
+            liga?: string | null;
+            pais?: string | null;
+            rodada?: string | null;
+            ligaLogoUrl?: string | null;
+            mandanteLogoUrl?: string | null;
+            visitanteLogoUrl?: string | null;
+            estadio?: string | null;
+            cidade?: string | null;
+            arbitro?: string | null;
+            arbitroPais?: string | null;
         };
         PrecosMercadoResposta: {
             mercado: string;

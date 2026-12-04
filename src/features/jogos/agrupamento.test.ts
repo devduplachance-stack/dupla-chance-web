@@ -1,0 +1,85 @@
+import { describe, expect, it } from "vitest";
+import { agruparPorLiga, chaveLiga, mercadoPrincipal, monograma, rotuloCurto } from "./agrupamento";
+import type { Jogo, Mercado } from "./api";
+
+function jogo(id: string, liga: string | null, pais: string | null, mercados: Mercado[] = []): Jogo {
+  return { jogo: id, mandante: "A", visitante: "B", inicio: "2026-12-04T19:00:00Z", status: "Scheduled", mercados, liga, pais };
+}
+
+const m1x2: Mercado = {
+  mercado: "j:1x2",
+  nome: "Resultado final",
+  aberto: true,
+  selecoes: [
+    { selecao: "j:1x2:casa", rotulo: "Flamengo", odd: 1.85, estado: "Open", versao: 1 },
+    { selecao: "j:1x2:empate", rotulo: "Empate", odd: 3.4, estado: "Open", versao: 1 },
+    { selecao: "j:1x2:fora", rotulo: "Corinthians", odd: 4.5, estado: "Open", versao: 1 },
+  ],
+};
+const mAmbas: Mercado = {
+  mercado: "j:ambas_marcam",
+  nome: "Ambas marcam",
+  aberto: true,
+  selecoes: [{ selecao: "j:ambas_marcam:sim", rotulo: "Sim", odd: 1.9, estado: "Open", versao: 1 }],
+};
+
+describe("agruparPorLiga", () => {
+  it("agrupa por pais + liga, em ordem alfabetica estavel, mantendo a ordem dos jogos no grupo", () => {
+    const grupos = agruparPorLiga([
+      jogo("fla-cor", "Brasileirão Série A", "Brasil"),
+      jogo("ars-che", "Premier League", "Inglaterra"),
+      jogo("pal-sao", "Brasileirão Série A", "Brasil"),
+      jogo("liv-mci", "Premier League", "Inglaterra"),
+    ]);
+
+    expect(grupos.map((g) => g.chave)).toEqual(["Brasil|Brasileirão Série A", "Inglaterra|Premier League"]);
+    expect(grupos[0].jogos.map((j) => j.jogo)).toEqual(["fla-cor", "pal-sao"]);
+    expect(grupos[1].jogos.map((j) => j.jogo)).toEqual(["ars-che", "liv-mci"]);
+  });
+
+  it("a ordem dos grupos nao depende da ordem dos jogos", () => {
+    const a = agruparPorLiga([jogo("1", "Premier League", "Inglaterra"), jogo("2", "Série A", "Brasil")]);
+    const b = agruparPorLiga([jogo("2", "Série A", "Brasil"), jogo("1", "Premier League", "Inglaterra")]);
+    expect(a.map((g) => g.chave)).toEqual(b.map((g) => g.chave));
+  });
+
+  it("jogos sem metadados vao para um grupo so, no fim", () => {
+    const grupos = agruparPorLiga([jogo("x", null, null), jogo("y", "Premier League", "Inglaterra"), jogo("z", null, null)]);
+    expect(grupos.map((g) => g.liga)).toEqual(["Premier League", null]);
+    expect(grupos[1].jogos.map((j) => j.jogo)).toEqual(["x", "z"]);
+  });
+
+  it("aceita jogo sem os campos (resposta antiga do backend)", () => {
+    const antigo: Jogo = { jogo: "v", mandante: "A", visitante: "B", inicio: "", status: "Scheduled", mercados: [] };
+    expect(chaveLiga(antigo)).toBe("|");
+    expect(agruparPorLiga([antigo])[0].logoUrl).toBeNull();
+  });
+});
+
+describe("monograma", () => {
+  it.each([
+    ["Premier League", "PL"],
+    ["Brasileirão Série A", "BSA"],
+    ["Copa do Brasil", "CB"],
+    ["Bundesliga", "BUN"],
+    [null, "?"],
+  ])("%s -> %s", (liga, esperado) => {
+    expect(monograma(liga)).toBe(esperado);
+  });
+});
+
+describe("mercadoPrincipal e rotuloCurto", () => {
+  it("o principal e o 1x2, mesmo que nao venha primeiro", () => {
+    expect(mercadoPrincipal(jogo("j", null, null, [mAmbas, m1x2]))?.mercado).toBe("j:1x2");
+  });
+
+  it("sem 1x2 usa o primeiro mercado; sem mercados, null", () => {
+    expect(mercadoPrincipal(jogo("j", null, null, [mAmbas]))?.mercado).toBe("j:ambas_marcam");
+    expect(mercadoPrincipal(jogo("j", null, null, []))).toBeNull();
+  });
+
+  it("no 1x2 o rotulo curto e Casa / Empate / Fora; nos outros, o rotulo da selecao", () => {
+    expect(m1x2.selecoes.map((s) => rotuloCurto(m1x2, s))).toEqual(["Casa", "Empate", "Fora"]);
+    expect(rotuloCurto(mAmbas, mAmbas.selecoes[0])).toBe("Sim");
+  });
+});

@@ -1,0 +1,58 @@
+"use client";
+
+import Link from "next/link";
+import { Bandeira } from "@/components/bandeira";
+import { EstrelaFavorito } from "@/features/favoritos/estrela";
+import { mercadoPrincipal, rotuloCurto } from "./agrupamento";
+import type { Jogo } from "./api";
+import { BotaoOdd } from "./botao-odd";
+import { formatoData, hrefJogo } from "./lista-jogos";
+
+/**
+ * Card com respiro (.evb, variacao B do redesign), para destaques: liga, horario, times e estrela em
+ * cima; as odds do mercado principal numa faixa embaixo. O card inteiro abre o detalhe (link esticado);
+ * odds e estrela ficam por cima e nao navegam.
+ */
+export function CartaoJogoRespiro({ jogo, bloqueada }: { jogo: Jogo; bloqueada: boolean }) {
+  const principal = mercadoPrincipal(jogo);
+  const descricao = `${jogo.mandante} x ${jogo.visitante}`;
+  const colunas = principal?.selecoes.length === 2 ? "grid-cols-2" : "grid-cols-3";
+
+  return (
+    <article className="cartao relative px-[15px] py-3 transition-colors hover:bg-surface-2">
+      {(jogo.liga || jogo.pais) && (
+        <p className="mb-1.5 flex items-center gap-[5px] truncate text-[11px] text-text-faint">
+          <Bandeira pais={jogo.pais ?? null} />
+          {jogo.liga ?? jogo.pais}
+        </p>
+      )}
+      <div className="mb-[9px] flex items-center gap-2.5">
+        <span className="min-w-[78px] shrink-0 text-[11px] capitalize text-text-dim">{formatoData.format(new Date(jogo.inicio))}</span>
+        <Link
+          href={hrefJogo(jogo.jogo)}
+          aria-label={`${descricao}: ver todos os mercados`}
+          className="min-w-0 truncate rounded-md text-[13.5px] font-semibold after:absolute after:inset-0 after:content-['']"
+        >
+          {jogo.mandante} <span className="mx-1 font-medium text-text-faint">x</span> {jogo.visitante}
+        </Link>
+        <EstrelaFavorito tipo="jogo" id={jogo.jogo} rotulo={descricao} className="relative z-10 ml-auto" />
+      </div>
+      {principal && (
+        <div className={`relative z-10 grid gap-[7px] ${colunas}`}>
+          {principal.selecoes.map((s) => (
+            <BotaoOdd
+              key={s.selecao}
+              jogo={jogo}
+              mercado={principal}
+              selecao={s}
+              bloqueada={bloqueada}
+              rotulo={rotuloCurto(principal, s)}
+              variante="larga"
+              className="h-11 px-3"
+            />
+          ))}
+        </div>
+      )}
+    </article>
+  );
+}

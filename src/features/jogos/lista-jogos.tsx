@@ -1,14 +1,20 @@
 "use client";
 
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { ChevronRight, Clock } from "lucide-react";
+import { Bandeira } from "@/components/bandeira";
+import { EstrelaFavorito } from "@/features/favoritos/estrela";
 import { useConta } from "@/features/conta/api";
 import { contaBloqueada } from "@/features/conta/estado";
 import { ApiError } from "@/lib/api/client";
-import { formatoOdd } from "@/lib/formatos";
 import { useAuth } from "@/store/auth";
-import { useBilhete } from "@/store/bilhete";
-import { oddClicavel, useJogos, type Jogo, type Mercado } from "./api";
+import { agruparPorLiga, mercadoPrincipal, rotuloCurto, type GrupoLiga } from "./agrupamento";
+import { useJogos, type Jogo } from "./api";
+import { BotaoOdd } from "./botao-odd";
+import { Escudo } from "./escudo";
 
-const formatoData = new Intl.DateTimeFormat("pt-BR", {
+export const formatoData = new Intl.DateTimeFormat("pt-BR", {
   weekday: "short",
   day: "2-digit",
   month: "2-digit",
@@ -17,8 +23,20 @@ const formatoData = new Intl.DateTimeFormat("pt-BR", {
   timeZone: "America/Sao_Paulo",
 });
 
-/** `filtro` (opcional): so os jogos que passam nele (ex.: chip de dia da vitrine). */
-export function ListaJogos({ filtro }: { filtro?: (jogo: Jogo) => boolean } = {}) {
+/** Rota de detalhe de um jogo. */
+export function hrefJogo(id: string) {
+  return `/jogo/${encodeURIComponent(id)}`;
+}
+
+/**
+ * Jogos do book agrupados por pais + liga (.league do redesign), cada jogo num card denso com o
+ * mercado principal. `filtro` (opcional): so os jogos que passam nele (ex.: "Hoje"); `vazio`: texto
+ * (ou bloco pronto) quando nada passa.
+ */
+export function ListaJogos({
+  filtro,
+  vazio = "Nenhum jogo no momento.",
+}: { filtro?: (jogo: Jogo) => boolean; vazio?: ReactNode } = {}) {
   const { data, isPending, isError, error, refetch } = useJogos();
   // Conta bloqueada (so cliente tem conta): as odds ficam desabilitadas, alem do aviso no painel.
   const clienteId = useAuth((s) => s.usuario?.clientId ?? null);
@@ -46,90 +64,97 @@ export function ListaJogos({ filtro }: { filtro?: (jogo: Jogo) => boolean } = {}
 
   const visiveis = filtro ? data.filter(filtro) : data;
   if (visiveis.length === 0) {
-    return <p className="py-11 text-center text-sm text-text-faint">Nenhum jogo no momento.</p>;
+    return typeof vazio === "string" ? <p className="py-11 text-center text-sm text-text-faint">{vazio}</p> : vazio;
   }
 
   return (
-    <ul className="space-y-[9px]">
-      {visiveis.map((jogo) => (
-        <CartaoJogo key={jogo.jogo} jogo={jogo} bloqueada={bloqueada} />
+    <div className="space-y-3.5">
+      {agruparPorLiga(visiveis).map((g) => (
+        <GrupoDeLiga key={g.chave} grupo={g} bloqueada={bloqueada} />
       ))}
-    </ul>
+    </div>
   );
 }
 
-function CartaoJogo({ jogo, bloqueada }: { jogo: Jogo; bloqueada: boolean }) {
+function GrupoDeLiga({ grupo, bloqueada }: { grupo: GrupoLiga; bloqueada: boolean }) {
+  const nome = grupo.liga ?? "Outros jogos";
   return (
-    <li className="overflow-hidden rounded-(--radius) border border-line-soft bg-card transition-colors hover:border-border">
-      <div className="flex items-baseline justify-between gap-4 border-b border-line-soft px-[14px] py-[11px]">
-        <h2 className="text-sm font-semibold">
-          {jogo.mandante} <span className="font-medium text-text-faint">x</span> {jogo.visitante}
-        </h2>
-        <span className="shrink-0 text-[11.5px] font-medium capitalize text-text-faint">
-          {formatoData.format(new Date(jogo.inicio))}
-        </span>
-      </div>
-      <div className="divide-y divide-line-soft">
-        {jogo.mercados.map((mercado) => (
-          <LinhaMercado key={mercado.mercado} jogo={jogo} mercado={mercado} bloqueada={bloqueada} />
+    <section aria-label={nome} className="overflow-hidden rounded-(--radius) border border-line-soft bg-card">
+      <header className="flex items-center gap-3 border-b border-line-soft px-[15px] py-[13px]">
+        <Escudo nome={grupo.liga} logoUrl={grupo.logoUrl} />
+        <div className="min-w-0">
+          <h3 className="truncate text-[14.5px] leading-tight font-bold">{nome}</h3>
+          {grupo.pais && (
+            <p className="mt-px flex items-center gap-[5px] text-[11.5px] text-text-faint">
+              <Bandeira pais={grupo.pais} />
+              {grupo.pais}
+            </p>
+          )}
+        </div>
+        {grupo.liga && <EstrelaFavorito tipo="liga" id={grupo.chave} rotulo={nome} tamanho={18} className="ml-auto" />}
+      </header>
+      <ul>
+        {grupo.jogos.map((jogo) => (
+          <CartaoJogo key={jogo.jogo} jogo={jogo} bloqueada={bloqueada} />
         ))}
+      </ul>
+    </section>
+  );
+}
+
+/**
+ * Card denso (.ev, variacao A): horario, times, as odds do mercado principal e "+N mercados". O card
+ * inteiro abre o detalhe (link esticado sobre ele); odds e estrela ficam por cima e nao navegam.
+ */
+function CartaoJogo({ jogo, bloqueada }: { jogo: Jogo; bloqueada: boolean }) {
+  const principal = mercadoPrincipal(jogo);
+  const outros = jogo.mercados.length - (principal ? 1 : 0);
+  const descricao = `${jogo.mandante} x ${jogo.visitante}`;
+
+  return (
+    <li className="relative grid items-center gap-x-3.5 gap-y-2.5 border-b border-line-soft px-[15px] py-3 transition-colors last:border-b-0 hover:bg-surface-2 md:grid-cols-[150px_minmax(0,1fr)_auto]">
+      <p className="flex items-center gap-1.5 text-[11.5px] capitalize text-text-dim">
+        <Clock aria-hidden size={13} strokeWidth={2} className="shrink-0" />
+        {formatoData.format(new Date(jogo.inicio))}
+      </p>
+
+      <Link
+        href={hrefJogo(jogo.jogo)}
+        aria-label={`${descricao}: ver todos os mercados`}
+        className="min-w-0 rounded-md after:absolute after:inset-0 after:content-['']"
+      >
+        <span className="block truncate py-px text-sm font-semibold">{jogo.mandante}</span>
+        <span className="block truncate py-px text-sm font-semibold">{jogo.visitante}</span>
+      </Link>
+
+      {principal && (
+        <div className="relative z-10 flex items-stretch gap-[7px]">
+          <span className="mr-1 hidden max-w-[66px] self-center text-[10px] tracking-[0.05em] text-text-faint uppercase lg:block">
+            {principal.nome}
+          </span>
+          {principal.selecoes.map((s) => (
+            <BotaoOdd
+              key={s.selecao}
+              jogo={jogo}
+              mercado={principal}
+              selecao={s}
+              bloqueada={bloqueada}
+              rotulo={rotuloCurto(principal, s)}
+              className="flex-1 md:min-w-[62px] md:flex-none"
+            />
+          ))}
+        </div>
+      )}
+
+      <div className="flex items-center justify-end gap-1.5 text-[11.5px] text-text-faint md:col-start-3">
+        <EstrelaFavorito tipo="jogo" id={jogo.jogo} rotulo={descricao} className="relative z-10" />
+        {outros > 0 && (
+          <span aria-hidden className="flex items-center gap-1">
+            +{outros} {outros === 1 ? "mercado" : "mercados"}
+            <ChevronRight size={14} strokeWidth={2} />
+          </span>
+        )}
       </div>
     </li>
-  );
-}
-
-function LinhaMercado({ jogo, mercado, bloqueada }: { jogo: Jogo; mercado: Mercado; bloqueada: boolean }) {
-  const noBilhete = useBilhete((s) => s.selecoes);
-  const alternarSelecao = useBilhete((s) => s.alternarSelecao);
-
-  return (
-    <div className="grid gap-2 px-[13px] py-[11px] sm:grid-cols-[10rem_1fr] sm:items-center">
-      <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-text-faint">{mercado.nome}</span>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-[7px]">
-        {mercado.selecoes.map((s) => {
-          const disponivel = oddClicavel(s, mercado.aberto, bloqueada);
-          const selecionada = noBilhete.some((x) => x.selecao === s.selecao);
-          return (
-            <button
-              key={s.selecao}
-              type="button"
-              disabled={!disponivel}
-              title={bloqueada ? "Conta bloqueada: procure seu gerente" : undefined}
-              aria-pressed={selecionada}
-              onClick={() =>
-                alternarSelecao({
-                  jogo: jogo.jogo,
-                  mercado: mercado.mercado,
-                  selecao: s.selecao,
-                  odd: s.odd!,
-                  versao: s.versao ?? 0,
-                  descricaoJogo: `${jogo.mandante} x ${jogo.visitante}`,
-                  nomeMercado: mercado.nome,
-                  rotulo: s.rotulo,
-                })
-              }
-              // Botao de odd do prototipo (.odd): rotulo pequeno em cima, odd em destaque embaixo.
-              className={[
-                "group/odd flex h-[50px] min-w-0 flex-col items-center justify-center gap-px rounded-[9px] border px-2",
-                "transition-[transform,background-color,border-color] duration-150 active:scale-95",
-                "disabled:cursor-not-allowed disabled:border-line-soft disabled:bg-card disabled:active:scale-100",
-                selecionada
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-line-soft bg-surface-2 hover:border-primary",
-              ].join(" ")}
-            >
-              <span
-                className={`max-w-full truncate text-[10px] font-semibold ${selecionada ? "text-primary-foreground" : "text-text-faint"}`}
-              >
-                {s.rotulo}
-              </span>
-              <span className="text-[14.5px] font-bold tabular-nums group-disabled/odd:text-text-faint">
-                {s.odd !== null ? formatoOdd.format(s.odd) : "–"}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
   );
 }

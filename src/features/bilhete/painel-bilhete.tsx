@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { Trash2, X } from "lucide-react";
 import { chaveBilhetes } from "@/features/bilhetes/api";
 import { chaveConta, chaveSaldo, useConta } from "@/features/conta/api";
 import { AvisoContaBloqueada } from "@/features/conta/componentes";
@@ -21,8 +22,11 @@ type Aviso =
   | { tipo: "bloqueada" }
   | { tipo: "erro"; mensagem: string };
 
-/** Bilhete: selecoes, simples/multipla, valor e envio. A odd total aqui e so exibicao. */
-export function PainelBilhete() {
+/**
+ * Conteudo do bilhete flutuante (.slip do redesign): selecoes, simples/multipla, valor e envio. A odd
+ * total aqui e so exibicao. Quem posiciona, abre e fecha e o BilheteFlutuante.
+ */
+export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; onFechar: () => void }) {
   const { selecoes, tipo, remover, definirTipo, limpar, atualizarOdds } = useBilhete();
   // O cliente da aposta e o do token. O backend ainda le clienteId do corpo, entao vai la tambem.
   const clienteId = useAuth((s) => s.usuario?.clientId ?? null);
@@ -81,38 +85,48 @@ export function PainelBilhete() {
     }
   }
 
-  // Bilhete vazio: nao aparece (a vitrine vira uma coluna so). Com aviso aberto continua, para a
-  // confirmacao de "aposta aceita" (que acontece logo depois de limpar o bilhete) nao sumir.
-  if (selecoes.length === 0 && aviso === null) return null;
+  const cabecalho = (
+    <div className="flex shrink-0 items-center gap-2.5 border-b border-line-soft px-[15px] py-[13px]">
+      <h2 id={idTitulo} className="titulo-secao text-[17px]">
+        Bilhete <span className="font-sans text-[15px] font-bold not-italic text-text-dim tabular-nums">({selecoes.length})</span>
+      </h2>
+      {selecoes.length > 0 && !bloqueada && (
+        <button
+          type="button"
+          onClick={limpar}
+          className="ml-auto flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-semibold text-text-faint hover:text-foreground"
+        >
+          <Trash2 aria-hidden size={13} strokeWidth={2} />
+          Limpar
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={onFechar}
+        aria-label="Fechar bilhete"
+        className={`${selecoes.length > 0 && !bloqueada ? "" : "ml-auto"} grid place-items-center rounded-md p-1 text-text-faint hover:text-foreground`}
+      >
+        <X aria-hidden size={18} strokeWidth={2} />
+      </button>
+    </div>
+  );
 
   if (bloqueada) {
     return (
-      <aside className="rounded-(--radius) border border-border bg-card">
-        <h2 className="titulo-secao px-[15px] pt-[15px] pb-[11px]">Bilhete</h2>
-        <div className="px-[15px] pb-[15px]">
+      <>
+        {cabecalho}
+        <div className="p-[15px]">
           <AvisoContaBloqueada desde={conta.data?.bloqueio?.em} />
         </div>
-      </aside>
+      </>
     );
   }
 
   return (
-    <aside className="overflow-hidden rounded-(--radius) border border-border bg-card">
-      <div className="flex items-center gap-[9px] px-[15px] pt-[15px] pb-[11px]">
-        <h2 className="titulo-secao">Bilhete</h2>
-        {selecoes.length > 0 && (
-          <span className="grid h-[21px] min-w-[21px] place-items-center rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground">
-            {selecoes.length}
-          </span>
-        )}
-        {selecoes.length > 0 && (
-          <button onClick={limpar} className="ml-auto text-xs font-semibold text-text-faint hover:text-foreground">
-            Limpar
-          </button>
-        )}
-      </div>
+    <>
+      {cabecalho}
 
-      <div className="mx-[15px] mb-[11px] flex gap-1 rounded-[10px] bg-surface-2 p-1" role="tablist">
+      <div className="mx-[15px] mt-3 mb-1.5 flex shrink-0 rounded-full border border-border bg-surface-2 p-[3px]" role="tablist">
         {(["Simples", "Multipla"] as const).map((t) => (
           <button
             key={t}
@@ -120,8 +134,8 @@ export function PainelBilhete() {
             aria-selected={tipo === t}
             onClick={() => definirTipo(t)}
             className={[
-              "flex-1 rounded-[7px] p-2 text-[12.5px] font-semibold",
-              tipo === t ? "bg-surface-4 text-foreground" : "text-text-dim hover:text-foreground",
+              "flex-1 rounded-full p-[7px] text-[12.5px] font-semibold transition-colors",
+              tipo === t ? "bg-primary text-primary-foreground" : "text-text-dim hover:text-foreground",
             ].join(" ")}
           >
             {t === "Multipla" ? "Múltipla" : t}
@@ -130,28 +144,28 @@ export function PainelBilhete() {
       </div>
 
       {selecoes.length === 0 ? (
-        <p className="px-[18px] py-11 text-center text-text-faint">Clique numa odd para adicionar.</p>
+        // Logo depois de uma aposta aceita o bilhete esta vazio, mas a confirmacao (aviso) e o que importa.
+        aviso === null && <p className="px-5 py-[30px] text-center text-[13px] text-text-faint">Clique numa odd para montar seu bilhete.</p>
       ) : (
-        <ul className="space-y-[7px] px-[15px] pb-[11px]">
+        // .legs: so a lista rola; cabecalho e rodape ficam fixos no painel.
+        <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-[15px] py-1.5">
           {selecoes.map((s) => (
-            <li
-              key={s.selecao}
-              className="flex items-start justify-between gap-3 rounded-[11px] border border-line-soft bg-surface-2 px-3 py-2.5"
-            >
-              <div className="min-w-0">
-                <p className="truncate text-[11px] text-text-faint">{s.descricaoJogo}</p>
-                <p className="truncate text-[13px] font-semibold">{s.rotulo}</p>
-                <p className="truncate text-[11px] text-text-dim">{s.nomeMercado}</p>
-              </div>
-              <div className="flex flex-col items-end gap-[5px]">
-                <span className="font-bold tabular-nums">{formatoOdd.format(s.odd)}</span>
+            <li key={s.selecao} className="border-b border-line-soft py-[11px] last:border-b-0">
+              <div className="flex items-start gap-2">
+                <p className="min-w-0 text-[13.5px] font-semibold">{s.rotulo}</p>
                 <button
+                  type="button"
                   onClick={() => remover(s.selecao)}
-                  aria-label={`Remover ${s.rotulo}`}
-                  className="p-0.5 text-[13px] text-text-faint hover:text-primary"
+                  aria-label={`Remover ${s.rotulo} (${s.descricaoJogo})`}
+                  className="ml-auto grid shrink-0 place-items-center rounded-md p-0.5 text-text-faint hover:text-destructive"
                 >
-                  ×
+                  <X aria-hidden size={15} strokeWidth={2} />
                 </button>
+              </div>
+              <p className="mt-0.5 truncate text-[11.5px] text-text-faint">{s.descricaoJogo}</p>
+              <div className="mt-1.5 flex items-center gap-2">
+                <span className="min-w-0 truncate text-[11.5px] text-text-dim">{s.nomeMercado}</span>
+                <span className="ml-auto text-sm font-extrabold tabular-nums">{formatoOdd.format(s.odd)}</span>
               </div>
             </li>
           ))}
@@ -159,26 +173,26 @@ export function PainelBilhete() {
       )}
 
       {selecoes.length > 0 && (
-        <div className="space-y-2 border-t border-border px-[15px] py-[13px] text-[13px]">
+        <div className="shrink-0 space-y-2.5 border-t border-line-soft px-[15px] py-[13px] text-[13px]">
           {tipo === "Multipla" && selecoes.length > 1 && (
             <div className="flex justify-between">
               <span className="text-text-dim">Odd total</span>
               <span className="font-bold tabular-nums">{formatoOdd.format(oddTotal)}</span>
             </div>
           )}
-          <label className="flex items-center gap-2 rounded-[10px] border border-line-soft bg-surface-2 px-3 py-2.5 focus-within:border-primary">
-            <span className="text-[13px] font-semibold text-text-faint">Valor (R$)</span>
+          <label className="flex items-center gap-2.5 rounded-[10px] border border-border bg-surface-2 px-3 py-2.5 focus-within:border-primary">
+            <span className="text-[11px] tracking-[0.05em] text-text-faint uppercase">Valor da aposta (R$)</span>
             <input
               inputMode="decimal"
               value={valor}
               onChange={(e) => setValor(e.target.value)}
-              className="w-full flex-1 bg-transparent text-right text-base font-bold tabular-nums outline-none"
+              className="ml-auto w-24 min-w-0 bg-transparent text-right text-[15px] font-bold tabular-nums outline-none"
             />
           </label>
           {valorValido && quantidadeOk && (
-            <div className="flex justify-between">
-              <span className="text-text-dim">Retorno possível</span>
-              <span className="text-[15px] font-bold tabular-nums text-amber">{formatoReais.format(valorNumero * oddTotal)}</span>
+            <div className="flex items-center justify-between">
+              <span className="text-text-dim">Retorno potencial</span>
+              <span className="text-base font-extrabold tabular-nums text-amber">{formatoReais.format(valorNumero * oddTotal)}</span>
             </div>
           )}
           {logado && clienteId === null && (
@@ -211,13 +225,13 @@ export function PainelBilhete() {
       )}
 
       {aviso?.tipo === "bloqueada" ? (
-        <div className="px-[15px] pb-[15px]">
+        <div className="shrink-0 px-[15px] pb-[15px]">
           <AvisoContaBloqueada desde={conta.data?.bloqueio?.em} />
         </div>
       ) : (
         aviso && <AvisoAposta aviso={aviso} onFechar={() => setAviso(null)} />
       )}
-    </aside>
+    </>
   );
 }
 
@@ -230,7 +244,7 @@ function AvisoAposta({ aviso, onFechar }: { aviso: Exclude<Aviso, { tipo: "bloqu
         : "border-[#7a2d1e] text-[#f0b9a6]";
 
   return (
-    <div role="status" className={`mx-[15px] mb-[15px] rounded-[10px] border bg-surface-2 px-3 py-2.5 text-xs ${estilo}`}>
+    <div role="status" className={`mx-[15px] mb-[15px] shrink-0 rounded-[10px] border bg-surface-2 px-3 py-2.5 text-xs ${estilo}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 space-y-1">
           {aviso.tipo === "aceita" && <ApostaAceita resultado={aviso.resultado} />}
@@ -252,8 +266,8 @@ function AvisoAposta({ aviso, onFechar }: { aviso: Exclude<Aviso, { tipo: "bloqu
           )}
           {aviso.tipo === "erro" && <p className="font-semibold">Erro ao apostar: {aviso.mensagem}</p>}
         </div>
-        <button onClick={onFechar} aria-label="Fechar aviso" className="text-text-faint hover:text-foreground">
-          ×
+        <button type="button" onClick={onFechar} aria-label="Fechar aviso" className="text-text-faint hover:text-foreground">
+          <X aria-hidden size={14} strokeWidth={2} />
         </button>
       </div>
     </div>

@@ -1,10 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { Wallet } from "lucide-react";
+import { useConta, useSaldo } from "@/features/conta/api";
+import { SeloEstadoConta } from "@/features/conta/componentes";
+import { ESTADO_ATIVA } from "@/features/conta/estado";
 import { useSair } from "@/features/identidade/use-sair";
+import { formatoReais } from "@/lib/formatos";
 import { useAuth } from "@/store/auth";
 
-/** Cabecalho: "logado como <e-mail> (<perfil>)" + Sair, ou o link para entrar. */
+/**
+ * Cabecalho: saldo (so cliente), "logado como <e-mail> (<perfil>)" + Sair, ou o link para entrar.
+ * O saldo mora aqui desde que o bilhete virou flutuante e a coluna da direita saiu.
+ */
 export function UsuarioLogado() {
   const hidratado = useAuth((s) => s.hidratado);
   const usuario = useAuth((s) => s.usuario);
@@ -32,7 +40,8 @@ export function UsuarioLogado() {
   }
 
   return (
-    <div className="ml-auto flex items-center gap-[9px] text-xs text-text-dim">
+    <div className="ml-auto flex shrink-0 items-center gap-[9px] text-xs text-text-dim">
+      {usuario.clientId && <SaldoNoTopo clienteId={usuario.clientId} />}
       <span className="hidden flex-col items-end leading-tight md:flex">
         <span className="text-[13px] font-semibold text-foreground">{usuario.email ?? usuario.usuarioId}</span>
         <span className="text-[11px] text-text-faint">logado como {usuario.perfil}</span>
@@ -50,5 +59,26 @@ export function UsuarioLogado() {
         Sair
       </button>
     </div>
+  );
+}
+
+/** Saldo do cliente na barra (leva a Minha conta). Conta fora do normal mostra o selo do estado. */
+function SaldoNoTopo({ clienteId }: { clienteId: string }) {
+  const saldo = useSaldo(clienteId);
+  const conta = useConta(clienteId);
+  const valor = saldo.isPending ? "…" : saldo.isError ? "–" : formatoReais.format(saldo.data.saldo);
+  const semCredito = !saldo.isPending && !saldo.isError && saldo.data.saldo <= 0;
+
+  return (
+    <Link
+      href="/conta"
+      title={semCredito ? "Sem crédito: peça ao seu gerente para liberar" : "Minha conta"}
+      className="flex items-center gap-2 rounded-[10px] border border-line-soft bg-surface-2 px-2.5 py-1.5 hover:border-text-faint"
+    >
+      <Wallet aria-hidden size={15} strokeWidth={2} className="shrink-0 text-text-faint" />
+      <span className="sr-only">Saldo disponível: </span>
+      <span className="text-[13px] font-bold text-foreground tabular-nums">{valor}</span>
+      {conta.data && conta.data.estado !== ESTADO_ATIVA && <SeloEstadoConta estado={conta.data.estado} />}
+    </Link>
   );
 }

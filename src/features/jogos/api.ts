@@ -26,6 +26,17 @@ const jogoSchema = z.object({
   inicio: z.string(),
   status: z.string(),
   mercados: z.array(mercadoSchema),
+  // Metadados no formato do API-Football (todos opcionais; null = o feed nao informou).
+  liga: z.string().nullish(),
+  pais: z.string().nullish(),
+  rodada: z.string().nullish(),
+  ligaLogoUrl: z.string().nullish(),
+  mandanteLogoUrl: z.string().nullish(),
+  visitanteLogoUrl: z.string().nullish(),
+  estadio: z.string().nullish(),
+  cidade: z.string().nullish(),
+  arbitro: z.string().nullish(),
+  arbitroPais: z.string().nullish(),
 });
 
 export const priceBookSchema = z.array(jogoSchema);

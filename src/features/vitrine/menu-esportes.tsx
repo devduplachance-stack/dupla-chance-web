@@ -1,15 +1,20 @@
 import type { ReactNode } from "react";
+import { Gamepad2, House, Star, Volleyball } from "lucide-react";
+import { useFavoritos } from "@/features/favoritos/favoritos";
+import { IconeBasquete, IconeFutebol, IconeTenis, TAMANHO_ICONE, TRACO_ICONE } from "@/components/icones";
 
 // Menu lateral da vitrine (.sidebar do prototipo). So Futebol e real: os outros esportes e o
 // "Ao vivo" aparecem desabilitados, com "em breve", sem contagem (nao ha dado para eles).
 
 type Item = { icone: ReactNode; rotulo: string };
 
+const ic = { size: TAMANHO_ICONE, strokeWidth: TRACO_ICONE } as const;
+
 const EM_BREVE: Item[] = [
-  { icone: "🏀", rotulo: "Basquete" },
-  { icone: "🎾", rotulo: "Tênis" },
-  { icone: "🏐", rotulo: "Vôlei" },
-  { icone: "🎮", rotulo: "E-sports" },
+  { icone: <IconeBasquete {...ic} />, rotulo: "Basquete" },
+  { icone: <IconeTenis {...ic} />, rotulo: "Tênis" },
+  { icone: <Volleyball {...ic} />, rotulo: "Vôlei" },
+  { icone: <Gamepad2 {...ic} />, rotulo: "E-sports" },
 ];
 
 const PONTO_AO_VIVO = <span className="inline-block size-[7px] rounded-full bg-text-faint" />;
@@ -25,16 +30,22 @@ export function MenuEsportes({ quantidadeFutebol, alvo }: { quantidadeFutebol: n
       className="sticky top-[58px] hidden h-[calc(100vh-58px)] self-start overflow-y-auto border-r border-border px-[9px] py-3 lg:block"
     >
       <Rotulo>Menu</Rotulo>
-      <ItemLateral href="/" ativo icone="🏠" rotulo="Início" />
+      <ItemLateral href="/" ativo icone={<House {...ic} />} rotulo="Início" />
       <ItemLateral icone={PONTO_AO_VIVO} rotulo="Ao vivo" />
+      <ItemFavoritos />
 
       <Rotulo>Esportes</Rotulo>
-      <ItemLateral href={`#${alvo}`} ativo icone="⚽" rotulo="Futebol" contagem={quantidadeFutebol} />
+      <ItemLateral href={`#${alvo}`} ativo icone={<IconeFutebol {...ic} />} rotulo="Futebol" contagem={quantidadeFutebol} />
       {EM_BREVE.map((e) => (
         <ItemLateral key={e.rotulo} icone={e.icone} rotulo={e.rotulo} />
       ))}
     </aside>
   );
+}
+
+function ItemFavoritos() {
+  const { total } = useFavoritos();
+  return <ItemLateral href="/favoritos" icone={<Star {...ic} />} rotulo="Favoritos" contagem={total || null} />;
 }
 
 function Rotulo({ children }: { children: ReactNode }) {
@@ -65,7 +76,7 @@ function ItemLateral({
   ].join(" ");
   const conteudo = (
     <>
-      <span aria-hidden className="w-[19px] shrink-0 text-center text-[15px]">
+      <span aria-hidden className="grid w-[19px] shrink-0 place-items-center">
         {icone}
       </span>
       <span className="hidden truncate xl:inline">{rotulo}</span>
@@ -117,7 +128,8 @@ export function FaixaEsportes({ quantidadeFutebol, alvo }: { quantidadeFutebol: 
       className="-mt-0.5 mb-2 flex gap-2 overflow-x-auto pb-1.5 [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden"
     >
       <a href={`#${alvo}`} aria-current="true" className={`${chip} border-primary bg-primary text-primary-foreground`}>
-        <span aria-hidden className="text-base">⚽</span>Futebol
+        <IconeFutebol aria-hidden {...ic} />
+        Futebol
         {quantidadeFutebol != null && <span className="text-[11px] opacity-70">{quantidadeFutebol}</span>}
       </a>
       {EM_BREVE.map((e) => (
@@ -126,7 +138,7 @@ export function FaixaEsportes({ quantidadeFutebol, alvo }: { quantidadeFutebol: 
           aria-disabled="true"
           className={`${chip} cursor-not-allowed border-line-soft bg-card text-text-faint`}
         >
-          <span aria-hidden className="text-base opacity-60">{e.icone}</span>
+          <span aria-hidden className="opacity-60">{e.icone}</span>
           {e.rotulo}
           <span className="text-[10px] font-semibold">em breve</span>
         </span>

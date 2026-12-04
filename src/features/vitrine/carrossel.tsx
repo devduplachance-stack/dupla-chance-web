@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 const SLIDES = [
   {
     titulo: "Viemos pra simplificar seu jogo",
-    texto: "Jogos e odds do Brasileirão num só lugar, sem complicação.",
+    texto: "Jogos e odds de várias ligas num só lugar, sem complicação.",
     cta: "Ver jogos",
     fundo: "linear-gradient(100deg,#E8430D,#F5581E 60%,#F9A03F)",
   },
@@ -17,9 +17,9 @@ const SLIDES = [
     fundo: "linear-gradient(100deg,#9c2c07,#E8430D 55%,#F5581E)",
   },
   {
-    titulo: "Brasileirão rodada completa",
-    texto: "Resultado, dupla chance, ambas marcam e gols em cada partida.",
-    cta: "Ver a rodada",
+    titulo: "Rodada completa em cada liga",
+    texto: "Resultado, dupla chance, ambas marcam e gols em cada partida, do Brasil e de fora.",
+    cta: "Ver os jogos",
     fundo: "linear-gradient(100deg,#F5581E,#F9A03F 65%,#FFC24B)",
   },
 ] as const;

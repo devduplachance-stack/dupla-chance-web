@@ -318,3 +318,32 @@
     background: var(--surface-2);
   }
 }
+
+/* ---- Portao de idade (features/entrada/portao-idade.tsx) ----
+   O <html> ganha data-maior quando a maioridade foi confirmada (script do <head> ou o botao).
+   Sem ele, so o portao aparece e o site sai da pagina (display: none tira tambem do teclado e do
+   leitor de tela). Paginas marcadas com data-sem-portao (Termos, Privacidade) abrem direto, porque o
+   portao linka para elas. Fora de camada de proposito: vence os utilitarios do Tailwind. */
+.site-conteudo {
+  display: contents;
+}
+.portao-idade {
+  display: none;
+}
+html:not([data-maior]) body:not(:has([data-sem-portao])) .portao-idade {
+  display: grid;
+}
+html:not([data-maior]) body:not(:has([data-sem-portao])) .site-conteudo {
+  display: none;
+}
+
+/* ---- Bilhete flutuante (features/bilhete/bilhete-flutuante.tsx) ---- */
+@keyframes pulsar-bilhete {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.07); }
+  100% { transform: scale(1); }
+}
+@keyframes subir-bilhete {
+  from { transform: translateY(16px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
