@@ -38,24 +38,24 @@ export function codigoTotpValido(codigo: string): boolean {
 
 /** Resultado de uma tentativa de login: entrou, ou precisa do codigo (com a mensagem da API). */
 export type ResultadoLogin =
-  | { tipo: "ok"; token: string; deveAtivar2fa: boolean }
+  | { tipo: "ok"; token: string }
   | { tipo: "pedir-codigo"; mensagem: string };
 
 /**
  * Uma tentativa de login (com ou sem codigo). O envio e injetado para o fluxo ser testavel sem rede.
- * - 200: { tipo: "ok", token, deveAtivar2fa } (Admin sem 2FA: deveAtivar2fa true)
+ * - 200: { tipo: "ok", token } (sem 2FA ativo, ja no primeiro passo; o 2FA e opcional)
  * - 401 DoisFatoresObrigatorio: { tipo: "pedir-codigo", mensagem } (1o passo, ou codigo invalido no 2o)
  * - 401 generico: lanca Error("e-mail ou senha inválidos")
  * - outros erros: relancados como vieram
  */
 export async function tentarLogin(
   req: { login: string; senha: string; codigo?: string },
-  enviar: (corpo: { login: string; senha: string; codigo?: string | null }) => Promise<{ token: string; deveAtivar2fa?: boolean }>,
+  enviar: (corpo: { login: string; senha: string; codigo?: string | null }) => Promise<{ token: string }>,
 ): Promise<ResultadoLogin> {
   const corpo = { login: req.login.trim(), senha: req.senha, codigo: req.codigo ? normalizarCodigo(req.codigo) : null };
   try {
     const resposta = await enviar(corpo);
-    return { tipo: "ok", token: resposta.token, deveAtivar2fa: resposta.deveAtivar2fa === true };
+    return { tipo: "ok", token: resposta.token };
   } catch (e) {
     const falha = classificarFalhaLogin(e);
     if (falha?.tipo === "pedir-codigo") return falha;

@@ -47,7 +47,6 @@ describe("tentarLogin (dois passos)", () => {
     expect(await tentarLogin({ login: " gerente@duplachance.dev ", senha: "Gerente@dev123" }, enviar)).toEqual({
       tipo: "ok",
       token: "jwt",
-      deveAtivar2fa: false,
     });
     expect(enviar).toHaveBeenCalledWith({ login: "gerente@duplachance.dev", senha: "Gerente@dev123", codigo: null });
   });
@@ -60,7 +59,7 @@ describe("tentarLogin (dois passos)", () => {
     expect(passo1).toEqual({ tipo: "pedir-codigo", mensagem: "2FA obrigatório: informe o código do app autenticador" });
 
     const passo2 = await tentarLogin({ ...credenciais, codigo: "512 154" }, enviar);
-    expect(passo2).toEqual({ tipo: "ok", token: "jwt-admin", deveAtivar2fa: false });
+    expect(passo2).toEqual({ tipo: "ok", token: "jwt-admin" });
     expect(enviar).toHaveBeenLastCalledWith({ login: "admin@duplachance.dev", senha: "Admin@dev123", codigo: "512154" });
   });
 
@@ -136,14 +135,14 @@ describe("campo de codigo do login (TOTP ou recuperacao)", () => {
   });
 });
 
-describe("deveAtivar2fa no login", () => {
-  it("Admin sem 2FA: o login traz deveAtivar2fa true", async () => {
-    const enviar = vi.fn().mockResolvedValue({ token: "jwt-admin", deveAtivar2fa: true });
+describe("2FA opcional no login", () => {
+  it("Admin sem 2FA entra no primeiro passo, so com e-mail e senha, como o gerente", async () => {
+    const enviar = vi.fn().mockResolvedValue({ token: "jwt-admin" });
 
-    expect(await tentarLogin({ login: "admin@novo.dev", senha: "x" }, enviar)).toEqual({
+    expect(await tentarLogin({ login: "admin@duplachance.dev", senha: "Admin@dev123" }, enviar)).toEqual({
       tipo: "ok",
       token: "jwt-admin",
-      deveAtivar2fa: true,
     });
+    expect(enviar).toHaveBeenCalledTimes(1);
   });
 });

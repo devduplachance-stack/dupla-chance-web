@@ -36,8 +36,8 @@ npm run dev                  # http://localhost:3000
 
 **Usuários de dev** (semeados pela API em Development):
 
-- Admin: `admin@duplachance.dev` / `Admin@dev123`, com 2FA. O código vem do app autenticador
-  (segredo `JBSWY3DPEHPK3PXP`) ou de `GET /api/identidade/2fa/codigo-dev?login=...` na API.
+- Admin: `admin@duplachance.dev` / `Admin@dev123` (sem 2FA; o 2FA é opcional e se ativa em
+  `/seguranca`).
 - Gerente: `gerente@duplachance.dev` / `Gerente@dev123`.
 - Clientes: cadastre em `/cadastro`. O CPF `529.982.247-25` é válido para teste.
 
@@ -101,7 +101,6 @@ componente só a usa. Os testes não renderizam componentes.
 - **Proteção de rota no cliente:**
   - sem sessão, `(interno)` leva para `/login`;
   - perfil sem permissão vai para a tela inicial do próprio perfil;
-  - Admin sem 2FA (o login responde `deveAtivar2fa`) só acessa `/seguranca` até ativar.
   - Isso só esconde telas: **a proteção real é a da API**.
 
 ### Perfis e telas

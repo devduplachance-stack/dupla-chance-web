@@ -2007,7 +2007,6 @@ export interface components {
             perfil: string;
             /** Format: uuid */
             clientId?: string | null;
-            deveAtivar2fa: boolean;
         };
         UsuarioResposta: {
             /** Format: uuid */

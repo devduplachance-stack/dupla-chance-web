@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { destinoAposLogin, linksDoPerfil, precisaIrParaSeguranca, quemFez, rotaInicial } from "./perfis";
+import { linksDoPerfil, quemFez, rotaInicial } from "./perfis";
 
 describe("linksDoPerfil", () => {
   it("Cliente: Jogos, Minhas apostas, Minha conta, Segurança", () => {
@@ -69,18 +69,10 @@ describe("quemFez com o Sistema (pelo booleano do backend)", () => {
   });
 });
 
-describe("redirect por deveAtivar2fa", () => {
-  it("depois do login, Admin sem 2FA vai para /seguranca; os demais, para a rota do perfil", () => {
-    expect(destinoAposLogin("Admin", true)).toBe("/seguranca");
-    expect(destinoAposLogin("Admin", false)).toBe("/gerencia");
-    expect(destinoAposLogin("Gerente", false)).toBe("/gerencia");
-    expect(destinoAposLogin("Cliente", false)).toBe("/jogos");
-  });
-
-  it("enquanto deve ativar, qualquer tela interna que nao seja /seguranca leva para la", () => {
-    expect(precisaIrParaSeguranca(true, "/gerencia")).toBe(true);
-    expect(precisaIrParaSeguranca(true, "/gerencia/auditoria")).toBe(true);
-    expect(precisaIrParaSeguranca(true, "/seguranca")).toBe(false);
-    expect(precisaIrParaSeguranca(false, "/gerencia")).toBe(false);
+describe("destino depois do login (2FA opcional)", () => {
+  it("Admin vai para a gerencia como o Gerente, sem passar por /seguranca", () => {
+    expect(rotaInicial("Admin")).toBe("/gerencia");
+    expect(rotaInicial("Gerente")).toBe("/gerencia");
+    expect(rotaInicial("Cliente")).toBe("/jogos");
   });
 });

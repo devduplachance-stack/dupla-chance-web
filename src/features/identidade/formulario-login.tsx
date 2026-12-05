@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { destinoAposLogin } from "@/lib/auth/perfis";
+import { rotaInicial } from "@/lib/auth/perfis";
 import { useAuth } from "@/store/auth";
 import { useEntrar } from "./api";
 import { BotaoEnviar, Campo, CartaoFormulario, MensagemErro } from "./campos";
@@ -21,21 +21,20 @@ export function FormularioLogin() {
   const entrar = useEntrar();
   // Perfil de quem esta logado (null sem sessao): define para onde ir.
   const perfil = useAuth((s) => (s.hidratado ? (s.usuario?.perfil ?? null) : null));
-  const deveAtivar2fa = useAuth((s) => s.deveAtivar2fa);
   const [login, setLogin] = useState("");
   const [senha, setSenha] = useState("");
   const [codigo, setCodigo] = useState("");
   const [etapa, setEtapa] = useState<Etapa>({ tipo: "senha" });
 
   // Ja logado (ou acabou de entrar): volta para o ?next= (ex.: "Entrar para apostar" na vitrine);
-  // sem next, Cliente vai para os jogos e Gerente/Admin para a gerencia. Admin sem 2FA vai direto
-  // ativar o 2FA, com ou sem next. O next e lido do location aqui (efeito, so no navegador) para a
-  // pagina nao precisar de Suspense em volta do useSearchParams.
+  // sem next, Cliente vai para os jogos e Gerente/Admin para a gerencia (o 2FA e opcional: ninguem e
+  // levado a /seguranca). O next e lido do location aqui (efeito, so no navegador) para a pagina nao
+  // precisar de Suspense em volta do useSearchParams.
   useEffect(() => {
     if (!perfil) return;
-    const next = deveAtivar2fa ? null : proximoSeguro(new URLSearchParams(window.location.search).get("next"));
-    router.replace(next ?? destinoAposLogin(perfil, deveAtivar2fa));
-  }, [perfil, deveAtivar2fa, router]);
+    const next = proximoSeguro(new URLSearchParams(window.location.search).get("next"));
+    router.replace(next ?? rotaInicial(perfil));
+  }, [perfil, router]);
 
   function enviar(comCodigo: boolean) {
     entrar.mutate(

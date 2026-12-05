@@ -56,15 +56,3 @@ export function quemFez(
   return null;
 }
 
-/** Tela de seguranca (2FA). */
-export const ROTA_SEGURANCA = "/seguranca";
-
-/** Para onde vai quem acabou de entrar: Admin sem 2FA vai ativar o 2FA; os demais, a rota do perfil. */
-export function destinoAposLogin(perfil: Perfil | null | undefined, deveAtivar2fa: boolean): string {
-  return deveAtivar2fa ? ROTA_SEGURANCA : rotaInicial(perfil);
-}
-
-/** Enquanto o admin deve ativar o 2FA, qualquer tela interna que nao seja /seguranca leva para la. */
-export function precisaIrParaSeguranca(deveAtivar2fa: boolean, pathname: string | null): boolean {
-  return deveAtivar2fa && pathname !== ROTA_SEGURANCA;
-}

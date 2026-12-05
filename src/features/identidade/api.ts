@@ -15,7 +15,7 @@ export function useEntrar() {
       const r = await tentarLogin(req, (corpo: LoginRequest) =>
         api<TokenResposta>("/api/identidade/login", { method: "POST", json: corpo }),
       );
-      if (r.tipo === "ok") useAuth.getState().entrar(r.token, { deveAtivar2fa: r.deveAtivar2fa });
+      if (r.tipo === "ok") useAuth.getState().entrar(r.token);
       return r;
     },
   });
