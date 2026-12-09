@@ -27,7 +27,7 @@ export function PortaoIdade() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="portao-titulo"
-      className="portao-idade min-h-dvh place-items-center bg-[radial-gradient(120%_90%_at_50%_-10%,#241a14_0%,var(--background)_60%)] px-4 pt-10 pb-20"
+      className="portao-idade min-h-dvh place-items-center bg-[radial-gradient(120%_90%_at_50%_-10%,color-mix(in_srgb,var(--primary)_12%,var(--background))_0%,var(--background)_60%)] px-4 pt-10 pb-20"
     >
       <div className="w-full max-w-[440px] text-center">
         <span
@@ -75,7 +75,7 @@ export function PortaoIdade() {
               </button>
             </div>
             <div className="mt-[18px] flex justify-center">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-[11px] py-[5px] text-[11px] font-bold text-amber">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-[11px] py-[5px] text-[11px] font-bold text-amber-ink">
                 <ShieldCheck aria-hidden size={13} strokeWidth={TRACO_ICONE} />
                 Proibido para menores de 18
               </span>
@@ -102,7 +102,7 @@ export function PortaoIdade() {
 
 const botao = "block w-full rounded-xl p-[15px] text-[15px] font-bold transition-colors";
 const botaoSecundario = "border border-border bg-transparent text-text-dim hover:border-text-faint hover:text-foreground";
-const link = "text-amber underline underline-offset-2";
+const link = "text-amber-ink underline underline-offset-2";
 
 function Titulo({ children }: { children: ReactNode }) {
   return (

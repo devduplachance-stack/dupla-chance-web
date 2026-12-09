@@ -36,8 +36,9 @@ export function EstrelaFavorito({
         else alternarLiga(id);
       }}
       className={[
-        "grid shrink-0 place-items-center rounded-md p-1 transition-colors",
-        ativo ? "text-gold" : "text-text-faint hover:text-gold",
+        // after: amplia a area de toque para ~40px sem mudar o desenho (a estrela continua pequena).
+        "relative grid shrink-0 place-items-center rounded-md p-1 transition-colors after:absolute after:-inset-[5px] after:content-['']",
+        ativo ? "text-gold-ink" : "text-text-faint hover:text-gold-ink",
         className,
       ].join(" ")}
     >

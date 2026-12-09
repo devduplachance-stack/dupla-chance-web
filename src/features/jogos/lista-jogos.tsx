@@ -12,7 +12,7 @@ import { useAuth } from "@/store/auth";
 import { agruparPorLiga, mercadoPrincipal, rotuloCurto, type GrupoLiga } from "./agrupamento";
 import { useJogos, type Jogo } from "./api";
 import { BotaoOdd } from "./botao-odd";
-import { Escudo } from "./escudo";
+import { Escudo, EscudoLiga } from "./escudo";
 
 export const formatoData = new Intl.DateTimeFormat("pt-BR", {
   weekday: "short",
@@ -49,8 +49,8 @@ export function ListaJogos({
   if (isError) {
     const detalhe = error instanceof ApiError ? `${error.status}: ${error.message}` : error.message;
     return (
-      <div className="rounded-(--radius) border border-[#7a2d1e] bg-card p-[14px] text-sm">
-        <p className="font-semibold text-[#f0b9a6]">Não foi possível carregar os jogos.</p>
+      <div className="rounded-(--radius) border border-bad-line bg-card p-[14px] text-sm">
+        <p className="font-semibold text-bad-text">Não foi possível carregar os jogos.</p>
         <p className="mt-1 text-xs text-text-dim">{detalhe}</p>
         <button
           onClick={() => refetch()}
@@ -79,9 +79,15 @@ export function ListaJogos({
 function GrupoDeLiga({ grupo, bloqueada }: { grupo: GrupoLiga; bloqueada: boolean }) {
   const nome = grupo.liga ?? "Outros jogos";
   return (
-    <section aria-label={nome} className="overflow-hidden rounded-(--radius) border border-line-soft bg-card">
+    // data-grupo-liga + tabIndex: alvo do "Ligas populares" da vitrine (rola ate aqui e foca o grupo).
+    <section
+      aria-label={nome}
+      data-grupo-liga={grupo.chave}
+      tabIndex={-1}
+      className="scroll-mt-[72px] overflow-hidden rounded-(--radius) border border-line-soft bg-card outline-none focus-visible:ring-2 focus-visible:ring-primary"
+    >
       <header className="flex items-center gap-3 border-b border-line-soft px-[15px] py-[13px]">
-        <Escudo nome={grupo.liga} logoUrl={grupo.logoUrl} />
+        <EscudoLiga nome={grupo.liga} logoUrl={grupo.logoUrl} />
         <div className="min-w-0">
           <h3 className="truncate text-[14.5px] leading-tight font-bold">{nome}</h3>
           {grupo.pais && (
@@ -99,6 +105,19 @@ function GrupoDeLiga({ grupo, bloqueada }: { grupo: GrupoLiga; bloqueada: boolea
         ))}
       </ul>
     </section>
+  );
+}
+
+/**
+ * Linha de um time no card: escudo pequeno (decorativo, aria-hidden no proprio Escudo) + nome. O
+ * min-w-0 deixa o truncate do nome funcionar dentro do flex; o escudo nao encolhe.
+ */
+function TimeNoCartao({ nome, logoUrl }: { nome: string; logoUrl: string | null | undefined }) {
+  return (
+    <span className="flex min-w-0 items-center gap-2 py-px">
+      <Escudo nome={nome} logoUrl={logoUrl} className="size-[22px] rounded-md text-[9px] text-text-dim" />
+      <span className="truncate text-sm font-semibold">{nome}</span>
+    </span>
   );
 }
 
@@ -121,10 +140,10 @@ function CartaoJogo({ jogo, bloqueada }: { jogo: Jogo; bloqueada: boolean }) {
       <Link
         href={hrefJogo(jogo.jogo)}
         aria-label={`${descricao}: ver todos os mercados`}
-        className="min-w-0 rounded-md after:absolute after:inset-0 after:content-['']"
+        className="flex min-w-0 flex-col gap-1 rounded-md after:absolute after:inset-0 after:content-['']"
       >
-        <span className="block truncate py-px text-sm font-semibold">{jogo.mandante}</span>
-        <span className="block truncate py-px text-sm font-semibold">{jogo.visitante}</span>
+        <TimeNoCartao nome={jogo.mandante} logoUrl={jogo.mandanteLogoUrl} />
+        <TimeNoCartao nome={jogo.visitante} logoUrl={jogo.visitanteLogoUrl} />
       </Link>
 
       {principal && (

@@ -18,16 +18,17 @@ const buttonVariants = cva(
           "text-text-dim hover:bg-surface-2 hover:text-foreground aria-expanded:bg-surface-2 aria-expanded:text-foreground",
         destructive:
           // Como .btn.ghost-bad do prototipo.
-          "border-[#5a2a22] bg-surface-2 text-[#f0947a] hover:bg-destructive/15 focus-visible:border-destructive/40 focus-visible:ring-destructive/30",
+          "border-bad-line bg-surface-2 text-bad-fg hover:bg-destructive/15 focus-visible:border-destructive/40 focus-visible:ring-destructive/30",
         link: "text-primary underline-offset-4 hover:underline",
         // Confirmacao de acao destrutiva (bloquear, resetar/desativar 2FA): vermelho cheio.
-        perigo: "bg-destructive text-white hover:bg-[#c94236] active:bg-[#c94236]",
+        perigo: "bg-destructive text-white hover:bg-destructive-deep active:bg-destructive-deep",
         // Como .place-btn.accept do prototipo: ambar com texto escuro (ex.: quitar pendencia).
-        destaque: "bg-amber text-[#3a2600] hover:bg-[#fbb15f] active:bg-[#fbb15f]",
+        destaque: "bg-amber text-on-accent hover:bg-amber-hover active:bg-amber-hover",
       },
       size: {
+        // Celular: 40px de alvo de toque; desktop: os 36px do prototipo.
         default:
-          "h-9 gap-1.5 px-[15px] text-[13px] has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
+          "h-10 gap-1.5 sm:h-9 px-[15px] text-[13px] has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
         xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
         sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
         lg: "h-[46px] gap-2 rounded-[11px] px-4 text-[15px] font-bold has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",

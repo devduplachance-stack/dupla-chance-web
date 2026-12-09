@@ -78,7 +78,7 @@ export function FormularioCadastro() {
             required
             checked={dados.aceiteRegulamento}
             onChange={(e) => campo("aceiteRegulamento", e.target.checked)}
-            className="mt-0.5 accent-primary"
+            className="mt-px size-5 shrink-0 accent-primary"
           />
           <span>Li e aceito o regulamento. Declaro ter 18 anos ou mais.</span>
         </label>
@@ -87,7 +87,7 @@ export function FormularioCadastro() {
       </form>
       <p className="mt-4 text-center text-[13px] text-text-dim">
         Já tem conta?{" "}
-        <Link href="/login" className="font-semibold text-amber hover:underline underline-offset-4">
+        <Link href="/login" className="font-semibold text-amber-ink hover:underline underline-offset-4">
           Entrar
         </Link>
       </p>

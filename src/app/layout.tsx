@@ -6,6 +6,8 @@ import { NavPrincipal } from "@/components/nav-principal";
 import { UsuarioLogado } from "@/components/usuario-logado";
 import { SCRIPT_MAIORIDADE } from "@/features/entrada/maioridade";
 import { PortaoIdade } from "@/features/entrada/portao-idade";
+import { AlternarTema } from "@/features/tema/alternar-tema";
+import { SCRIPT_TEMA } from "@/features/tema/tema";
 import { Providers } from "./providers";
 import "./globals.css";
 
@@ -34,20 +36,25 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="pt-BR"
       className={`dark ${inter.variable} ${saira.variable} h-full antialiased`}
-      // O script abaixo pode por data-maior no <html> antes da hidratacao.
+      // Os scripts abaixo poem data-maior e o tema (data-theme, .dark, color-scheme) no <html> antes da
+      // hidratacao. "dark" no className e o padrao sem JS.
       suppressHydrationWarning
     >
       <head>
         {/* Antes da pintura: quem ja confirmou 18+ nao ve o portao piscar (ver features/entrada). */}
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_MAIORIDADE }} />
+        {/* Antes da pintura: o tema salvo (ou o do sistema, na 1a visita) sem piscar o escuro. */}
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <PortaoIdade />
         <Providers>
           <div className="site-conteudo">
             <header className="sticky top-0 z-50 border-b border-border bg-card">
-              <div className="flex h-[58px] w-full items-center gap-[18px] px-4">
-                <Link href="/" aria-label="Dupla Chance" className="flex shrink-0 items-center gap-[9px]">
+              {/* Celular: duas linhas (logo + conta + tema; embaixo, a nav rolavel na largura toda).
+                  sm+: uma linha de 58px. */}
+              <div className="flex w-full flex-wrap items-center gap-x-3 px-4 sm:h-[58px] sm:flex-nowrap sm:gap-x-[18px]">
+                <Link href="/" aria-label="Dupla Chance" className="flex min-h-[58px] shrink-0 items-center gap-[9px] sm:min-h-0">
                   <span
                     aria-hidden
                     className="grid h-[27px] w-[38px] place-items-center rounded-[5px] bg-foreground font-heading text-[17px] font-extrabold italic tracking-[-0.04em] text-primary"
@@ -60,10 +67,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 </Link>
                 {/* usePathname numa rota dinamica (/jogo/[id]) so resolve na requisicao: a nav chega
                     logo depois do HTML. Nas rotas estaticas sai pronta no prerender. */}
-                <Suspense fallback={<div className="flex-1" />}>
+                <Suspense fallback={<div className="order-last h-11 basis-full sm:order-none sm:h-auto sm:flex-1 sm:basis-auto" />}>
                   <NavPrincipal />
                 </Suspense>
                 <UsuarioLogado />
+                <AlternarTema />
               </div>
             </header>
             {children}

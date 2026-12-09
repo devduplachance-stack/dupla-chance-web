@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Marca "DC" do cabecalho (layout.tsx): letras laranja (token primary, #f5581e), condensadas, extrabold e
+       italicas, sobre o escuro do header (token card, #1b1816). Letras em path, nao <text>: favicon SVG nao
+       carrega a Saira Condensed, e com path a aba fica igual em qualquer navegador. -->
+  <rect width="32" height="32" rx="7" fill="#1b1816"/>
+  <g fill="#f5581e" fill-rule="evenodd" transform="translate(1.9 0) skewX(-12)">
+    <!-- D -->
+    <path d="M7.2 7.5H11.6A4.9 4.9 0 0 1 16.5 12.4V19.6A4.9 4.9 0 0 1 11.6 24.5H7.2Z M10.7 10.9V21.1H11.5A1.5 1.5 0 0 0 13 19.6V12.4A1.5 1.5 0 0 0 11.5 10.9Z"/>
+    <!-- C -->
+    <path d="M27 13.6H23.6V12.4A1.5 1.5 0 0 0 22.1 10.9H21.9A1.5 1.5 0 0 0 20.4 12.4V19.6A1.5 1.5 0 0 0 21.9 21.1H22.1A1.5 1.5 0 0 0 23.6 19.6V18.4H27V19.6A4.9 4.9 0 0 1 22.1 24.5H21.9A4.9 4.9 0 0 1 17 19.6V12.4A4.9 4.9 0 0 1 21.9 7.5H22.1A4.9 4.9 0 0 1 27 12.4Z"/>
+  </g>
+</svg>

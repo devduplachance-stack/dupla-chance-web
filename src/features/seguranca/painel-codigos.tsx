@@ -62,7 +62,7 @@ export function PainelCodigos({
       <label className="flex cursor-pointer items-center gap-2.5 text-[13px] text-text-dim">
         <input
           type="checkbox"
-          className="accent-primary"
+          className="size-5 shrink-0 accent-primary"
           checked={estado.guardei}
           onChange={(e) => despachar({ tipo: "marcar-guardei", guardei: e.target.checked })}
         />

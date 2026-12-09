@@ -31,7 +31,7 @@ export function UsuarioLogado() {
         </Link>
         <Link
           href="/login"
-          className="rounded-[10px] bg-primary px-[15px] py-[9px] text-[13px] font-semibold text-primary-foreground hover:bg-orange-deep"
+          className="flex min-h-10 items-center rounded-[10px] bg-primary px-[15px] text-[13px] font-semibold text-primary-foreground hover:bg-orange-deep sm:min-h-0 sm:py-[9px]"
         >
           Entrar
         </Link>
@@ -48,13 +48,13 @@ export function UsuarioLogado() {
       </span>
       <span
         aria-hidden
-        className="grid size-[33px] place-items-center rounded-full bg-linear-135 from-primary to-amber text-[13px] font-bold text-white"
+        className="hidden size-[33px] place-items-center rounded-full bg-linear-135 sm:grid from-primary to-amber text-[13px] font-bold text-white"
       >
         {(usuario.email ?? usuario.perfil).charAt(0).toUpperCase()}
       </span>
       <button
         onClick={sair}
-        className="rounded-[10px] border border-border bg-surface-2 px-[11px] py-1.5 text-xs font-semibold text-foreground hover:border-text-faint"
+        className="min-h-10 rounded-[10px] border border-border bg-surface-2 px-3 text-xs font-semibold text-foreground hover:border-text-faint sm:min-h-0 sm:px-[11px] sm:py-1.5"
       >
         Sair
       </button>
@@ -73,7 +73,7 @@ function SaldoNoTopo({ clienteId }: { clienteId: string }) {
     <Link
       href="/conta"
       title={semCredito ? "Sem crédito: peça ao seu gerente para liberar" : "Minha conta"}
-      className="flex items-center gap-2 rounded-[10px] border border-line-soft bg-surface-2 px-2.5 py-1.5 hover:border-text-faint"
+      className="flex min-h-10 items-center gap-2 rounded-[10px] border border-line-soft bg-surface-2 px-2.5 hover:border-text-faint sm:min-h-0 sm:py-1.5"
     >
       <Wallet aria-hidden size={15} strokeWidth={2} className="shrink-0 text-text-faint" />
       <span className="sr-only">Saldo disponível: </span>

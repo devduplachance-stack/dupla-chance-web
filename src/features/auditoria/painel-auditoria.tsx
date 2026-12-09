@@ -79,7 +79,7 @@ export function PainelAuditoria() {
           <button
             type="submit"
             disabled={periodoInvalido}
-            className={buttonVariants({ className: "h-[39px]" })}
+            className={buttonVariants({ className: "h-10" })}
           >
             Aplicar
           </button>
@@ -89,7 +89,7 @@ export function PainelAuditoria() {
               setRascunho(FILTRO_INICIAL);
               setAplicado(FILTRO_INICIAL);
             }}
-            className={buttonVariants({ variant: "ghost", className: "h-[39px]" })}
+            className={buttonVariants({ variant: "ghost", className: "h-10" })}
           >
             Limpar
           </button>
@@ -105,7 +105,7 @@ export function PainelAuditoria() {
             <span className="font-sans text-xs font-semibold normal-case not-italic text-text-faint">{trilha.data.length} evento(s)</span>
           )}
           {trilha.isFetching && !trilha.isPending && (
-            <span className="font-sans text-xs font-semibold normal-case not-italic text-amber">atualizando…</span>
+            <span className="font-sans text-xs font-semibold normal-case not-italic text-amber-ink">atualizando…</span>
           )}
         </h2>
 
@@ -131,11 +131,13 @@ function Ator({ evento, eu }: { evento: EventoAuditoriaResposta; eu: string | un
   return <span className={ator.tipo === "id" ? "font-mono break-all" : "break-all"}>{ator.texto}</span>;
 }
 
-const estiloCampo = "campo text-[13px]";
+const estiloCampo = "campo w-full min-w-0 text-[13px]";
 
 function Filtro({ rotulo, children }: { rotulo: string; children: React.ReactNode }) {
   return (
-    <label className="flex flex-col">
+    // Celular: cada filtro na largura toda. Desktop: lado a lado, com teto (o select de cliente cresceria
+    // ate a opcao mais longa, "nome (e-mail)", e esticaria a pagina).
+    <label className="flex w-full min-w-0 flex-col sm:w-auto sm:max-w-[320px]">
       <span className="rotulo-campo">{rotulo}</span>
       {children}
     </label>

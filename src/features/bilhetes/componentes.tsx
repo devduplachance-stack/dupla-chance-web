@@ -36,7 +36,7 @@ export function ResumoBilhete({ bilhete }: { bilhete: BilheteResposta }) {
       </span>
       <span>
         <span className="text-text-dim">{premio.rotulo.toLowerCase()} </span>
-        <span className="font-bold tabular-nums text-amber">{premio.valor === null ? "–" : formatoReais.format(premio.valor)}</span>
+        <span className="font-bold tabular-nums text-amber-ink">{premio.valor === null ? "–" : formatoReais.format(premio.valor)}</span>
       </span>
       {bilhete.mesaDeRisco && <span className="pill pill-live">mesa de risco</span>}
       <span className="ml-auto text-[11.5px] tabular-nums text-text-faint">

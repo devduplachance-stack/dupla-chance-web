@@ -29,7 +29,7 @@ export function DetalheJogo({ id }: { id: string }) {
   return (
     <main className="w-full flex-1">
       <div className="mx-auto w-full max-w-[760px] min-w-0 px-4 pt-[14px] pb-28 lg:px-[18px]">
-        <Link href="/" className="mb-3 inline-flex items-center gap-[7px] text-[13px] font-semibold text-text-dim hover:text-foreground">
+        <Link href="/" className="mb-1 inline-flex min-h-10 items-center gap-[7px] text-[13px] font-semibold text-text-dim hover:text-foreground">
           <ArrowLeft aria-hidden size={16} strokeWidth={2} />
           Voltar aos jogos
         </Link>
@@ -73,7 +73,7 @@ function CabecalhoJogo({ jogo }: { jogo: Jogo }) {
     <section aria-label="Informações do jogo" className="cartao mb-4 overflow-hidden">
       {(jogo.liga || jogo.pais) && (
         <div className="flex items-center gap-2.5 border-b border-line-soft px-[18px] py-2.5">
-          <Escudo nome={jogo.liga ?? jogo.pais ?? null} logoUrl={jogo.ligaLogoUrl} className="size-[30px] rounded-lg text-[11px] text-amber" />
+          <Escudo nome={jogo.liga ?? jogo.pais ?? null} logoUrl={jogo.ligaLogoUrl} className="size-[30px] rounded-lg text-[11px] text-amber-ink" />
           <div className="min-w-0">
             {jogo.liga && <p className="truncate text-[13px] leading-tight font-bold">{jogo.liga}</p>}
             {jogo.pais && (
@@ -153,7 +153,9 @@ function ItemInfo({ item }: { item: ItemMatchInfo }) {
 
 /** .mgroup: titulo do mercado e as selecoes em botoes largos; abre e fecha (aberto por padrao). */
 function GrupoMercado({ jogo, mercado, bloqueada }: { jogo: Jogo; mercado: Mercado; bloqueada: boolean }) {
-  const colunas = mercado.selecoes.length === 2 ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3";
+  // Celular: uma selecao por linha (rotulo inteiro, nada corta: "Empate ou Corinthians", "Menos de 2.5").
+  // A partir de sm, 2 ou 3 colunas.
+  const colunas = mercado.selecoes.length === 2 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1 sm:grid-cols-3";
   return (
     <details open className="group cartao mb-3 overflow-hidden">
       <summary className="flex cursor-pointer list-none items-center gap-2.5 px-4 py-[13px] select-none [&::-webkit-details-marker]:hidden">

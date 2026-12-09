@@ -23,8 +23,11 @@ export function BotaoOdd({
   selecao: Selecao;
   bloqueada: boolean;
   rotulo?: string;
-  /** densa: .odd (rotulo em cima, odd embaixo), nos cards. larga: .oddwide (lado a lado), no detalhe. */
-  variante?: "densa" | "larga";
+  /**
+   * densa: .odd (rotulo em cima, odd embaixo), nos cards. larga: .oddwide (lado a lado), no detalhe.
+   * adaptavel: densa no celular (3 colunas estreitas nao cabem rotulo + odd lado a lado), larga a partir de sm.
+   */
+  variante?: "densa" | "larga" | "adaptavel";
   className?: string;
 }) {
   const selecionada = useBilhete((st) => st.selecoes.some((x) => x.selecao === s.selecao));
@@ -56,7 +59,9 @@ export function BotaoOdd({
         "group/odd flex min-w-0 rounded-[10px] border transition-[transform,background-color,border-color] duration-150",
         variante === "larga"
           ? "h-12 items-center justify-between gap-2.5 px-3.5 active:scale-[0.98]"
-          : "h-[50px] flex-col items-center justify-center gap-px px-2.5 active:scale-95",
+          : variante === "adaptavel"
+            ? "h-[50px] flex-col items-center justify-center gap-px px-2.5 active:scale-95 sm:h-11 sm:flex-row sm:justify-between sm:gap-2.5 sm:px-3 sm:active:scale-[0.98]"
+            : "h-[50px] flex-col items-center justify-center gap-px px-2.5 active:scale-95",
         "disabled:cursor-not-allowed disabled:border-line-soft disabled:bg-card disabled:active:scale-100",
         selecionada ? "border-primary bg-primary text-primary-foreground" : "border-line-soft bg-surface-2 hover:border-primary",
         className,
@@ -65,8 +70,10 @@ export function BotaoOdd({
       <span
         className={[
           "max-w-full truncate",
-          variante === "larga" ? "text-[12.5px]" : "text-[10px] font-semibold",
-          selecionada ? (variante === "larga" ? "text-white" : "text-white/80") : variante === "larga" ? "text-text-dim" : "text-text-faint",
+          { larga: "text-[12.5px]", densa: "text-[10px] font-semibold", adaptavel: "text-[10px] font-semibold sm:text-[12.5px] sm:font-normal" }[variante],
+          selecionada
+            ? { larga: "text-white", densa: "text-white/80", adaptavel: "text-white/80 sm:text-white" }[variante]
+            : { larga: "text-text-dim", densa: "text-text-faint", adaptavel: "text-text-faint sm:text-text-dim" }[variante],
         ].join(" ")}
       >
         {rotulo}

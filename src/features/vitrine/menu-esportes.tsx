@@ -121,7 +121,7 @@ function ItemLateral({
 
 /** Abaixo de lg: os esportes numa faixa horizontal no topo do conteudo (o menu lateral recolhe). */
 export function FaixaEsportes({ quantidadeFutebol, alvo }: { quantidadeFutebol: number | null; alvo: string }) {
-  const chip = "flex shrink-0 items-center gap-2 rounded-full border px-[15px] py-[9px] text-[13px] font-semibold";
+  const chip = "flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-[15px] py-[9px] text-[13px] font-semibold";
   return (
     <nav
       aria-label="Esportes"

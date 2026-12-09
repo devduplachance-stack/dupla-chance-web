@@ -79,7 +79,8 @@ export function Carrossel({ alvo }: { alvo: string }) {
             aria-label={`Banner ${i + 1}`}
             aria-current={i === atual}
             onClick={() => setAtual(i)}
-            className={`h-[7px] rounded-full transition-all ${i === atual ? "w-[18px] bg-white" : "w-[7px] bg-white/40"}`}
+            // after: alvo de toque de ~32px em volta do ponto (o desenho continua de 7px).
+            className={`relative h-[7px] rounded-full transition-all after:absolute after:-inset-x-1.5 after:-inset-y-3 after:content-[''] ${i === atual ? "w-[18px] bg-white" : "w-[7px] bg-white/40"}`}
           />
         ))}
       </div>

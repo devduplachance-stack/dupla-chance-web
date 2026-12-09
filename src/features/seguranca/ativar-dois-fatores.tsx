@@ -25,7 +25,7 @@ export function AtivarDoisFatores({ onConcluido }: { onConcluido?: () => void } 
   if (painel.tipo === "mostrando") {
     return (
       <Cartao>
-        <p className="mb-3 text-sm font-semibold text-green">2FA ativado. Agora, os seus códigos de recuperação:</p>
+        <p className="mb-3 text-sm font-semibold text-green-ink">2FA ativado. Agora, os seus códigos de recuperação:</p>
         <PainelCodigos
           estado={painel}
           despachar={(acao) => {

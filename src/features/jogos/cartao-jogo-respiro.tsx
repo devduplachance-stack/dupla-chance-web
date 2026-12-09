@@ -47,8 +47,7 @@ export function CartaoJogoRespiro({ jogo, bloqueada }: { jogo: Jogo; bloqueada: 
               selecao={s}
               bloqueada={bloqueada}
               rotulo={rotuloCurto(principal, s)}
-              variante="larga"
-              className="h-11 px-3"
+              variante="adaptavel"
             />
           ))}
         </div>

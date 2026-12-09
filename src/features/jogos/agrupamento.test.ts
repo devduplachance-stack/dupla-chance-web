@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agruparPorLiga, chaveLiga, mercadoPrincipal, monograma, rotuloCurto } from "./agrupamento";
+import { agruparPorLiga, chaveLiga, ligasPopulares, mercadoPrincipal, monograma, rotuloCurto, slugDaLigaPorLogo } from "./agrupamento";
 import type { Jogo, Mercado } from "./api";
 
 function jogo(id: string, liga: string | null, pais: string | null, mercados: Mercado[] = []): Jogo {
@@ -81,5 +81,50 @@ describe("mercadoPrincipal e rotuloCurto", () => {
   it("no 1x2 o rotulo curto e Casa / Empate / Fora; nos outros, o rotulo da selecao", () => {
     expect(m1x2.selecoes.map((s) => rotuloCurto(m1x2, s))).toEqual(["Casa", "Empate", "Fora"]);
     expect(rotuloCurto(mAmbas, mAmbas.selecoes[0])).toBe("Sim");
+  });
+});
+
+describe("ligasPopulares", () => {
+  const comLogo = (id: string, liga: string, pais: string | null, slug: string | null): Jogo => ({
+    ...jogo(id, liga, pais),
+    ligaLogoUrl: slug ? `/api/escudos/liga/${slug}` : null,
+  });
+
+  it("distingue pelo slug do badge, ignora jogo sem liga e ordena por quantidade de jogos e nome", () => {
+    const ligas = ligasPopulares([
+      comLogo("a", "Serie A", null, "serie-a-italia"),
+      comLogo("b", "Premier League", "Inglaterra", "premier-league"),
+      comLogo("c", "Premier League", "Inglaterra", "premier-league"),
+      comLogo("d", "LaLiga", null, "laliga"),
+      jogo("e", null, null),
+    ]);
+
+    expect(ligas.map((l) => [l.slug, l.quantidade])).toEqual([
+      ["premier-league", 2],
+      ["laliga", 1],
+      ["serie-a-italia", 1],
+    ]);
+    expect(ligas[0]).toMatchObject({ chave: "Inglaterra|Premier League", liga: "Premier League", logoUrl: "/api/escudos/liga/premier-league" });
+  });
+
+  it("liga sem badge (feed simulado) usa a chave do grupo e fica sem logo", () => {
+    const ligas = ligasPopulares([jogo("x", "Brasileirão Série A", "Brasil")]);
+
+    expect(ligas).toEqual([
+      { chave: "Brasil|Brasileirão Série A", slug: "Brasil|Brasileirão Série A", liga: "Brasileirão Série A", logoUrl: null, quantidade: 1 },
+    ]);
+  });
+
+  it("sem nenhuma liga no book, lista vazia", () => {
+    expect(ligasPopulares([jogo("x", null, null)])).toEqual([]);
+  });
+});
+
+describe("slugDaLigaPorLogo", () => {
+  it("extrai o slug so de URL de badge de liga", () => {
+    expect(slugDaLigaPorLogo("/api/escudos/liga/champions-league")).toBe("champions-league");
+    expect(slugDaLigaPorLogo("https://api.exemplo/api/escudos/liga/liga-europa")).toBe("liga-europa");
+    expect(slugDaLigaPorLogo("/api/escudos/flamengo")).toBeNull();
+    expect(slugDaLigaPorLogo(null)).toBeNull();
   });
 });

@@ -39,7 +39,7 @@ export function BotaoEnviar({ children, ...props }: ComponentProps<"button">) {
 
 export function MensagemErro({ children }: { children: ReactNode }) {
   return (
-    <p role="alert" className="rounded-[10px] border border-[#7a2d1e] bg-surface-2 px-3 py-2.5 text-xs leading-snug text-[#f0b9a6]">
+    <p role="alert" className="rounded-[10px] border border-bad-line bg-surface-2 px-3 py-2.5 text-xs leading-snug text-bad-text">
       {children}
     </p>
   );

@@ -22,6 +22,28 @@
   --color-text-dim: var(--text-dim);
   --color-text-faint: var(--text-faint);
   --color-line-soft: var(--line-soft);
+  /* Texto em acento: igual ao acento no escuro, mais escuro no claro (amber/gold/green sobre branco nao leem). */
+  --color-amber-ink: var(--amber-ink);
+  --color-gold-ink: var(--gold-ink);
+  --color-green-ink: var(--green-ink);
+  /* Estados (ok/wait/bad/info): fundo, texto do selo (fg), borda (line) e texto do aviso (text). */
+  --color-ok-bg: var(--ok-bg);
+  --color-ok-fg: var(--ok-fg);
+  --color-ok-line: var(--ok-line);
+  --color-ok-text: var(--ok-text);
+  --color-wait-bg: var(--wait-bg);
+  --color-wait-fg: var(--wait-fg);
+  --color-wait-line: var(--wait-line);
+  --color-wait-text: var(--wait-text);
+  --color-bad-bg: var(--bad-bg);
+  --color-bad-fg: var(--bad-fg);
+  --color-bad-line: var(--bad-line);
+  --color-bad-text: var(--bad-text);
+  /* Fixos nos dois temas (ficam sobre o acento, nao sobre o fundo da pagina). */
+  --color-on-accent: var(--on-accent);
+  --color-amber-hover: var(--amber-hover);
+  --color-gold-hover: var(--gold-hover);
+  --color-destructive-deep: var(--destructive-deep);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -60,8 +82,9 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Paleta Dupla Chance (fonte da verdade: design/dc-v3.html). O app e dark-only: :root e .dark
-   tem os mesmos valores, para nada depender da classe .dark estar no <html>. */
+/* Paleta Dupla Chance (fonte da verdade: design/dc-v3.html). Escuro e o padrao (:root); o claro
+   sobrescreve os mesmos tokens em :root[data-theme="light"] (aplicado antes da pintura pelo script do
+   layout; ver features/tema). Acentos da marca (laranja, ambar, gold, verde, live) sao iguais nos dois. */
 :root {
   color-scheme: dark;
   --radius: 0.875rem; /* 14px */
@@ -109,40 +132,91 @@
   --text-dim: #a79f98;
   --text-faint: #6e665f;
   --line-soft: #2a2623;
+
+  --amber-ink: var(--amber);
+  --gold-ink: var(--gold);
+  --green-ink: var(--green);
+
+  --ok-bg: #133a28;
+  --ok-fg: #6fdd9e;
+  --ok-line: #1e5a38;
+  --ok-text: #a6e9c2;
+  --wait-bg: #3a3313;
+  --wait-fg: #e3cf7e;
+  --wait-line: #6a5420;
+  --wait-text: #e9cf9a;
+  --bad-bg: #3a1b16;
+  --bad-fg: #f0947a;
+  --bad-line: #7a2d1e;
+  --bad-text: #f0b9a6;
+  --info-bg: #1b2550;
+  --info-fg: #9db3ff;
+  --live-bg: #3a2113;
+  --gold-bg: #3a2f10;
+
+  --on-accent: #3a2600;
+  --amber-hover: #fbb15f;
+  --gold-hover: #ffd06e;
+  --destructive-deep: #c94236;
+
+  --sombra-botao: 0 10px 30px #0007;
+  --sombra-painel: 0 20px 50px #0009;
 }
 
-.dark {
-  --background: #110f0e;
-  --foreground: #f8f5f3;
-  --card: #1b1816;
-  --card-foreground: #f8f5f3;
-  --popover: #1b1816;
-  --popover-foreground: #f8f5f3;
-  --primary: #f5581e;
+/* Tema claro: so os tokens que mudam. Acentos e os fixos (on-accent, *-hover) herdam do :root. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: #faf7f4;
+  --foreground: #1b1816;
+  --card: #ffffff;
+  --card-foreground: #1b1816;
+  --popover: #ffffff;
+  --popover-foreground: #1b1816;
   --primary-foreground: #ffffff;
-  --secondary: #252220;
-  --secondary-foreground: #f8f5f3;
-  --muted: #252220;
-  --muted-foreground: #a79f98;
-  --accent: #252220;
-  --accent-foreground: #f8f5f3;
-  --destructive: #e0564a;
-  --border: #39332e;
-  --input: #39332e;
-  --ring: #f5581e;
-  --chart-1: #f5581e;
-  --chart-2: #f9a03f;
-  --chart-3: #ffc24b;
-  --chart-4: #28b463;
-  --chart-5: #3c63e6;
-  --sidebar: #1b1816;
-  --sidebar-foreground: #f8f5f3;
-  --sidebar-primary: #f5581e;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #252220;
-  --sidebar-accent-foreground: #f8f5f3;
-  --sidebar-border: #39332e;
-  --sidebar-ring: #f5581e;
+  --secondary: #f2ede9;
+  --secondary-foreground: #1b1816;
+  --muted: #f2ede9;
+  --muted-foreground: #6e655d;
+  --accent: #f2ede9;
+  --accent-foreground: #1b1816;
+  --border: #e4dcd5;
+  --input: #e4dcd5;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1b1816;
+  --sidebar-accent: #f2ede9;
+  --sidebar-accent-foreground: #1b1816;
+  --sidebar-border: #e4dcd5;
+
+  --surface-2: #f2ede9;
+  --surface-3: #e9e3dd;
+  --surface-4: #ddd5ce;
+  --text-dim: #6e655d;
+  --text-faint: #9a9089;
+  --line-soft: #eee8e2;
+
+  --amber-ink: #b4610a;
+  --gold-ink: #946a00;
+  --green-ink: #1a8a4a;
+
+  --ok-bg: #dff3e7;
+  --ok-fg: #17703d;
+  --ok-line: #9ed6b5;
+  --ok-text: #17643a;
+  --wait-bg: #fbf1d3;
+  --wait-fg: #7a5900;
+  --wait-line: #e6cc7f;
+  --wait-text: #6b4f00;
+  --bad-bg: #fce4de;
+  --bad-fg: #b3341c;
+  --bad-line: #efa595;
+  --bad-text: #a12f1a;
+  --info-bg: #e3e9ff;
+  --info-fg: #2f4fc4;
+  --live-bg: #fde9da;
+  --gold-bg: #fbf0d2;
+
+  --sombra-botao: 0 8px 24px #1b181640;
+  --sombra-painel: 0 18px 44px #1b181633;
 }
 
 @layer base {
@@ -167,6 +241,13 @@
   }
   html {
     @apply font-sans;
+  }
+  /* Celular: o header sticky ganha a faixa da nav (~44px) embaixo do logo. Soma-se aos scroll-mt-* dos
+     alvos (pensados para os 58px da linha unica), para ancoras e scrollIntoView nao pararem sob ele. */
+  @media (width < 40rem) {
+    html {
+      scroll-padding-top: 44px;
+    }
   }
 }
 
@@ -211,33 +292,33 @@
   white-space: nowrap;
 }
 @utility pill-ok {
-  background: #133a28;
-  color: #6fdd9e;
+  background: var(--ok-bg);
+  color: var(--ok-fg);
 }
 @utility pill-wait {
-  background: #3a3313;
-  color: #e3cf7e;
+  background: var(--wait-bg);
+  color: var(--wait-fg);
 }
 @utility pill-bad {
-  background: #3a1b16;
-  color: #f0947a;
+  background: var(--bad-bg);
+  color: var(--bad-fg);
 }
 @utility pill-neutral {
   background: var(--surface-3);
   color: var(--text-dim);
 }
 @utility pill-live {
-  background: #3a2113;
-  color: var(--amber);
+  background: var(--live-bg);
+  color: var(--amber-ink);
 }
 /* Azul (--blue #3C63E6 do prototipo) e dourado: so para distinguir acoes da auditoria. */
 @utility pill-info {
-  background: #1b2550;
-  color: #9db3ff;
+  background: var(--info-bg);
+  color: var(--info-fg);
 }
 @utility pill-gold {
-  background: #3a2f10;
-  color: var(--gold);
+  background: var(--gold-bg);
+  color: var(--gold-ink);
 }
 
 /* Campo (.field input/select): surface-2, borda line, foco laranja. Largura fica com quem usa. */
@@ -246,10 +327,10 @@
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 9px 12px;
+  min-height: 2.5rem; /* 40px: alvo de toque confortavel no celular */
   color: var(--foreground);
   font-size: 14px;
   outline: none;
-  color-scheme: dark;
   &::placeholder {
     color: var(--text-faint);
   }
@@ -280,16 +361,16 @@
   line-height: 1.4;
 }
 @utility aviso-ok {
-  border-color: #1e5a38;
-  color: #a6e9c2;
+  border-color: var(--ok-line);
+  color: var(--ok-text);
 }
 @utility aviso-wait {
-  border-color: #6a5420;
-  color: #e9cf9a;
+  border-color: var(--wait-line);
+  color: var(--wait-text);
 }
 @utility aviso-bad {
-  border-color: #7a2d1e;
-  color: #f0b9a6;
+  border-color: var(--bad-line);
+  color: var(--bad-text);
 }
 
 /* Tabela (table.tbl): cabecalho discreto em caixa alta, linhas separadas por line-soft. */

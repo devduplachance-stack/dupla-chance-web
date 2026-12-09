@@ -16,8 +16,36 @@ const BANDEIRAS: Record<string, React.ReactNode> = {
       <rect y="7.5" width="28" height="5" fill="#ce1124" />
     </>
   ),
+  frança: (
+    <>
+      <rect width="28" height="20" fill="#ffffff" />
+      <rect width="9.34" height="20" fill="#0055a4" />
+      <rect x="18.66" width="9.34" height="20" fill="#ef4135" />
+    </>
+  ),
+  itália: (
+    <>
+      <rect width="28" height="20" fill="#ffffff" />
+      <rect width="9.34" height="20" fill="#009246" />
+      <rect x="18.66" width="9.34" height="20" fill="#ce2b37" />
+    </>
+  ),
+  espanha: (
+    <>
+      <rect width="28" height="20" fill="#aa151b" />
+      <rect y="5" width="28" height="10" fill="#f1bf00" />
+    </>
+  ),
 };
-const SINONIMOS: Record<string, string> = { brazil: "brasil", england: "inglaterra" };
+const SINONIMOS: Record<string, string> = {
+  brazil: "brasil",
+  england: "inglaterra",
+  france: "frança",
+  franca: "frança",
+  italy: "itália",
+  italia: "itália",
+  spain: "espanha",
+};
 
 export function Bandeira({ pais }: { pais: string | null }) {
   const nome = (pais ?? "").trim().toLowerCase();

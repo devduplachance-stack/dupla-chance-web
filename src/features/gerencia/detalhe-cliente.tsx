@@ -178,8 +178,8 @@ function FormularioLiquidacao({
                     !marcado
                       ? "border-border bg-card text-text-dim hover:text-foreground"
                       : valor === "Won"
-                        ? "pill-ok border-[#1e5a38]"
-                        : "pill-bad border-[#7a2d1e]",
+                        ? "pill-ok border-ok-line"
+                        : "pill-bad border-bad-line",
                   ].join(" ")}
                 >
                   <input

@@ -9,8 +9,8 @@ import { PainelBilhete } from "./painel-bilhete";
 
 /**
  * Bilhete flutuante (.slip-pill + .slip do redesign), nas telas de apostar (vitrine e detalhe do jogo).
- * - Recolhido: pill fixo no canto inferior direito com contador e odd total; so com selecao. Pulsa
- *   quando entra uma selecao nova.
+ * - Recolhido: pill fixo no canto inferior direito (desktop) ou barra de largura cheia no rodape
+ *   (celular), com contador e odd total; so com selecao. Pulsa quando entra uma selecao nova.
  * - Aberto: painel subindo do canto (desktop) ou bottom sheet de largura cheia (celular). Nao bloqueia
  *   a pagina no desktop (da para seguir clicando em odds); no celular, um fundo escuro fecha ao tocar.
  * Esc fecha. Toda a regra (valor, envio, avisos, "Entrar para apostar") continua no PainelBilhete.
@@ -58,14 +58,17 @@ export function BilheteFlutuante() {
         aria-label={`Abrir bilhete: ${quantidade} ${quantidade === 1 ? "seleção" : "seleções"}, odd total ${formatoOdd.format(oddTotal)}`}
         className={[
           "fixed z-[70] rounded-full",
-          "right-[max(18px,env(safe-area-inset-right,0px))] bottom-[calc(18px+env(safe-area-inset-bottom,0px))]",
+          // Celular: barra de largura cheia no rodape (acima da barra de gestos); as paginas com bilhete
+          // reservam pb-28 para ela nao cobrir o ultimo card. Desktop: pill no canto.
+          "inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom,0px))]",
+          "sm:inset-x-auto sm:right-[max(18px,env(safe-area-inset-right,0px))] sm:bottom-[calc(18px+env(safe-area-inset-bottom,0px))]",
         ].join(" ")}
       >
         <span
           key={pulso}
           className={[
-            "flex items-center gap-[11px] rounded-full bg-primary py-3 pr-4 pl-3.5 font-bold text-primary-foreground",
-            "shadow-[0_10px_30px_#0007] transition-colors hover:bg-orange-deep",
+            "flex w-full items-center gap-[11px] rounded-full bg-primary py-3.5 pr-5 pl-4 font-bold text-primary-foreground sm:w-auto sm:py-3 sm:pr-4 sm:pl-3.5",
+            "shadow-(--sombra-botao) transition-colors hover:bg-orange-deep",
             pulso > 0 ? "motion-safe:animate-[pulsar-bilhete_0.5s_ease]" : "",
           ].join(" ")}
         >
@@ -74,7 +77,7 @@ export function BilheteFlutuante() {
           <span className="grid h-[22px] min-w-[22px] place-items-center rounded-full bg-white px-1.5 text-xs font-extrabold text-primary tabular-nums">
             {quantidade}
           </span>
-          <span className="text-[13px] tabular-nums opacity-90">{formatoOdd.format(oddTotal)}</span>
+          <span className="ml-auto text-[13px] tabular-nums opacity-90 sm:ml-0">{formatoOdd.format(oddTotal)}</span>
         </span>
       </button>
     );
@@ -90,7 +93,7 @@ export function BilheteFlutuante() {
         aria-labelledby={idTitulo}
         tabIndex={-1}
         className={[
-          "fixed z-[71] flex flex-col overflow-hidden border border-border bg-card shadow-[0_20px_50px_#0009] outline-none",
+          "fixed z-[71] flex flex-col overflow-hidden border border-border bg-card shadow-(--sombra-painel) outline-none",
           "motion-safe:animate-[subir-bilhete_0.18s_ease-out]",
           // Celular: bottom sheet de largura cheia, acima da barra de gestos.
           "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-2xl border-b-0 pb-[env(safe-area-inset-bottom,0px)]",

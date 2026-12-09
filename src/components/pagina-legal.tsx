@@ -22,7 +22,7 @@ export function PaginaLegal({
 }) {
   return (
     <main data-sem-portao className="mx-auto w-full max-w-[760px] px-4 pt-6 pb-20">
-      <Link href="/" className="mb-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-text-dim hover:text-foreground">
+      <Link href="/" className="mb-3 inline-flex min-h-10 items-center gap-1.5 text-[13px] font-semibold text-text-dim hover:text-foreground">
         <ArrowLeft aria-hidden size={16} strokeWidth={TRACO_ICONE} />
         Voltar ao início
       </Link>

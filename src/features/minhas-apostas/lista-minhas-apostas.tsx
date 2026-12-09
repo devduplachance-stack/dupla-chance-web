@@ -17,7 +17,7 @@ export function ListaMinhasApostas() {
     return (
       <div className="rounded-(--radius) border border-dashed border-border px-4 py-11 text-center text-sm text-text-faint">
         <p>Você ainda não fez apostas.</p>
-        <Link href="/jogos" className="mt-2 inline-block font-semibold text-amber hover:underline underline-offset-4">
+        <Link href="/jogos" className="mt-1 inline-flex min-h-10 items-center font-semibold text-amber-ink hover:underline underline-offset-4">
           Ver jogos
         </Link>
       </div>

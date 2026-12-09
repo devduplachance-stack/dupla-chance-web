@@ -1,13 +1,15 @@
 "use client";
 
 import { useMemo, type ReactNode } from "react";
-import { CalendarDays, Check, ClipboardList, Flame, Pin, Sparkles, Timer, type LucideIcon } from "lucide-react";
+import { CalendarDays, Check, ClipboardList, Flame, Pin, Sparkles, Timer, Trophy, type LucideIcon } from "lucide-react";
 import { TAMANHO_ICONE, TRACO_ICONE } from "@/components/icones";
 import { BilheteFlutuante } from "@/features/bilhete/bilhete-flutuante";
 import { useConta } from "@/features/conta/api";
 import { contaBloqueada } from "@/features/conta/estado";
+import { ligasPopulares, type LigaPopular } from "@/features/jogos/agrupamento";
 import { useJogos, type Jogo } from "@/features/jogos/api";
 import { CartaoJogoRespiro } from "@/features/jogos/cartao-jogo-respiro";
+import { EscudoLiga } from "@/features/jogos/escudo";
 import { ListaJogos } from "@/features/jogos/lista-jogos";
 import { formatoOdd } from "@/lib/formatos";
 import { useAuth } from "@/store/auth";
@@ -44,6 +46,7 @@ export function Vitrine() {
   const destaques = useMemo(() => maioresOdds(todos ?? []), [todos]);
   const multiplas = useMemo(() => multiplasSugeridas(todos ?? []), [todos]);
   const emDestaque = useMemo(() => jogosEmDestaque(todos ?? []), [todos]);
+  const ligas = useMemo(() => ligasPopulares(todos ?? []), [todos]);
   // "Hoje" (Brasilia) so aparece com jogo hoje; o resto (ou tudo) fica em "Proximos jogos".
   // A data so e lida com o book ja carregado (no navegador): no prerender nao ha jogos, e ler o
   // relogio ali quebraria o build (cacheComponents).
@@ -69,6 +72,19 @@ export function Vitrine() {
         <h1 className="sr-only">Dupla Chance: jogos e odds de futebol, por liga</h1>
         <FaixaEsportes quantidadeFutebol={quantidadeFutebol} alvo={ID_LISTA} />
         <Carrossel alvo={ID_LISTA} />
+
+        {ligas.length > 0 && (
+          <>
+            <TituloSecao icone={Trophy}>Ligas populares</TituloSecao>
+            <ul aria-label="Ligas populares" className={`${FAIXA} gap-2.5 pb-1.5`}>
+              {ligas.map((l) => (
+                <li key={l.slug} className="shrink-0">
+                  <BotaoLiga liga={l} />
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
 
         {destaques.length > 0 && (
           <>
@@ -155,6 +171,32 @@ function TituloSecao({ id, icone: Icone, nota, children }: { id?: string; icone:
   );
 }
 
+/**
+ * Liga no carrossel "Ligas populares": badge num circulo claro + nome. Rola ate o primeiro grupo
+ * dessa liga na lista ("Hoje" ou "Proximos jogos") e foca o grupo, para teclado e leitor de tela.
+ */
+function BotaoLiga({ liga }: { liga: LigaPopular }) {
+  function irParaLiga() {
+    const grupo = document.querySelector<HTMLElement>(`[data-grupo-liga="${CSS.escape(liga.chave)}"]`);
+    if (!grupo) return;
+    const suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    grupo.scrollIntoView({ behavior: suave ? "smooth" : "auto", block: "start" });
+    grupo.focus({ preventScroll: true });
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={irParaLiga}
+      title={`Ver os jogos de ${liga.liga}`}
+      className="flex w-[104px] flex-col items-center gap-2 rounded-(--radius) border border-line-soft bg-card px-2 pt-3 pb-2.5 transition-colors hover:border-text-faint hover:bg-surface-2"
+    >
+      <EscudoLiga nome={liga.liga} logoUrl={liga.logoUrl} />
+      <span className="line-clamp-2 text-center text-[12px] leading-tight font-semibold">{liga.liga}</span>
+    </button>
+  );
+}
+
 function CartaoDestaque({ destaque, bloqueada }: { destaque: Destaque; bloqueada: boolean }) {
   const { jogo, mercado, selecao } = destaque;
   const noBilhete = useBilhete((s) => s.selecoes.some((x) => x.selecao === selecao.selecao));
@@ -162,7 +204,7 @@ function CartaoDestaque({ destaque, bloqueada }: { destaque: Destaque; bloqueada
 
   return (
     <div className="relative w-[260px] shrink-0 overflow-hidden rounded-(--radius) border border-gold bg-linear-160 from-surface-2 to-card p-[14px]">
-      <span className="absolute top-0 right-0 rounded-bl-[10px] bg-gold px-2.5 py-[3px] text-[11px] font-extrabold tracking-[0.03em] text-[#3a2600]">
+      <span className="absolute top-0 right-0 rounded-bl-[10px] bg-gold px-2.5 py-[3px] text-[11px] font-extrabold tracking-[0.03em] text-on-accent">
         TOP
       </span>
       <p className="mb-2 text-[11px] font-semibold capitalize text-text-faint">{formatoInicio.format(new Date(jogo.inicio))}</p>
@@ -171,7 +213,7 @@ function CartaoDestaque({ destaque, bloqueada }: { destaque: Destaque; bloqueada
         {jogo.mandante} x {jogo.visitante} · {mercado.nome}
       </p>
       <div className="flex items-center gap-[9px]">
-        <span className="font-heading text-2xl font-extrabold text-gold tabular-nums">{formatoOdd.format(selecao.odd!)}</span>
+        <span className="font-heading text-2xl font-extrabold text-gold-ink tabular-nums">{formatoOdd.format(selecao.odd!)}</span>
         <button
           type="button"
           disabled={bloqueada}
@@ -179,8 +221,8 @@ function CartaoDestaque({ destaque, bloqueada }: { destaque: Destaque; bloqueada
           title={bloqueada ? "Conta bloqueada: procure seu gerente" : undefined}
           onClick={() => alternarSelecao(paraBilhete(jogo, mercado, selecao))}
           className={[
-            "ml-auto rounded-[9px] px-3.5 py-2 text-[13px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40",
-            noBilhete ? "border border-gold bg-transparent text-gold" : "bg-gold text-[#3a2600] hover:bg-[#ffd06e]",
+            "ml-auto min-h-10 rounded-[9px] px-3.5 py-2 text-[13px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-0",
+            noBilhete ? "border border-gold bg-transparent text-gold-ink" : "bg-gold text-on-accent hover:bg-gold-hover",
           ].join(" ")}
         >
           {noBilhete ? (
@@ -209,12 +251,12 @@ function CartaoMultipla({ multipla, bloqueada }: { multipla: MultiplaSugerida; b
   return (
     <div className="flex w-[280px] shrink-0 flex-col rounded-(--radius) border border-line-soft bg-card p-[14px]">
       <p className="mb-2.5 flex items-center gap-[7px] text-[11.5px] font-semibold text-text-faint">
-        <Sparkles aria-hidden size={14} strokeWidth={TRACO_ICONE} className="shrink-0 text-amber" />
+        <Sparkles aria-hidden size={14} strokeWidth={TRACO_ICONE} className="shrink-0 text-amber-ink" />
         <span className="text-text-dim">{multipla.titulo}</span>· {multipla.criterio}
       </p>
       {multipla.pernas.map((p) => (
         <div key={p.selecao} className="flex items-start gap-[9px] py-1.5 text-[12.5px]">
-          <Check aria-hidden size={15} strokeWidth={2.5} className="mt-0.5 shrink-0 text-green" />
+          <Check aria-hidden size={15} strokeWidth={2.5} className="mt-0.5 shrink-0 text-green-ink" />
           <div className="min-w-0">
             <p className="truncate font-semibold">{p.rotulo}</p>
             <p className="truncate text-[11px] text-text-faint">
@@ -230,7 +272,7 @@ function CartaoMultipla({ multipla, bloqueada }: { multipla: MultiplaSugerida; b
           disabled={bloqueada || noBilhete}
           title={bloqueada ? "Conta bloqueada: procure seu gerente" : undefined}
           onClick={adicionarTodas}
-          className="ml-auto rounded-[9px] bg-primary px-3.5 py-2 text-[13px] font-bold text-primary-foreground transition-colors hover:bg-orange-deep disabled:cursor-not-allowed disabled:bg-surface-3 disabled:text-text-faint"
+          className="ml-auto min-h-10 rounded-[9px] bg-primary px-3.5 py-2 text-[13px] sm:min-h-0 font-bold text-primary-foreground transition-colors hover:bg-orange-deep disabled:cursor-not-allowed disabled:bg-surface-3 disabled:text-text-faint"
         >
           {noBilhete ? (
             <span className="inline-flex items-center gap-1">

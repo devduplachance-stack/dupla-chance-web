@@ -125,7 +125,7 @@ export function FormularioLogin() {
       </form>
       <p className="mt-4 text-center text-[13px] text-text-dim">
         Não tem conta?{" "}
-        <Link href="/cadastro" className="font-semibold text-amber hover:underline underline-offset-4">
+        <Link href="/cadastro" className="font-semibold text-amber-ink hover:underline underline-offset-4">
           Cadastre-se
         </Link>
       </p>

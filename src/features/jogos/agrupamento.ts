@@ -44,6 +44,44 @@ export function agruparPorLiga(jogos: readonly Jogo[]): GrupoLiga[] {
   });
 }
 
+export type LigaPopular = {
+  /** Chave do grupo na lista (chaveLiga): o alvo da rolagem ([data-grupo-liga]). */
+  chave: string;
+  /** Slug do badge (/api/escudos/liga/{slug}); sem badge, a propria chave. Identidade da liga no carrossel. */
+  slug: string;
+  liga: string;
+  logoUrl: string | null;
+  quantidade: number;
+};
+
+const URL_BADGE_LIGA = /\/api\/escudos\/liga\/([a-z0-9-]+)$/;
+
+/** Slug do badge de liga a partir da logoUrl ("/api/escudos/liga/{slug}"); null se nao for badge de liga. */
+export function slugDaLigaPorLogo(logoUrl: string | null | undefined): string | null {
+  return (logoUrl && URL_BADGE_LIGA.exec(logoUrl)?.[1]) || null;
+}
+
+/**
+ * Ligas presentes no book para o carrossel "Ligas populares": distintas pelo slug do badge (ou pela
+ * chave do grupo, sem badge), so jogos com liga; ordem: mais jogos primeiro, depois o nome (pt-BR).
+ */
+export function ligasPopulares(jogos: readonly Jogo[]): LigaPopular[] {
+  const porSlug = new Map<string, LigaPopular>();
+  for (const j of jogos) {
+    if (!j.liga) continue;
+    const logoUrl = j.ligaLogoUrl ?? null;
+    const slug = slugDaLigaPorLogo(logoUrl) ?? chaveLiga(j);
+    const atual = porSlug.get(slug);
+    if (atual) {
+      atual.quantidade++;
+      atual.logoUrl ??= logoUrl;
+    } else {
+      porSlug.set(slug, { chave: chaveLiga(j), slug, liga: j.liga, logoUrl, quantidade: 1 });
+    }
+  }
+  return [...porSlug.values()].sort((a, b) => b.quantidade - a.quantidade || comparar(a.liga, b.liga));
+}
+
 const PALAVRAS_MENORES = new Set(["de", "da", "do", "das", "dos", "e", "la", "el", "of", "the"]);
 
 /**

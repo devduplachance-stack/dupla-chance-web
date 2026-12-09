@@ -19,7 +19,7 @@ export function PaginaFavoritos() {
 
   return (
     <main className="mx-auto w-full max-w-[920px] flex-1 px-4 pt-[14px] pb-28">
-      <TituloPagina icone={Star} corIcone="text-gold" className="mb-1">
+      <TituloPagina icone={Star} corIcone="text-gold-ink" className="mb-1">
         Favoritos
       </TituloPagina>
       <p className="mb-4 text-[13px] text-text-dim">Jogos e ligas que você marcou com a estrela, guardados só neste navegador.</p>
@@ -45,7 +45,7 @@ export function PaginaFavoritos() {
 function Vazio({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <div className="cartao flex flex-col items-center px-6 py-12 text-center">
-      <span aria-hidden className="mb-4 grid size-14 place-items-center rounded-full border border-border bg-surface-2 text-gold">
+      <span aria-hidden className="mb-4 grid size-14 place-items-center rounded-full border border-border bg-surface-2 text-gold-ink">
         <Star size={24} strokeWidth={2} />
       </span>
       <h2 className="titulo-secao mb-1.5">{titulo}</h2>

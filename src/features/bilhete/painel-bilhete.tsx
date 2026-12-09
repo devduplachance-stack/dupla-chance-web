@@ -192,7 +192,7 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; onFech
           {valorValido && quantidadeOk && (
             <div className="flex items-center justify-between">
               <span className="text-text-dim">Retorno potencial</span>
-              <span className="text-base font-extrabold tabular-nums text-amber">{formatoReais.format(valorNumero * oddTotal)}</span>
+              <span className="text-base font-extrabold tabular-nums text-amber-ink">{formatoReais.format(valorNumero * oddTotal)}</span>
             </div>
           )}
           {logado && clienteId === null && (
@@ -238,10 +238,10 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; onFech
 function AvisoAposta({ aviso, onFechar }: { aviso: Exclude<Aviso, { tipo: "bloqueada" }>; onFechar: () => void }) {
   const estilo =
     aviso.tipo === "aceita"
-      ? "border-[#1e5a38] text-[#6fdd9e]"
+      ? "border-ok-line text-ok-fg"
       : aviso.tipo === "recusada"
-        ? "border-[#6a5420] text-[#e9cf9a]"
-        : "border-[#7a2d1e] text-[#f0b9a6]";
+        ? "border-wait-line text-wait-text"
+        : "border-bad-line text-bad-text";
 
   return (
     <div role="status" className={`mx-[15px] mb-[15px] shrink-0 rounded-[10px] border bg-surface-2 px-3 py-2.5 text-xs ${estilo}`}>

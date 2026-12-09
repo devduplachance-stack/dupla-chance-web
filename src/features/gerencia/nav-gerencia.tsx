@@ -19,7 +19,7 @@ export function NavGerencia() {
       <TituloPagina icone={BriefcaseBusiness} className="">
         Gerência
       </TituloPagina>
-      <nav className="mt-3 flex gap-1 border-b border-border">
+      <nav className="mt-3 flex gap-1 overflow-x-auto border-b border-border [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {ABAS.map((a) => {
           const ativa = pathname === a.href;
           return (
@@ -28,7 +28,7 @@ export function NavGerencia() {
               href={a.href}
               aria-current={ativa ? "page" : undefined}
               className={[
-                "-mb-px flex items-center gap-[7px] border-b-[3px] px-3 py-2 text-[13.5px] font-medium transition-colors",
+                "-mb-px flex min-h-10 shrink-0 items-center gap-[7px] border-b-[3px] px-3 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors",
                 ativa ? "border-primary text-foreground" : "border-transparent text-text-dim hover:text-foreground",
               ].join(" ")}
             >

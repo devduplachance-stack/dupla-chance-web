@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { urlDaApi } from "@/lib/api/url";
-import { monograma } from "./agrupamento";
+import { monograma, slugDaLigaPorLogo } from "./agrupamento";
 
 /**
  * Escudo de liga ou time (.crest / .lg do redesign): a imagem servida pela API (/api/escudos/{slug},
@@ -15,12 +15,15 @@ import { monograma } from "./agrupamento";
 export function Escudo({
   nome,
   logoUrl,
-  className = "size-[34px] rounded-[9px] text-xs text-amber",
+  className = "size-[34px] rounded-[9px] text-xs text-amber-ink",
+  imgClassName = "size-[78%] object-contain",
 }: {
   nome: string | null;
   logoUrl: string | null | undefined;
   /** Tamanho, raio e cor do monograma. */
   className?: string;
+  /** Como a imagem ocupa a caixa (padrao: 78%, contida). */
+  imgClassName?: string;
 }) {
   const src = urlDaApi(logoUrl);
   const [urlQueFalhou, setUrlQueFalhou] = useState<string | null>(null);
@@ -34,7 +37,7 @@ export function Escudo({
         <img
           src={src}
           alt=""
-          className="size-[78%] object-contain"
+          className={imgClassName}
           onError={() => setUrlQueFalhou(src)}
           // Se a imagem falhou antes da hidratacao, o onError ja passou: confere ao montar.
           ref={(img) => {
@@ -48,5 +51,32 @@ export function Escudo({
     <span aria-hidden className={`${base} font-heading font-extrabold italic`}>
       {monograma(nome)}
     </span>
+  );
+}
+
+/**
+ * Ligas cujo badge oficial e desenhado para FUNDO ESCURO (arte branca): as duas UEFA. Identificadas
+ * pelo slug do badge na logoUrl; lista do front, sem campo no contrato.
+ */
+export const LIGAS_FUNDO_ESCURO: ReadonlySet<string> = new Set(["champions-league", "liga-europa"]);
+
+/**
+ * Badge de liga padronizado: circulo de diametro fixo e a arte SEMPRE no mesmo quadro (padding fixo +
+ * object-contain), para badges de proporcoes diferentes (redondo, alto, largo) ocuparem o mesmo espaco.
+ * Circulo BRANCO por padrao; PRETO para as ligas de LIGAS_FUNDO_ESCURO. Os dois com a borda sutil do
+ * Escudo (token border), que separa o circulo do card nos dois temas (branco sobre card branco, no claro).
+ * Cores fixas de proposito: o fundo e para a arte do badge, nao para o tema (nao inverte no claro).
+ * Usado no cabecalho dos grupos e no carrossel "Ligas populares". Sem logo: monograma laranja.
+ */
+export function EscudoLiga({ nome, logoUrl }: { nome: string | null; logoUrl: string | null | undefined }) {
+  const slug = slugDaLigaPorLogo(logoUrl);
+  const escuro = slug !== null && LIGAS_FUNDO_ESCURO.has(slug);
+  return (
+    <Escudo
+      nome={nome}
+      logoUrl={logoUrl}
+      className={`size-11 rounded-full text-[13px] text-primary ${escuro ? "bg-black!" : "bg-white!"}`}
+      imgClassName="size-full object-contain p-[7px]"
+    />
   );
 }
