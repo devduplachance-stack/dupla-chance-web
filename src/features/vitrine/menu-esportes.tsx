@@ -1,21 +1,50 @@
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { Gamepad2, House, Star, Volleyball } from "lucide-react";
 import { useFavoritos } from "@/features/favoritos/favoritos";
-import { IconeBasquete, IconeFutebol, IconeTenis, TAMANHO_ICONE, TRACO_ICONE } from "@/components/icones";
+import type { Esporte } from "@/features/jogos/agrupamento";
+import {
+  IconeBasquete,
+  IconeFutebol,
+  IconeFutebolAmericano,
+  IconeTenis,
+  TAMANHO_ICONE,
+  TRACO_ICONE,
+} from "@/components/icones";
 
-// Menu lateral da vitrine (.sidebar do prototipo). So Futebol e real: os outros esportes e o
-// "Ao vivo" aparecem desabilitados, com "em breve", sem contagem (nao ha dado para eles).
+// Menu lateral da vitrine (.sidebar do prototipo). Futebol sempre; Basquete e Futebol americano so
+// ficam clicaveis quando o book tem jogos deles (fonte The Odds API com NBA/NFL), senao "em breve".
+// Tenis, Volei, E-sports e o "Ao vivo" seguem desabilitados, sem contagem (nao ha dado para eles).
 
 type Item = { icone: ReactNode; rotulo: string };
 
 const ic = { size: TAMANHO_ICONE, strokeWidth: TRACO_ICONE } as const;
 
+/** Esportes que o book pode trazer (o futebol vai a parte: e sempre o primeiro e o "ativo"). */
+const ESPORTES_DO_BOOK: (Item & { esporte: Exclude<Esporte, "futebol"> })[] = [
+  { esporte: "basquete", icone: <IconeBasquete {...ic} />, rotulo: "Basquete" },
+  { esporte: "futebol-americano", icone: <IconeFutebolAmericano {...ic} />, rotulo: "Futebol americano" },
+];
+
 const EM_BREVE: Item[] = [
-  { icone: <IconeBasquete {...ic} />, rotulo: "Basquete" },
   { icone: <IconeTenis {...ic} />, rotulo: "Tênis" },
   { icone: <Volleyball {...ic} />, rotulo: "Vôlei" },
   { icone: <Gamepad2 {...ic} />, rotulo: "E-sports" },
 ];
+
+/** Contagem por esporte; null enquanto o book carrega (os esportes extras aparecem "em breve"). */
+export type ContagemEsportes = Record<Esporte, number> | null;
+
+/** Rola ate o primeiro grupo de liga do esporte (data-esporte, na lista) e foca o grupo. */
+function irParaEsporte(esporte: Esporte) {
+  return (e: MouseEvent<HTMLAnchorElement>) => {
+    const grupo = document.querySelector<HTMLElement>(`[data-esporte="${esporte}"]`);
+    if (!grupo) return;
+    e.preventDefault();
+    const suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    grupo.scrollIntoView({ behavior: suave ? "smooth" : "auto", block: "start" });
+    grupo.focus({ preventScroll: true });
+  };
+}
 
 const PONTO_AO_VIVO = <span className="inline-block size-[7px] rounded-full bg-text-faint" />;
 
@@ -23,7 +52,7 @@ const PONTO_AO_VIVO = <span className="inline-block size-[7px] rounded-full bg-t
  * Coluna da esquerda no desktop: completa a partir de xl (230px), so icones entre lg e xl (68px),
  * como o prototipo abaixo de 1200px. Abaixo de lg a coluna some (ver FaixaEsportes).
  */
-export function MenuEsportes({ quantidadeFutebol, alvo }: { quantidadeFutebol: number | null; alvo: string }) {
+export function MenuEsportes({ contagens, alvo }: { contagens: ContagemEsportes; alvo: string }) {
   return (
     <aside
       aria-label="Menu de esportes"
@@ -35,7 +64,21 @@ export function MenuEsportes({ quantidadeFutebol, alvo }: { quantidadeFutebol: n
       <ItemFavoritos />
 
       <Rotulo>Esportes</Rotulo>
-      <ItemLateral href={`#${alvo}`} ativo icone={<IconeFutebol {...ic} />} rotulo="Futebol" contagem={quantidadeFutebol} />
+      <ItemLateral href={`#${alvo}`} ativo icone={<IconeFutebol {...ic} />} rotulo="Futebol" contagem={contagens?.futebol ?? null} />
+      {ESPORTES_DO_BOOK.map((e) =>
+        contagens?.[e.esporte] ? (
+          <ItemLateral
+            key={e.esporte}
+            href={`#${alvo}`}
+            aoClicar={irParaEsporte(e.esporte)}
+            icone={e.icone}
+            rotulo={e.rotulo}
+            contagem={contagens[e.esporte]}
+          />
+        ) : (
+          <ItemLateral key={e.esporte} icone={e.icone} rotulo={e.rotulo} />
+        ),
+      )}
       {EM_BREVE.map((e) => (
         <ItemLateral key={e.rotulo} icone={e.icone} rotulo={e.rotulo} />
       ))}
@@ -59,12 +102,14 @@ function Rotulo({ children }: { children: ReactNode }) {
 /** .side-item: com href e navegavel; sem href, desabilitado ("em breve"). */
 function ItemLateral({
   href,
+  aoClicar,
   ativo = false,
   icone,
   rotulo,
   contagem,
 }: {
   href?: string;
+  aoClicar?: (e: MouseEvent<HTMLAnchorElement>) => void;
   ativo?: boolean;
   icone: ReactNode;
   rotulo: string;
@@ -103,6 +148,7 @@ function ItemLateral({
   return (
     <a
       href={href}
+      onClick={aoClicar}
       title={rotulo}
       aria-current={ativo ? "true" : undefined}
       className={[
@@ -120,7 +166,7 @@ function ItemLateral({
 }
 
 /** Abaixo de lg: os esportes numa faixa horizontal no topo do conteudo (o menu lateral recolhe). */
-export function FaixaEsportes({ quantidadeFutebol, alvo }: { quantidadeFutebol: number | null; alvo: string }) {
+export function FaixaEsportes({ contagens, alvo }: { contagens: ContagemEsportes; alvo: string }) {
   const chip = "flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-[15px] py-[9px] text-[13px] font-semibold";
   return (
     <nav
@@ -130,9 +176,21 @@ export function FaixaEsportes({ quantidadeFutebol, alvo }: { quantidadeFutebol: 
       <a href={`#${alvo}`} aria-current="true" className={`${chip} border-primary bg-primary text-primary-foreground`}>
         <IconeFutebol aria-hidden {...ic} />
         Futebol
-        {quantidadeFutebol != null && <span className="text-[11px] opacity-70">{quantidadeFutebol}</span>}
+        {contagens && <span className="text-[11px] opacity-70">{contagens.futebol}</span>}
       </a>
-      {EM_BREVE.map((e) => (
+      {ESPORTES_DO_BOOK.filter((e) => contagens?.[e.esporte]).map((e) => (
+        <a
+          key={e.esporte}
+          href={`#${alvo}`}
+          onClick={irParaEsporte(e.esporte)}
+          className={`${chip} border-border bg-card text-foreground hover:border-text-faint`}
+        >
+          <span aria-hidden>{e.icone}</span>
+          {e.rotulo}
+          <span className="text-[11px] opacity-70">{contagens?.[e.esporte]}</span>
+        </a>
+      ))}
+      {[...ESPORTES_DO_BOOK.filter((e) => !contagens?.[e.esporte]), ...EM_BREVE].map((e) => (
         <span
           key={e.rotulo}
           aria-disabled="true"

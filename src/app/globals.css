@@ -320,6 +320,11 @@
   background: var(--gold-bg);
   color: var(--gold-ink);
 }
+/* Laranja da marca: acoes sobre preco (fator global de odds). Texto no tom escuro da marca no tema claro. */
+@utility pill-odds {
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
+  color: color-mix(in srgb, var(--primary) 70%, var(--foreground));
+}
 
 /* Campo (.field input/select): surface-2, borda line, foco laranja. Largura fica com quem usa. */
 @utility campo {

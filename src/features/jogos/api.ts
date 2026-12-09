@@ -37,6 +37,8 @@ const jogoSchema = z.object({
   cidade: z.string().nullish(),
   arbitro: z.string().nullish(),
   arbitroPais: z.string().nullish(),
+  // "futebol" | "basquete" | "futebol-americano" (ausente em API antiga: futebol). Ver esporteDoJogo.
+  esporte: z.string().nullish(),
 });
 
 export const priceBookSchema = z.array(jogoSchema);

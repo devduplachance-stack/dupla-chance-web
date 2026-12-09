@@ -6,7 +6,7 @@ import { TAMANHO_ICONE, TRACO_ICONE } from "@/components/icones";
 import { BilheteFlutuante } from "@/features/bilhete/bilhete-flutuante";
 import { useConta } from "@/features/conta/api";
 import { contaBloqueada } from "@/features/conta/estado";
-import { ligasPopulares, type LigaPopular } from "@/features/jogos/agrupamento";
+import { contarPorEsporte, ligasPopulares, type LigaPopular } from "@/features/jogos/agrupamento";
 import { useJogos, type Jogo } from "@/features/jogos/api";
 import { CartaoJogoRespiro } from "@/features/jogos/cartao-jogo-respiro";
 import { EscudoLiga } from "@/features/jogos/escudo";
@@ -60,17 +60,17 @@ export function Vitrine() {
   const temProximos = !todos || todos.length > idsHoje.size;
   const soHoje = useMemo(() => (j: Jogo) => idsHoje.has(j.jogo), [idsHoje]);
   const semHoje = useMemo(() => (j: Jogo) => !idsHoje.has(j.jogo), [idsHoje]);
-  const quantidadeFutebol = todos?.length ?? null;
+  const contagens = useMemo(() => (todos ? contarPorEsporte(todos) : null), [todos]);
 
   return (
     // Desktop: menu | conteudo. Abaixo de lg: uma coluna so, com os esportes numa faixa no topo. O
     // bilhete flutua no canto (BilheteFlutuante) e o saldo do cliente fica na barra do topo.
     <main className="grid w-full flex-1 lg:grid-cols-[68px_minmax(0,1fr)] xl:grid-cols-[230px_minmax(0,1fr)]">
-      <MenuEsportes quantidadeFutebol={quantidadeFutebol} alvo={ID_LISTA} />
+      <MenuEsportes contagens={contagens} alvo={ID_LISTA} />
 
       <div className="min-w-0 px-4 pt-[14px] pb-28 lg:px-[18px]">
         <h1 className="sr-only">Dupla Chance: jogos e odds de futebol, por liga</h1>
-        <FaixaEsportes quantidadeFutebol={quantidadeFutebol} alvo={ID_LISTA} />
+        <FaixaEsportes contagens={contagens} alvo={ID_LISTA} />
         <Carrossel alvo={ID_LISTA} />
 
         {ligas.length > 0 && (
@@ -88,7 +88,7 @@ export function Vitrine() {
 
         {destaques.length > 0 && (
           <>
-            <TituloSecao icone={Flame} nota="Maior odd do Resultado final de cada jogo">
+            <TituloSecao icone={Flame} nota="Maior odd do resultado de cada jogo">
               Maiores odds
             </TituloSecao>
             <div className={`${FAIXA} gap-3 pb-1.5`}>
@@ -125,7 +125,7 @@ export function Vitrine() {
               <TituloSecao icone={Pin} nota={CRITERIO_EM_DESTAQUE}>
                 Em destaque
               </TituloSecao>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {emDestaque.map((j) => (
                   <CartaoJogoRespiro key={j.jogo} jogo={j} bloqueada={bloqueada} />
                 ))}

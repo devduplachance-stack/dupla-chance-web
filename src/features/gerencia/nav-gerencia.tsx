@@ -2,17 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BriefcaseBusiness, ScrollText, Users } from "lucide-react";
+import { BriefcaseBusiness, Percent, ScrollText, Users } from "lucide-react";
 import { TituloPagina } from "@/components/titulo-pagina";
+import { useAuth } from "@/store/auth";
 
 const ABAS = [
-  { href: "/gerencia", rotulo: "Clientes", icone: Users },
-  { href: "/gerencia/auditoria", rotulo: "Auditoria", icone: ScrollText },
+  { href: "/gerencia", rotulo: "Clientes", icone: Users, soAdmin: false },
+  { href: "/gerencia/auditoria", rotulo: "Auditoria", icone: ScrollText, soAdmin: false },
+  { href: "/gerencia/odds", rotulo: "Odds", icone: Percent, soAdmin: true },
 ] as const;
 
-/** Cabecalho da gerencia com as abas Clientes / Auditoria. */
+/** Cabecalho da gerencia com as abas Clientes / Auditoria (e Odds, so para o Admin). */
 export function NavGerencia() {
   const pathname = usePathname();
+  const admin = useAuth((s) => s.usuario?.perfil) === "Admin";
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pt-[14px]">
@@ -20,7 +23,7 @@ export function NavGerencia() {
         Gerência
       </TituloPagina>
       <nav className="mt-3 flex gap-1 overflow-x-auto border-b border-border [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {ABAS.map((a) => {
+        {ABAS.filter((a) => admin || !a.soAdmin).map((a) => {
           const ativa = pathname === a.href;
           return (
             <Link

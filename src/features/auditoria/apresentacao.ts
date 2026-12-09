@@ -1,5 +1,6 @@
 import type { ClienteResposta, EventoAuditoriaResposta } from "@/lib/api/tipos";
 import { quemFez, type QuemFez } from "@/lib/auth/perfis";
+import { formatarFator } from "@/features/fator-odds/fator-odds";
 import { formatoReais } from "@/lib/formatos";
 
 // Como a trilha de auditoria aparece na tela, e como os filtros viram a consulta.
@@ -13,6 +14,7 @@ export const ACOES = [
   { valor: "FechamentoSemana", rotulo: "Fechamento da semana", cor: "pill-neutral" },
   { valor: "PendenciaQuitada", rotulo: "Pendência quitada", cor: "pill-gold" },
   { valor: "DoisFatoresDesativado", rotulo: "2FA desativado", cor: "pill-live" },
+  { valor: "FatorOddsAlterado", rotulo: "Fator de odds alterado", cor: "pill-odds" },
 ] as const;
 
 export type Acao = (typeof ACOES)[number]["valor"];
@@ -31,6 +33,12 @@ function reais(valor: string | null | undefined): string {
   return valor != null && valor !== "" && Number.isFinite(n) ? formatoReais.format(n) : (valor ?? "–");
 }
 
+/** Percentual dos detalhes (texto invariante "-5.00") com sinal; invalido volta como veio. */
+function percentual(valor: string | null | undefined): string {
+  const n = Number(valor);
+  return valor != null && valor !== "" && Number.isFinite(n) ? formatarFator(n) : (valor ?? "–");
+}
+
 /**
  * Detalhes legiveis por tipo de acao:
  * - CreditoLiberado: "R$ 200,00"
@@ -41,6 +49,7 @@ function reais(valor: string | null | undefined): string {
  *   quando o cliente ficou com saldo a receber, ou nada a acertar)
  * - PendenciaQuitada: "R$ 40,00 quitados · conta estava Pendente"
  * - DoisFatoresDesativado: "Pelo próprio usuário · gerente@x (Gerente)" ou "Reset pelo admin · ..."
+ * - FatorOddsAlterado: "0% → +10%" (detalhes "anterior"/"novo" em % invariante, ex.: "-5.00")
  * Acao desconhecida: os pares chave: valor.
  */
 export function detalhesLegiveis(evento: Pick<EventoAuditoriaResposta, "acao" | "detalhes">): string {
@@ -59,6 +68,8 @@ export function detalhesLegiveis(evento: Pick<EventoAuditoriaResposta, "acao" | 
       const alvo = d.loginAlvo ?? d.usuarioAlvo;
       return [modo, alvo && (d.perfilAlvo ? `${alvo} (${d.perfilAlvo})` : alvo)].filter(Boolean).join(" · ");
     }
+    case "FatorOddsAlterado":
+      return `${percentual(d.anterior)} → ${percentual(d.novo)}`;
     case "PendenciaQuitada":
       return [`${reais(d.valor)} quitados`, d.estadoAnterior && `conta estava ${d.estadoAnterior}`].filter(Boolean).join(" · ");
     case "FechamentoSemana": {

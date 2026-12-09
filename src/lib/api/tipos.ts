@@ -38,3 +38,6 @@ export type DoisFatoresResposta = Schemas["DoisFatoresResposta"];
 export type CodigosRecuperacaoResposta = Schemas["CodigosRecuperacaoResposta"];
 export type DoisFatoresStatusResposta = Schemas["DoisFatoresStatusResposta"];
 export type DestravarDoisFatoresResposta = Schemas["DestravarDoisFatoresResposta"];
+
+export type FatorOddsResposta = Schemas["FatorOddsResposta"];
+export type AlterarFatorOddsRequest = Schemas["AlterarFatorOddsRequest"];

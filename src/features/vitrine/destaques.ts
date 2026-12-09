@@ -1,3 +1,4 @@
+import { TIPOS_RESULTADO } from "@/features/jogos/agrupamento";
 import { oddClicavel, type Jogo, type Mercado, type Selecao } from "@/features/jogos/api";
 import type { SelecaoBilhete } from "@/store/bilhete";
 
@@ -30,15 +31,16 @@ function codigoSelecao(s: Selecao): string {
 
 type Candidata = { jogo: Jogo; mercado: Mercado; selecao: Selecao; odd: number };
 
-/** Selecoes clicaveis de um tipo de mercado, uma por jogo, escolhida por `escolher`. */
+/** Selecoes clicaveis de um tipo de mercado (ou de um entre varios), uma por jogo, escolhida por `escolher`. */
 function umaPorJogo(
   jogos: readonly Jogo[],
-  tipo: string,
+  tipo: string | readonly string[],
   escolher: (abertas: Selecao[]) => Selecao | undefined,
 ): Candidata[] {
+  const tipos: readonly string[] = typeof tipo === "string" ? [tipo] : tipo;
   const r: Candidata[] = [];
   for (const jogo of jogos) {
-    const mercado = jogo.mercados.find((m) => tipoMercado(m) === tipo);
+    const mercado = jogo.mercados.find((m) => tipos.includes(tipoMercado(m)));
     if (!mercado) continue;
     const abertas = mercado.selecoes.filter((s) => oddClicavel(s, mercado.aberto, false));
     const s = escolher(abertas);
@@ -49,9 +51,9 @@ function umaPorJogo(
 
 export type Destaque = { jogo: Jogo; mercado: Mercado; selecao: Selecao };
 
-/** "Maiores odds": a maior odd do Resultado final de cada jogo, as `n` maiores. */
+/** "Maiores odds": a maior odd do resultado (1x2 ou vencedor) de cada jogo, as `n` maiores. */
 export function maioresOdds(jogos: readonly Jogo[], n = 4): Destaque[] {
-  const porJogo = umaPorJogo(jogos, "1x2", (abertas) =>
+  const porJogo = umaPorJogo(jogos, TIPOS_RESULTADO, (abertas) =>
     abertas.reduce<Selecao | undefined>((maior, s) => (!maior || s.odd! > maior.odd! ? s : maior), undefined),
   );
   return porJogo
@@ -89,7 +91,7 @@ export function multiplasSugeridas(jogos: readonly Jogo[]): MultiplaSugerida[] {
     abertas.reduce<Selecao | undefined>((m, s) => (!m || s.odd! < m.odd! ? s : m), undefined);
 
   return [
-    sugestao("Favoritos", "Menor odd do Resultado final", umaPorJogo(jogos, "1x2", menor)),
+    sugestao("Favoritos", "Menor odd do resultado", umaPorJogo(jogos, TIPOS_RESULTADO, menor)),
     sugestao("Ambas marcam", "Sim, nas menores odds", umaPorJogo(jogos, "ambas_marcam", codigo("sim"))),
     sugestao("Gols no jogo", "Mais de 1.5, nas menores odds", umaPorJogo(jogos, "total_gols_1.5", codigo("mais"))),
   ].filter((m): m is MultiplaSugerida => m !== null);

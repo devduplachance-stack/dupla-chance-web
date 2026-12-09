@@ -80,9 +80,11 @@ function GrupoDeLiga({ grupo, bloqueada }: { grupo: GrupoLiga; bloqueada: boolea
   const nome = grupo.liga ?? "Outros jogos";
   return (
     // data-grupo-liga + tabIndex: alvo do "Ligas populares" da vitrine (rola ate aqui e foca o grupo).
+    // data-esporte: alvo do menu de esportes (o primeiro grupo do esporte).
     <section
       aria-label={nome}
       data-grupo-liga={grupo.chave}
+      data-esporte={grupo.esporte}
       tabIndex={-1}
       className="scroll-mt-[72px] overflow-hidden rounded-(--radius) border border-line-soft bg-card outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >

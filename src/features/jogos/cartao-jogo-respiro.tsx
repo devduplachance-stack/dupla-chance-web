@@ -19,7 +19,7 @@ export function CartaoJogoRespiro({ jogo, bloqueada }: { jogo: Jogo; bloqueada: 
   const colunas = principal?.selecoes.length === 2 ? "grid-cols-2" : "grid-cols-3";
 
   return (
-    <article className="cartao relative px-[15px] py-3 transition-colors hover:bg-surface-2">
+    <article className="cartao relative min-w-0 px-[15px] py-3 transition-colors hover:bg-surface-2">
       {(jogo.liga || jogo.pais) && (
         <p className="mb-1.5 flex items-center gap-[5px] truncate text-[11px] text-text-faint">
           <Bandeira pais={jogo.pais ?? null} />

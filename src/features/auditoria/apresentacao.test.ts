@@ -26,6 +26,7 @@ describe("rotulo e cor por acao", () => {
       "Fechamento da semana",
       "Pendência quitada",
       "2FA desativado",
+      "Fator de odds alterado",
     ]);
     expect(corDaAcao("CreditoLiberado")).toBe("pill-ok");
     expect(corDaAcao("BilheteLiquidado")).toBe("pill-info");
@@ -262,6 +263,21 @@ describe("DoisFatoresDesativado", () => {
   it("sem login do alvo: cai para o id", () => {
     expect(detalhesLegiveis({ acao: "DoisFatoresDesativado", detalhes: { modo: "reset pelo admin", usuarioAlvo: "u-3" } })).toBe(
       "Reset pelo admin · u-3",
+    );
+  });
+});
+
+describe("FatorOddsAlterado", () => {
+  it("tem rotulo, cor e entra no filtro", () => {
+    expect(rotuloDaAcao("FatorOddsAlterado")).toBe("Fator de odds alterado");
+    expect(corDaAcao("FatorOddsAlterado")).toBe("pill-odds");
+    expect(ACOES.map((a) => a.valor)).toContain("FatorOddsAlterado");
+  });
+
+  it("mostra anterior → novo com sinal", () => {
+    expect(detalhesLegiveis({ acao: "FatorOddsAlterado", detalhes: { anterior: "0.00", novo: "10.00" } })).toBe("0% → +10%");
+    expect(detalhesLegiveis({ acao: "FatorOddsAlterado", detalhes: { anterior: "10.00", novo: "-7.50" } })).toBe(
+      "+10% → −7,5%",
     );
   });
 });
