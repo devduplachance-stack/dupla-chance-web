@@ -320,6 +320,52 @@
   background: var(--gold-bg);
   color: var(--gold-ink);
 }
+/* Realce de odd que mudou em tempo real (some em 1s = DURACAO_REALCE_MS): realce-sobe/desce num
+   overlay do botao (anel + fundo tingido) e realce-texto-* no numero. So cor, sem movimento: vale
+   tambem com prefers-reduced-motion. O overlay vai com key = n, para reiniciar a cada mudanca. */
+@keyframes realce-sobe {
+  from {
+    box-shadow: inset 0 0 0 1.5px var(--ok-fg);
+    background-color: color-mix(in srgb, var(--ok-fg) 16%, transparent);
+  }
+  to {
+    box-shadow: inset 0 0 0 1.5px transparent;
+    background-color: transparent;
+  }
+}
+@keyframes realce-desce {
+  from {
+    box-shadow: inset 0 0 0 1.5px var(--bad-fg);
+    background-color: color-mix(in srgb, var(--bad-fg) 16%, transparent);
+  }
+  to {
+    box-shadow: inset 0 0 0 1.5px transparent;
+    background-color: transparent;
+  }
+}
+@keyframes realce-texto-sobe {
+  from {
+    color: var(--ok-text);
+  }
+}
+@keyframes realce-texto-desce {
+  from {
+    color: var(--bad-text);
+  }
+}
+@utility realce-sobe {
+  animation: realce-sobe 1s ease-out forwards;
+}
+@utility realce-desce {
+  animation: realce-desce 1s ease-out forwards;
+}
+@utility realce-texto-sobe {
+  animation: realce-texto-sobe 1s ease-out;
+}
+@utility realce-texto-desce {
+  animation: realce-texto-desce 1s ease-out;
+}
+
 /* Laranja da marca: acoes sobre preco (fator global de odds). Texto no tom escuro da marca no tema claro. */
 @utility pill-odds {
   background: color-mix(in srgb, var(--primary) 16%, transparent);

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { api } from "@/lib/api/client";
+import { useTempoReal } from "./estado-tempo-real";
 
 // Resposta de GET /api/ingestao/precos (no OpenAPI: components["schemas"]["PrecosJogoResposta"][]).
 // O zod valida em tempo de execucao: se o backend mudar o formato, a tela falha com erro claro.
@@ -53,10 +54,16 @@ export async function buscarJogos(): Promise<Jogo[]> {
 
 export const chaveJogos = ["ingestao", "precos"] as const;
 
+/** Sem o canal de tempo real (SSE caiu ou ainda nao conectou), busca a lista de novo a cada 30s. */
+export const INTERVALO_FALLBACK_MS = 30_000;
+
 export function useJogos() {
+  const conectado = useTempoReal((s) => s.conectado);
   return useQuery({
     queryKey: chaveJogos,
     queryFn: buscarJogos,
+    // Com o SSE no ar, os deltas atualizam o cache; sem ele, polling como fallback.
+    refetchInterval: conectado ? false : INTERVALO_FALLBACK_MS,
   });
 }
 

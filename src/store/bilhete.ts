@@ -39,6 +39,12 @@ export type BilheteState = {
    * ficou sem preco sai do bilhete. Devolve o que mudou, para a tela avisar o cliente.
    */
   atualizarOdds: (precos: ReadonlyMap<string, PrecoVigente>) => OddAlterada[];
+  /**
+   * Preco novo de uma selecao (tempo real): se ela esta no bilhete e tem odd, a odd e a versao passam
+   * a ser as vigentes (a tela realca a mudanca). Sem odd (suspensa/removida), nada muda aqui: o aceite
+   * recusa e a tela mostra o motivo.
+   */
+  aplicarPreco: (selecao: string, odd: number | null, versao: number | null) => void;
   limpar: () => void;
 };
 
@@ -80,6 +86,15 @@ export const useBilhete = create<BilheteState>()((set, get) => ({
 
     set({ selecoes });
     return alteradas;
+  },
+
+  aplicarPreco: (selecao, odd, versao) => {
+    if (odd === null) return;
+    const atual = get().selecoes.find((s) => s.selecao === selecao);
+    if (!atual || (atual.odd === odd && atual.versao === (versao ?? atual.versao))) return;
+    set((st) => ({
+      selecoes: st.selecoes.map((s) => (s.selecao === selecao ? { ...s, odd, versao: versao ?? s.versao } : s)),
+    }));
   },
 
   limpar: () => set({ ...estadoInicial }),

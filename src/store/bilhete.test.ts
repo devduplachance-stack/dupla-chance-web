@@ -149,3 +149,28 @@ describe("store do bilhete", () => {
     });
   });
 });
+
+describe("aplicarPreco (tempo real)", () => {
+  beforeEach(() => useBilhete.getState().limpar());
+
+  it("troca odd e versao da selecao que esta no bilhete e ignora as outras", () => {
+    useBilhete.getState().adicionar(selecao("j1:1x2:casa", "j1:1x2", 1.85));
+    useBilhete.getState().adicionar(selecao("j2:1x2:fora", "j2:1x2", 3.1));
+
+    useBilhete.getState().aplicarPreco("j1:1x2:casa", 2.05, 7);
+    useBilhete.getState().aplicarPreco("j9:1x2:casa", 9.9, 1);
+
+    const [a, b] = useBilhete.getState().selecoes;
+    expect([a.odd, a.versao]).toEqual([2.05, 7]);
+    expect(b.odd).toBe(3.1);
+  });
+
+  it("sem odd (suspensa/removida) nao mexe: o aceite recusa e a tela explica", () => {
+    useBilhete.getState().adicionar(selecao("j1:1x2:casa", "j1:1x2", 1.85));
+    const antes = useBilhete.getState().selecoes;
+
+    useBilhete.getState().aplicarPreco("j1:1x2:casa", null, 8);
+
+    expect(useBilhete.getState().selecoes).toBe(antes);
+  });
+});

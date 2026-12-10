@@ -3,6 +3,7 @@
 import { formatoOdd } from "@/lib/formatos";
 import { useBilhete } from "@/store/bilhete";
 import { oddClicavel, type Jogo, type Mercado, type Selecao } from "./api";
+import { classeRealce, classeRealceTexto, useRealceOdd } from "./realce-odd";
 
 /**
  * Botao de odd (.odd do prototipo): rotulo pequeno em cima, odd em destaque embaixo. Clicar poe ou
@@ -33,6 +34,8 @@ export function BotaoOdd({
   const selecionada = useBilhete((st) => st.selecoes.some((x) => x.selecao === s.selecao));
   const alternarSelecao = useBilhete((st) => st.alternarSelecao);
   const disponivel = oddClicavel(s, mercado.aberto, bloqueada);
+  // Tempo real: a odd mudou (SSE) -> realce verde/vermelho por ~1s. Mercado suspenso: desabilita na hora.
+  const realce = useRealceOdd(s.odd);
 
   return (
     <button
@@ -56,7 +59,7 @@ export function BotaoOdd({
         });
       }}
       className={[
-        "group/odd flex min-w-0 rounded-[10px] border transition-[transform,background-color,border-color] duration-150",
+        "group/odd relative flex min-w-0 rounded-[10px] border transition-[transform,background-color,border-color] duration-150",
         variante === "larga"
           ? "h-12 items-center justify-between gap-2.5 px-3.5 active:scale-[0.98]"
           : variante === "adaptavel"
@@ -78,9 +81,19 @@ export function BotaoOdd({
       >
         {rotulo}
       </span>
-      <span className="text-[15px] font-bold tabular-nums group-disabled/odd:text-text-faint">
+      <span
+        key={realce.n}
+        className={`text-[15px] font-bold tabular-nums group-disabled/odd:text-text-faint ${classeRealceTexto(realce.direcao)}`}
+      >
         {s.odd !== null ? formatoOdd.format(s.odd) : "–"}
       </span>
+      {realce.direcao && (
+        <span
+          key={`realce-${realce.n}`}
+          aria-hidden
+          className={`pointer-events-none absolute -inset-px rounded-[10px] ${classeRealce(realce.direcao)}`}
+        />
+      )}
     </button>
   );
 }

@@ -11,6 +11,7 @@ import { AvisoContaBloqueada } from "@/features/conta/componentes";
 import { contaBloqueada, MOTIVO_CONTA_BLOQUEADA } from "@/features/conta/estado";
 import { loginComRetorno } from "@/features/identidade/proximo";
 import { buscarJogos, chaveJogos, precosPorSelecao } from "@/features/jogos/api";
+import { classeRealce, classeRealceTexto, useRealceOdd } from "@/features/jogos/realce-odd";
 import { formatoOdd, formatoReais } from "@/lib/formatos";
 import { useBilhete, type OddAlterada } from "@/store/bilhete";
 import { useAuth } from "@/store/auth";
@@ -165,7 +166,7 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; onFech
               <p className="mt-0.5 truncate text-[11.5px] text-text-faint">{s.descricaoJogo}</p>
               <div className="mt-1.5 flex items-center gap-2">
                 <span className="min-w-0 truncate text-[11.5px] text-text-dim">{s.nomeMercado}</span>
-                <span className="ml-auto text-sm font-extrabold tabular-nums">{formatoOdd.format(s.odd)}</span>
+                <OddDoBilhete odd={s.odd} />
               </div>
             </li>
           ))}
@@ -294,5 +295,18 @@ function ApostaAceita({ resultado }: { resultado: Extract<ResultadoAposta, { tip
         </dd>
       </dl>
     </>
+  );
+}
+
+/** Odd de uma selecao do bilhete; realca (verde/vermelho, ~1s) quando muda em tempo real. */
+function OddDoBilhete({ odd }: { odd: number }) {
+  const realce = useRealceOdd(odd);
+  return (
+    <span
+      key={realce.n}
+      className={`ml-auto rounded px-1 text-sm font-extrabold tabular-nums ${classeRealce(realce.direcao)} ${classeRealceTexto(realce.direcao)}`}
+    >
+      {formatoOdd.format(odd)}
+    </span>
   );
 }
