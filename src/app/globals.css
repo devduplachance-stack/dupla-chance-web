@@ -311,7 +311,7 @@
   background: var(--live-bg);
   color: var(--amber-ink);
 }
-/* Azul (--blue #3C63E6 do prototipo) e dourado: so para distinguir acoes da auditoria. */
+/* Azul (--blue #3C63E6 do prototipo) e dourado: distinguir acoes da auditoria; azul tambem no bilhete Devolvido. */
 @utility pill-info {
   background: var(--info-bg);
   color: var(--info-fg);
@@ -319,6 +319,12 @@
 @utility pill-gold {
   background: var(--gold-bg);
   color: var(--gold-ink);
+}
+/* Alerta que pede acao humana (selecao aguardando liquidacao manual): ambar com contorno vermelho. */
+@utility pill-alerta {
+  background: var(--wait-bg);
+  color: var(--bad-fg);
+  box-shadow: inset 0 0 0 1px currentColor;
 }
 /* Realce de odd que mudou em tempo real (some em 1s = DURACAO_REALCE_MS): realce-sobe/desce num
    overlay do botao (anel + fundo tingido) e realce-texto-* no numero. So cor, sem movimento: vale

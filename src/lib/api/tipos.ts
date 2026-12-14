@@ -11,6 +11,7 @@ export type ErroOrquestrador = Schemas["ErroOrquestrador"];
 
 export type LiberarCreditoRequest = Schemas["LiberarCreditoRequest"];
 export type SaldoResposta = Schemas["SaldoResposta"];
+export type LancamentoResposta = Schemas["LancamentoResposta"];
 export type ErroCarteira = Schemas["ErroCarteira"];
 
 export type LoginRequest = Schemas["LoginRequest"];

@@ -15,6 +15,7 @@ export const ACOES = [
   { valor: "PendenciaQuitada", rotulo: "Pendência quitada", cor: "pill-gold" },
   { valor: "DoisFatoresDesativado", rotulo: "2FA desativado", cor: "pill-live" },
   { valor: "FatorOddsAlterado", rotulo: "Fator de odds alterado", cor: "pill-odds" },
+  { valor: "LiquidacaoPendenteManual", rotulo: "Liquidação manual pendente", cor: "pill-alerta" },
 ] as const;
 
 export type Acao = (typeof ACOES)[number]["valor"];
@@ -50,6 +51,8 @@ function percentual(valor: string | null | undefined): string {
  * - PendenciaQuitada: "R$ 40,00 quitados · conta estava Pendente"
  * - DoisFatoresDesativado: "Pelo próprio usuário · gerente@x (Gerente)" ou "Reset pelo admin · ..."
  * - FatorOddsAlterado: "0% → +10%" (detalhes "anterior"/"novo" em % invariante, ex.: "-5.00")
+ * - LiquidacaoPendenteManual: "fla-cor:escanteios_9.5:mais · placar 2-0" (mercado que o sistema nao
+ *   sabe liquidar: o gerente liquida a mao)
  * Acao desconhecida: os pares chave: valor.
  */
 export function detalhesLegiveis(evento: Pick<EventoAuditoriaResposta, "acao" | "detalhes">): string {
@@ -70,6 +73,8 @@ export function detalhesLegiveis(evento: Pick<EventoAuditoriaResposta, "acao" | 
     }
     case "FatorOddsAlterado":
       return `${percentual(d.anterior)} → ${percentual(d.novo)}`;
+    case "LiquidacaoPendenteManual":
+      return [d.selecao ?? d.jogo ?? "–", d.placar && `placar ${d.placar}`].filter(Boolean).join(" · ");
     case "PendenciaQuitada":
       return [`${reais(d.valor)} quitados`, d.estadoAnterior && `conta estava ${d.estadoAnterior}`].filter(Boolean).join(" · ");
     case "FechamentoSemana": {

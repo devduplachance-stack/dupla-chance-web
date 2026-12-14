@@ -1,19 +1,11 @@
 "use client";
 
-import { descricoesPorSelecao, useJogos, type DescricaoSelecao } from "@/features/jogos/api";
-import type { BilheteResposta } from "@/lib/api/tipos";
+import type { BilheteResposta, BilheteSelecaoResposta } from "@/lib/api/tipos";
 import { formatarDataHora, formatoOdd, formatoReais } from "@/lib/formatos";
-import { corDoStatus, premioDoBilhete, rotuloDoTipo } from "./apresentacao";
+import { corDoStatus, descricaoDaSelecao, placarFinal, premioDoBilhete, resultadoDaSelecao, rotuloDoTipo } from "./apresentacao";
 
-// Pecas visuais de bilhete usadas em Minhas apostas (cliente) e na Gerencia.
-
-export type Descricoes = ReadonlyMap<string, DescricaoSelecao>;
-
-/** Nomes legiveis das selecoes, lidos do book de jogos (em cache). Sem book: mapa vazio. */
-export function useDescricoesSelecoes(): Descricoes {
-  const jogos = useJogos();
-  return jogos.data ? descricoesPorSelecao(jogos.data) : new Map();
-}
+// Pecas visuais de bilhete usadas em Minhas apostas (cliente) e na Gerencia. Os nomes vem do proprio
+// bilhete (congelados no aceite), nunca do book: o jogo encerrado sai do book e o bilhete segue legivel.
 
 export function SeloStatus({ status }: { status: string }) {
   return <span className={`pill ${corDoStatus(status)}`}>{status}</span>;
@@ -48,26 +40,44 @@ export function ResumoBilhete({ bilhete }: { bilhete: BilheteResposta }) {
 }
 
 /** Uma selecao com nome legivel ("Flamengo · Resultado final · Flamengo x Corinthians · 1,85"). */
-export function SelecaoLegivel({ id, odd, descricoes }: { id: string; odd: number; descricoes: Descricoes }) {
-  const d = descricoes.get(id);
+export function SelecaoLegivel({ selecao }: { selecao: BilheteSelecaoResposta }) {
+  const d = descricaoDaSelecao(selecao);
   return (
     <>
-      <span className="text-foreground">{d?.rotulo ?? id}</span>
-      {d && ` · ${d.nomeMercado} · ${d.descricaoJogo}`}
+      <span className="text-foreground">{d.rotulo}</span>
+      {d.nomeMercado && ` · ${d.nomeMercado}`}
+      {d.descricaoJogo && (
+        <span title={d.competicao ?? undefined}>
+          {" · "}
+          {d.descricaoJogo}
+        </span>
+      )}
       {" · "}
-      <span className="font-semibold tabular-nums text-foreground">{formatoOdd.format(odd)}</span>
+      <span className="font-semibold tabular-nums text-foreground">{formatoOdd.format(selecao.odd)}</span>
     </>
   );
 }
 
-export function ListaSelecoes({ bilhete, descricoes }: { bilhete: BilheteResposta; descricoes: Descricoes }) {
+export function ListaSelecoes({ bilhete }: { bilhete: BilheteResposta }) {
   return (
     <ul className="space-y-0.5 border-l-2 border-line-soft pl-2.5 text-xs text-text-dim">
-      {bilhete.selecoes.map((s) => (
-        <li key={s.selecao}>
-          <SelecaoLegivel id={s.selecao} odd={s.odd} descricoes={descricoes} />
-        </li>
-      ))}
+      {bilhete.selecoes.map((s) => {
+        const resultado = resultadoDaSelecao(s.resultado, s.aguardandoManual);
+        const placar = placarFinal(s);
+        return (
+          <li key={s.selecao} className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+            <span className="min-w-0">
+              <SelecaoLegivel selecao={s} />
+            </span>
+            {placar && (
+              <span className="tabular-nums text-text-faint" data-placar>
+                · final <span className="font-semibold text-foreground">{placar}</span>
+              </span>
+            )}
+            {resultado && <span className={`pill ${resultado.cor} px-[7px] py-px text-[10.5px]`}>{resultado.rotulo}</span>}
+          </li>
+        );
+      })}
     </ul>
   );
 }

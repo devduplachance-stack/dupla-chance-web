@@ -2,10 +2,11 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { BilhetesTempoReal } from "@/features/bilhetes/bilhetes-tempo-real";
 import { PrecosTempoReal } from "@/features/jogos/precos-tempo-real";
 import { useAuth } from "@/store/auth";
 
-/** Providers de cliente do app: React Query, precos em tempo real (SSE) e a reidratacao da sessao salva. */
+/** Providers de cliente do app: React Query, precos e liquidacoes em tempo real (SSE) e a reidratacao da sessao salva. */
 export function Providers({ children }: { children: React.ReactNode }) {
   // Um QueryClient por montagem do app (nunca compartilhado entre requisições no servidor).
   const [queryClient] = useState(
@@ -30,6 +31,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <QueryClientProvider client={queryClient}>
       {/* Um canal SSE de precos para o app inteiro (card, detalhe e bilhete). */}
       <PrecosTempoReal />
+      {/* Cliente logado: liquidacoes dos proprios bilhetes e saldo novo, na hora. */}
+      <BilhetesTempoReal />
       {children}
     </QueryClientProvider>
   );

@@ -12,6 +12,7 @@ import { useAuth } from "@/store/auth";
 import { useJogos, type Jogo, type Mercado } from "./api";
 import { BotaoOdd } from "./botao-odd";
 import { Escudo } from "./escudo";
+import { jogoAoVivo, SeloAoVivo } from "./ao-vivo";
 import { itensMatchInfo, type ItemMatchInfo } from "./match-info";
 
 /**
@@ -83,6 +84,7 @@ function CabecalhoJogo({ jogo }: { jogo: Jogo }) {
               </p>
             )}
           </div>
+          {jogoAoVivo(jogo) && <SeloAoVivo className="ml-auto" />}
         </div>
       )}
 

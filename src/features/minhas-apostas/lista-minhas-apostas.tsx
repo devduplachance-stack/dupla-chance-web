@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { useBilhetes } from "@/features/bilhetes/api";
 import { maisRecentesPrimeiro } from "@/features/bilhetes/apresentacao";
-import { ListaSelecoes, ResumoBilhete, useDescricoesSelecoes } from "@/features/bilhetes/componentes";
+import { ListaSelecoes, ResumoBilhete } from "@/features/bilhetes/componentes";
 
 /** Bilhetes do cliente logado (o backend so devolve os dele), do mais recente ao mais antigo. */
 export function ListaMinhasApostas() {
   const bilhetes = useBilhetes();
-  const descricoes = useDescricoesSelecoes();
 
   if (bilhetes.isPending) return <p className="text-sm text-text-dim">Carregando…</p>;
   if (bilhetes.isError) return <p className="text-sm text-destructive">{bilhetes.error.message}</p>;
@@ -29,7 +28,7 @@ export function ListaMinhasApostas() {
       {maisRecentesPrimeiro(bilhetes.data).map((b) => (
         <li key={b.id} className="cartao space-y-2.5 px-[14px] py-3 transition-colors hover:border-border">
           <ResumoBilhete bilhete={b} />
-          <ListaSelecoes bilhete={b} descricoes={descricoes} />
+          <ListaSelecoes bilhete={b} />
         </li>
       ))}
     </ul>

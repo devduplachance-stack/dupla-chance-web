@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Trash2, X } from "lucide-react";
 import { chaveBilhetes } from "@/features/bilhetes/api";
-import { chaveConta, chaveSaldo, useConta } from "@/features/conta/api";
+import { chaveConta, chaveExtrato, chaveSaldo, useConta } from "@/features/conta/api";
 import { AvisoContaBloqueada } from "@/features/conta/componentes";
 import { contaBloqueada, MOTIVO_CONTA_BLOQUEADA } from "@/features/conta/estado";
 import { loginComRetorno } from "@/features/identidade/proximo";
@@ -62,6 +62,7 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; onFech
         // Saldo caiu e ha um bilhete novo em Minhas apostas.
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: chaveSaldo(clienteId) }),
+          queryClient.invalidateQueries({ queryKey: chaveExtrato(clienteId) }),
           queryClient.invalidateQueries({ queryKey: chaveBilhetes }),
         ]);
         return;

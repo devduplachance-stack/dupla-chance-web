@@ -782,6 +782,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/carteira/{clienteId}/extrato": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    limite?: number;
+                };
+                header?: never;
+                path: {
+                    clienteId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LancamentoResposta"][];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/fechamento": {
         parameters: {
             query?: never;
@@ -1752,6 +1798,105 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ingestao/simular": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SimularMudancaRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": string;
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ingestao/encerrar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EncerrarJogoRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": string;
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/risco/parametros": {
         parameters: {
             query?: never;
@@ -1841,6 +1986,8 @@ export interface components {
             /** Format: date-time */
             liquidadoEm?: string | null;
             selecoes: components["schemas"]["BilheteSelecaoResposta"][];
+            /** Format: double */
+            valorPago?: number | null;
         };
         BilheteSelecaoResposta: {
             selecao: string;
@@ -1848,6 +1995,19 @@ export interface components {
             jogo: string;
             /** Format: double */
             odd: number;
+            resultado?: string | null;
+            /** Format: int32 */
+            placarCasa?: number | null;
+            /** Format: int32 */
+            placarFora?: number | null;
+            mandante?: string | null;
+            visitante?: string | null;
+            competicao?: string | null;
+            nomeMercado?: string | null;
+            rotuloSelecao?: string | null;
+            /** Format: double */
+            linha?: number | null;
+            aguardandoManual: boolean;
         };
         BloqueioResposta: {
             /** Format: date-time */
@@ -1915,6 +2075,15 @@ export interface components {
         };
         DoisFatoresStatusResposta: {
             ativo: boolean;
+        };
+        EncerrarJogoRequest: {
+            jogo: string;
+            /** Format: int32 */
+            placarCasa: number;
+            /** Format: int32 */
+            placarFora: number;
+            status?: string | null;
+            mercadosAnulados?: string[] | null;
         };
         ErroAuditoria: {
             motivo: string;
@@ -1991,6 +2160,17 @@ export interface components {
             inicioSemana?: string | null;
             /** Format: date-time */
             corte?: string | null;
+        };
+        LancamentoResposta: {
+            /** Format: int64 */
+            id: number;
+            tipo: string;
+            /** Format: double */
+            valor: number;
+            /** Format: date-time */
+            criadoEm: string;
+            /** Format: uuid */
+            bilheteId?: string | null;
         };
         LiberarCreditoRequest: {
             /** Format: uuid */
@@ -2105,6 +2285,13 @@ export interface components {
             clienteId: string;
             /** Format: double */
             saldo: number;
+        };
+        SimularMudancaRequest: {
+            selecao?: string | null;
+            mercado?: string | null;
+            /** Format: double */
+            odd?: number | null;
+            mercadoAberto?: boolean | null;
         };
         TokenResposta: {
             token: string;

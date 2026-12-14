@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Bandeira } from "@/components/bandeira";
 import { EstrelaFavorito } from "@/features/favoritos/estrela";
+import { jogoAoVivo, SeloAoVivo } from "./ao-vivo";
 import { mercadoPrincipal, rotuloCurto } from "./agrupamento";
 import type { Jogo } from "./api";
 import { BotaoOdd } from "./botao-odd";
@@ -27,7 +28,15 @@ export function CartaoJogoRespiro({ jogo, bloqueada }: { jogo: Jogo; bloqueada: 
         </p>
       )}
       <div className="mb-[9px] flex items-center gap-2.5">
-        <span className="min-w-[78px] shrink-0 text-[11px] capitalize text-text-dim">{formatoData.format(new Date(jogo.inicio))}</span>
+        {jogoAoVivo(jogo) ? (
+          <span className="min-w-[78px] shrink-0">
+            <SeloAoVivo />
+          </span>
+        ) : (
+          <span className="min-w-[78px] shrink-0 text-[11px] capitalize text-text-dim">
+            {formatoData.format(new Date(jogo.inicio))}
+          </span>
+        )}
         <Link
           href={hrefJogo(jogo.jogo)}
           aria-label={`${descricao}: ver todos os mercados`}

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
-import type { ContaResposta, PerfilClienteResposta, SaldoResposta } from "@/lib/api/tipos";
+import type { ContaResposta, LancamentoResposta, PerfilClienteResposta, SaldoResposta } from "@/lib/api/tipos";
 
 export const chaveSaldo = (clienteId: string) => ["carteira", clienteId, "saldo"] as const;
 
@@ -32,5 +32,15 @@ export function useConta(clienteId: string | null) {
     queryKey: chaveConta(clienteId ?? ""),
     queryFn: () => api<ContaResposta>(`/api/carteira/${clienteId}/conta`),
     enabled: clienteId !== null,
+  });
+}
+
+export const chaveExtrato = (clienteId: string) => ["carteira", clienteId, "extrato"] as const;
+
+/** GET /api/carteira/{clienteId}/extrato: ultimos lancamentos, do mais recente ao mais antigo. */
+export function useExtrato(clienteId: string, limite = 50) {
+  return useQuery({
+    queryKey: chaveExtrato(clienteId),
+    queryFn: () => api<LancamentoResposta[]>(`/api/carteira/${clienteId}/extrato?limite=${limite}`),
   });
 }

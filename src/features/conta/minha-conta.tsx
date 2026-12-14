@@ -3,11 +3,12 @@
 import { buttonVariants } from "@/components/ui/button";
 import { useSair } from "@/features/identidade/use-sair";
 import { formatarData, formatarDataHora, formatoReais, mascararCpf } from "@/lib/formatos";
-import { useConta, useMeuPerfil, useSaldo } from "./api";
+import { useConta, useExtrato, useMeuPerfil, useSaldo } from "./api";
 import { AvisoContaBloqueada, SeloEstadoConta } from "./componentes";
 import { contaBloqueada } from "./estado";
+import { rotuloLancamento, sentidoLancamento } from "./extrato";
 
-/** Minha conta: dados do cadastro (GET /api/identidade/eu), saldo e Sair. So para Cliente. */
+/** Minha conta: dados do cadastro (GET /api/identidade/eu), saldo, extrato e Sair. So para Cliente. */
 export function MinhaConta() {
   const perfil = useMeuPerfil();
   const sair = useSair();
@@ -37,6 +38,7 @@ export function MinhaConta() {
       </section>
 
       {perfil.data && <Saldo clienteId={perfil.data.clientId} />}
+      {perfil.data && <Extrato clienteId={perfil.data.clientId} />}
 
       <button onClick={sair} className={buttonVariants({ variant: "outline" })}>
         Sair
@@ -63,6 +65,43 @@ function Saldo({ clienteId }: { clienteId: string }) {
         </p>
         {saldo.isError && <p className="mt-1 text-xs text-destructive">{saldo.error.message}</p>}
       </div>
+    </section>
+  );
+}
+
+/** Ultimos lancamentos da carteira: credito, apostas, premios, apostas devolvidas, fechamento. */
+function Extrato({ clienteId }: { clienteId: string }) {
+  const extrato = useExtrato(clienteId);
+  return (
+    <section className="cartao">
+      <h2 className="titulo-secao px-[15px] pt-[14px] pb-2">Extrato</h2>
+      {extrato.isPending && <p className="px-[15px] pb-[14px] text-sm text-text-dim">Carregando…</p>}
+      {extrato.isError && <p className="px-[15px] pb-[14px] text-sm text-destructive">{extrato.error.message}</p>}
+      {extrato.data && extrato.data.length === 0 && (
+        <p className="px-[15px] pb-[14px] text-sm text-text-faint">Nenhuma movimentação ainda.</p>
+      )}
+      {extrato.data && extrato.data.length > 0 && (
+        <ul className="divide-y divide-line-soft border-t border-line-soft text-[13px]">
+          {extrato.data.map((l) => (
+            <li
+              key={l.id}
+              className="flex items-baseline justify-between gap-3 px-[15px] py-2"
+              data-lancamento={l.tipo}
+            >
+              <span>
+                <span className="font-medium">{rotuloLancamento(l.tipo)}</span>
+                <span className="ml-2 text-[11.5px] tabular-nums text-text-faint">{formatarDataHora(l.criadoEm)}</span>
+              </span>
+              <span
+                className={`font-semibold tabular-nums ${sentidoLancamento(l) === "saida" ? "text-text-dim" : "text-ok-fg"}`}
+              >
+                {sentidoLancamento(l) === "entrada" ? "+" : ""}
+                {formatoReais.format(l.valor)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

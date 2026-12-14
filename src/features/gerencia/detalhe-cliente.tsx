@@ -3,19 +3,13 @@
 import { useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { useBilhetes } from "@/features/bilhetes/api";
-import { STATUS_ABERTO } from "@/features/bilhetes/apresentacao";
-import {
-  ListaSelecoes,
-  ResumoBilhete,
-  SelecaoLegivel,
-  useDescricoesSelecoes,
-  type Descricoes,
-} from "@/features/bilhetes/componentes";
+import { descricaoDaSelecao, resultadoDaSelecao, STATUS_ABERTO } from "@/features/bilhetes/apresentacao";
+import { ListaSelecoes, ResumoBilhete, SelecaoLegivel } from "@/features/bilhetes/componentes";
 import { useSaldo } from "@/features/conta/api";
 import type { BilheteResposta, ClienteResposta } from "@/lib/api/tipos";
 import { formatarDataHora, formatoReais, mascararCpf } from "@/lib/formatos";
 import { useLiberarCredito, useLiquidarBilhete } from "./api";
-import { bilhetesDoCliente, montarLiquidacao, type ResultadoSelecao } from "./bilhetes";
+import { bilhetesDoCliente, montarLiquidacao, OPCOES_RESULTADO, resultadosJaApurados, type ResultadoSelecao } from "./bilhetes";
 import { AcoesDoisFatoresAdmin } from "./acoes-dois-fatores-admin";
 import { EstadoContaGerencia } from "./estado-conta";
 
@@ -88,7 +82,6 @@ function SaldoECredito({ clienteId }: { clienteId: string }) {
 
 function BilhetesDoCliente({ clienteId }: { clienteId: string }) {
   const bilhetes = useBilhetes();
-  const descricoes = useDescricoesSelecoes();
   const doCliente = bilhetes.data ? bilhetesDoCliente(bilhetes.data, clienteId) : [];
 
   return (
@@ -101,14 +94,14 @@ function BilhetesDoCliente({ clienteId }: { clienteId: string }) {
       )}
       <ul className="divide-y divide-line-soft border-t border-line-soft">
         {doCliente.map((b) => (
-          <ItemBilhete key={b.id} bilhete={b} descricoes={descricoes} />
+          <ItemBilhete key={b.id} bilhete={b} />
         ))}
       </ul>
     </section>
   );
 }
 
-function ItemBilhete({ bilhete, descricoes }: { bilhete: BilheteResposta; descricoes: Descricoes }) {
+function ItemBilhete({ bilhete }: { bilhete: BilheteResposta }) {
   const [liquidando, setLiquidando] = useState(false);
 
   return (
@@ -116,10 +109,10 @@ function ItemBilhete({ bilhete, descricoes }: { bilhete: BilheteResposta; descri
       <ResumoBilhete bilhete={bilhete} />
 
       {liquidando ? (
-        <FormularioLiquidacao bilhete={bilhete} descricoes={descricoes} onFechar={() => setLiquidando(false)} />
+        <FormularioLiquidacao bilhete={bilhete} onFechar={() => setLiquidando(false)} />
       ) : (
         <div className="flex items-end justify-between gap-3">
-          <ListaSelecoes bilhete={bilhete} descricoes={descricoes} />
+          <ListaSelecoes bilhete={bilhete} />
           {bilhete.status === STATUS_ABERTO && (
             <button
               onClick={() => setLiquidando(true)}
@@ -134,23 +127,22 @@ function ItemBilhete({ bilhete, descricoes }: { bilhete: BilheteResposta; descri
   );
 }
 
-const OPCOES_RESULTADO: readonly (readonly [ResultadoSelecao, string])[] = [
-  ["Won", "Ganhou"],
-  ["Lost", "Perdeu"],
-];
+/** Cor da opcao marcada: ganho verde, perda vermelha, devolvida azul. */
+function corDaOpcao(valor: ResultadoSelecao): string {
+  if (valor === "Won" || valor === "HalfWon") return "pill-ok border-ok-line";
+  if (valor === "Lost" || valor === "HalfLost") return "pill-bad border-bad-line";
+  return "pill-info border-transparent";
+}
 
-/** Resultado (Ganhou/Perdeu) de cada selecao e envio da liquidacao. */
-function FormularioLiquidacao({
-  bilhete,
-  descricoes,
-  onFechar,
-}: {
-  bilhete: BilheteResposta;
-  descricoes: Descricoes;
-  onFechar: () => void;
-}) {
+/**
+ * Resultado de cada selecao e envio da liquidacao. Perna ja apurada (ex.: multipla com uma perna
+ * aguardando liquidacao manual) vem com o resultado dela e nao muda: o backend ignora a re-apuracao.
+ */
+function FormularioLiquidacao({ bilhete, onFechar }: { bilhete: BilheteResposta; onFechar: () => void }) {
   const liquidar = useLiquidarBilhete();
-  const [resultados, setResultados] = useState<Record<string, ResultadoSelecao | undefined>>({});
+  const [resultados, setResultados] = useState<Record<string, ResultadoSelecao | undefined>>(() =>
+    resultadosJaApurados(bilhete),
+  );
   const corpo = montarLiquidacao(bilhete, resultados);
 
   return (
@@ -163,23 +155,24 @@ function FormularioLiquidacao({
     >
       {bilhete.selecoes.map((s) => (
         <fieldset key={s.selecao} className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <legend className="sr-only">Resultado de {descricoes.get(s.selecao)?.rotulo ?? s.selecao}</legend>
+          <legend className="sr-only">Resultado de {descricaoDaSelecao(s).rotulo}</legend>
           <span className="text-text-dim">
-            <SelecaoLegivel id={s.selecao} odd={s.odd} descricoes={descricoes} />
+            <SelecaoLegivel selecao={s} />
+            {s.aguardandoManual && (
+              <span className={`pill ${resultadoDaSelecao(null, true)?.cor} ml-1.5 px-[7px] py-px text-[10.5px]`}>
+                {resultadoDaSelecao(null, true)?.rotulo}
+              </span>
+            )}
           </span>
-          <span className="flex gap-1">
-            {OPCOES_RESULTADO.map(([valor, rotulo]) => {
+          <span className="flex flex-wrap gap-1">
+            {OPCOES_RESULTADO.filter(([valor]) => !s.resultado || s.resultado === valor).map(([valor, rotulo]) => {
               const marcado = resultados[s.selecao] === valor;
               return (
                 <label
                   key={valor}
                   className={[
                     "cursor-pointer rounded-lg border px-2.5 py-1 font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/50",
-                    !marcado
-                      ? "border-border bg-card text-text-dim hover:text-foreground"
-                      : valor === "Won"
-                        ? "pill-ok border-ok-line"
-                        : "pill-bad border-bad-line",
+                    !marcado ? "border-border bg-card text-text-dim hover:text-foreground" : corDaOpcao(valor),
                   ].join(" ")}
                 >
                   <input
@@ -187,6 +180,7 @@ function FormularioLiquidacao({
                     name={`${bilhete.id}:${s.selecao}`}
                     value={valor}
                     checked={marcado}
+                    disabled={!!s.resultado}
                     onChange={() => setResultados((r) => ({ ...r, [s.selecao]: valor }))}
                     className="sr-only"
                   />

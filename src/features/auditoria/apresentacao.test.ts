@@ -27,12 +27,14 @@ describe("rotulo e cor por acao", () => {
       "Pendência quitada",
       "2FA desativado",
       "Fator de odds alterado",
+      "Liquidação manual pendente",
     ]);
     expect(corDaAcao("CreditoLiberado")).toBe("pill-ok");
     expect(corDaAcao("BilheteLiquidado")).toBe("pill-info");
     expect(corDaAcao("ContaBloqueada")).toBe("pill-bad");
     expect(corDaAcao("ContaDesbloqueada")).toBe("pill-wait");
     expect(corDaAcao("FechamentoSemana")).toBe("pill-neutral");
+    expect(corDaAcao("LiquidacaoPendenteManual")).toBe("pill-alerta");
     expect(new Set(ACOES.map((a) => a.cor)).size).toBe(ACOES.length);
   });
 
@@ -43,6 +45,15 @@ describe("rotulo e cor por acao", () => {
 });
 
 describe("detalhesLegiveis", () => {
+  it("LiquidacaoPendenteManual: a selecao e o placar final", () => {
+    expect(
+      detalhesLegiveis({
+        acao: "LiquidacaoPendenteManual",
+        detalhes: { jogo: "fla-cor", placar: "2-0", selecao: "fla-cor:escanteios_9.5:mais", mercado: "escanteios_9.5" },
+      }),
+    ).toBe("fla-cor:escanteios_9.5:mais · placar 2-0");
+  });
+
   it("CreditoLiberado: o valor em reais", () => {
     expect(detalhesLegiveis({ acao: "CreditoLiberado", detalhes: { valor: "200.00", idLiberacao: "lib-1" } })).toBe(
       formatoReais.format(200),

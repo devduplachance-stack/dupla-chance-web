@@ -1,4 +1,4 @@
-import type { BilheteResposta } from "@/lib/api/tipos";
+import type { BilheteResposta, BilheteSelecaoResposta } from "@/lib/api/tipos";
 
 // Como um bilhete aparece na tela (Minhas apostas e Gerencia). Regras, nao componentes, para testar.
 
@@ -6,14 +6,17 @@ import type { BilheteResposta } from "@/lib/api/tipos";
 export const STATUS_ABERTO = "Aberto";
 export const STATUS_GANHO = "Ganho";
 export const STATUS_PERDIDO = "Perdido";
+/** Todas as selecoes anuladas (jogo cancelado/abandonado, push): o valor apostado volta. */
+export const STATUS_DEVOLVIDO = "Devolvido";
 
 const CORES_STATUS: Record<string, string> = {
   [STATUS_ABERTO]: "pill-wait",
   [STATUS_GANHO]: "pill-ok",
   [STATUS_PERDIDO]: "pill-bad",
+  [STATUS_DEVOLVIDO]: "pill-info",
 };
 
-/** Cor do selo (utilitario pill-* do globals.css): ambar Aberto, verde Ganho, vermelho Perdido; desconhecido, neutro. */
+/** Cor do selo (utilitario pill-* do globals.css): ambar Aberto, verde Ganho, vermelho Perdido, azul Devolvido; desconhecido, neutro. */
 export function corDoStatus(status: string): string {
   return CORES_STATUS[status] ?? "pill-neutral";
 }
@@ -24,22 +27,74 @@ export function rotuloDoTipo(tipo: string): string {
 }
 
 /**
- * Premio a mostrar: potencial se Aberto, creditado se Ganho, nenhum (null, a tela mostra "–") se
- * Perdido. Ganho credita o premio travado no aceite (valor x odd total): a liquidacao de hoje so
- * aceita Ganhou/Perdeu por selecao, sem meio-ganho nem anulacao.
+ * Valor a mostrar: potencial se Aberto; depois de liquidado, o valor pago (retorno creditado), que vem
+ * da API. Ganho paga o premio travado no aceite (na multipla com perna devolvida, menos que o
+ * potencial); Devolvido devolve o valor apostado; Perdido paga 0. Bilhete liquidado antes de a API
+ * mandar o valor pago: Ganho = premio potencial, Devolvido = valor apostado.
  */
-export function premioDoBilhete(b: Pick<BilheteResposta, "status" | "premioPotencial">): {
+export function premioDoBilhete(b: Pick<BilheteResposta, "status" | "premioPotencial" | "valor" | "valorPago">): {
   rotulo: string;
   valor: number | null;
 } {
   switch (b.status) {
     case STATUS_GANHO:
-      return { rotulo: "Prêmio creditado", valor: b.premioPotencial };
+      return { rotulo: "Valor pago", valor: b.valorPago ?? b.premioPotencial };
+    case STATUS_DEVOLVIDO:
+      return { rotulo: "Valor devolvido", valor: b.valorPago ?? b.valor };
     case STATUS_PERDIDO:
-      return { rotulo: "Prêmio", valor: null };
+      return { rotulo: "Valor pago", valor: b.valorPago ?? 0 };
     default:
       return { rotulo: "Prêmio potencial", valor: b.premioPotencial };
   }
+}
+
+/**
+ * Resultado da selecao na API (SettlementResult) -> texto e cor do selo. Linha de quarto (ex.: handicap
+ * -0.75) liquida em duas metades: "Meio ganho" (metade ganha + metade devolvida) e "Meio perdido"
+ * (metade devolvida + metade perdida).
+ */
+const RESULTADOS: Record<string, { rotulo: string; cor: string }> = {
+  Won: { rotulo: "Ganhou", cor: "pill-ok" },
+  HalfWon: { rotulo: "Meio ganho", cor: "pill-ok" },
+  Lost: { rotulo: "Perdeu", cor: "pill-bad" },
+  HalfLost: { rotulo: "Meio perdido", cor: "pill-bad" },
+  Void: { rotulo: "Devolvida", cor: "pill-info" },
+};
+
+/** Selo da selecao que o sistema nao sabe liquidar (mercado desconhecido): espera o gerente. */
+export const AGUARDANDO_MANUAL = { rotulo: "Aguardando liquidação manual", cor: "pill-alerta" } as const;
+
+/** Selo do resultado. Sem resultado: o de liquidacao manual, se for o caso; senao null (em aberto). */
+export function resultadoDaSelecao(
+  resultado: string | null | undefined,
+  aguardandoManual = false,
+): { rotulo: string; cor: string } | null {
+  if (!resultado) return aguardandoManual ? AGUARDANDO_MANUAL : null;
+  return RESULTADOS[resultado] ?? { rotulo: resultado, cor: "pill-neutral" };
+}
+
+/**
+ * Nome legivel da selecao, com o que o bilhete congelou no aceite (o jogo pode ja ter saido do book):
+ * rotulo ("Flamengo -0.75"), mercado ("Handicap asiático"), jogo ("Flamengo x Corinthians") e
+ * competicao. Bilhete antigo sem descricao: o proprio id da selecao, sem mercado/jogo.
+ */
+export function descricaoDaSelecao(
+  s: Pick<
+    BilheteSelecaoResposta,
+    "selecao" | "mandante" | "visitante" | "competicao" | "nomeMercado" | "rotuloSelecao"
+  >,
+): { rotulo: string; nomeMercado: string | null; descricaoJogo: string | null; competicao: string | null } {
+  return {
+    rotulo: s.rotuloSelecao || s.selecao,
+    nomeMercado: s.nomeMercado || null,
+    descricaoJogo: s.mandante && s.visitante ? `${s.mandante} x ${s.visitante}` : null,
+    competicao: s.competicao || null,
+  };
+}
+
+/** Placar final ("2 x 1"), ou null se o jogo da selecao ainda nao terminou (ou foi liquidado a mao). */
+export function placarFinal(s: Pick<BilheteSelecaoResposta, "placarCasa" | "placarFora">): string | null {
+  return s.placarCasa == null || s.placarFora == null ? null : `${s.placarCasa} x ${s.placarFora}`;
 }
 
 /** Do mais recente ao mais antigo (sem alterar a lista recebida). */

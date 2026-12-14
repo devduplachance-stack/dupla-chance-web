@@ -8,6 +8,7 @@ import { useConta } from "@/features/conta/api";
 import { contaBloqueada } from "@/features/conta/estado";
 import { contarPorEsporte, ligasPopulares, type LigaPopular } from "@/features/jogos/agrupamento";
 import { useJogos, type Jogo } from "@/features/jogos/api";
+import { jogoAoVivo, SeloAoVivo } from "@/features/jogos/ao-vivo";
 import { CartaoJogoRespiro } from "@/features/jogos/cartao-jogo-respiro";
 import { EscudoLiga } from "@/features/jogos/escudo";
 import { ListaJogos } from "@/features/jogos/lista-jogos";
@@ -42,11 +43,13 @@ export function Vitrine() {
   const bloqueada = contaBloqueada(useConta(clienteId).data);
   const jogos = useJogos();
 
+  // O backend ja tira os jogos encerrados do book e do /precos.
   const todos = jogos.data;
   const destaques = useMemo(() => maioresOdds(todos ?? []), [todos]);
   const multiplas = useMemo(() => multiplasSugeridas(todos ?? []), [todos]);
   const emDestaque = useMemo(() => jogosEmDestaque(todos ?? []), [todos]);
   const ligas = useMemo(() => ligasPopulares(todos ?? []), [todos]);
+  const aoVivo = useMemo(() => (todos ?? []).filter(jogoAoVivo).length, [todos]);
   // "Hoje" (Brasilia) so aparece com jogo hoje; o resto (ou tudo) fica em "Proximos jogos".
   // A data so e lida com o book ja carregado (no navegador): no prerender nao ha jogos, e ler o
   // relogio ali quebraria o build (cacheComponents).
@@ -100,10 +103,24 @@ export function Vitrine() {
         )}
 
         <p className="mt-[22px] flex items-center gap-2.5 rounded-(--radius) border border-dashed border-line-soft px-[14px] py-2.5 text-[12.5px] text-text-faint">
-          <span aria-hidden className="size-[7px] shrink-0 rounded-full bg-text-faint" />
-          <span>
-            <span className="font-semibold text-text-dim">Ao vivo em breve.</span> Ainda não temos placar nem odds ao vivo.
-          </span>
+          {aoVivo > 0 ? (
+            <>
+              <span aria-hidden className="size-[7px] shrink-0 animate-pulse rounded-full bg-bad-fg" />
+              <span>
+                <span className="font-semibold text-text-dim">
+                  {aoVivo === 1 ? "1 jogo ao vivo." : `${aoVivo} jogos ao vivo.`}
+                </span>{" "}
+                As odds mudam em tempo real e os mercados suspendem a cada lance. Placar ainda não.
+              </span>
+            </>
+          ) : (
+            <>
+              <span aria-hidden className="size-[7px] shrink-0 rounded-full bg-text-faint" />
+              <span>
+                <span className="font-semibold text-text-dim">Ao vivo em breve.</span> Ainda não temos placar nem odds ao vivo.
+              </span>
+            </>
+          )}
         </p>
 
         {multiplas.length > 0 && (
@@ -207,7 +224,13 @@ function CartaoDestaque({ destaque, bloqueada }: { destaque: Destaque; bloqueada
       <span className="absolute top-0 right-0 rounded-bl-[10px] bg-gold px-2.5 py-[3px] text-[11px] font-extrabold tracking-[0.03em] text-on-accent">
         TOP
       </span>
-      <p className="mb-2 text-[11px] font-semibold capitalize text-text-faint">{formatoInicio.format(new Date(jogo.inicio))}</p>
+      {jogoAoVivo(jogo) ? (
+        <p className="mb-2">
+          <SeloAoVivo />
+        </p>
+      ) : (
+        <p className="mb-2 text-[11px] font-semibold capitalize text-text-faint">{formatoInicio.format(new Date(jogo.inicio))}</p>
+      )}
       <p className="mb-1 truncate text-sm font-bold">{selecao.rotulo}</p>
       <p className="mb-3 truncate text-xs text-text-dim">
         {jogo.mandante} x {jogo.visitante} · {mercado.nome}
