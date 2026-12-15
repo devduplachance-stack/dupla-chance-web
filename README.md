@@ -43,6 +43,16 @@ npm run dev                  # http://localhost:3000
 
 O banco de dev da API é em memória: reiniciar a API apaga cadastros, apostas e o 2FA ativado.
 
+## Deploy (Vercel)
+
+- Variável única: `NEXT_PUBLIC_API_URL`, com a URL pública da API no Cloud Run e sem barra final.
+  Configure em Project Settings → Environment Variables; o modelo está em
+  [.env.production.example](.env.production.example).
+- É embutida no build: trocar a URL exige um novo deploy. A API precisa liberar a URL da Vercel em
+  `Frontend__Origens` (veja o `DEPLOY.md` do repo da API).
+- Em produção não existem os usuários de dev: o admin inicial vem do ambiente da API
+  (`Admin__Email`/`Admin__Senha`), e os clientes se cadastram em `/cadastro` com saldo R$ 0. O gerente/admin libera o crédito.
+
 ## Tipos gerados do backend
 
 Os tipos das requisições e respostas vêm do OpenAPI da API, gerados com `openapi-typescript` em
