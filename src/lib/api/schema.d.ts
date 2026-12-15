@@ -2008,6 +2008,7 @@ export interface components {
             /** Format: double */
             linha?: number | null;
             aguardandoManual: boolean;
+            encerramentoJogo?: string | null;
         };
         BloqueioResposta: {
             /** Format: date-time */
@@ -2088,6 +2089,7 @@ export interface components {
             setsCasa?: number | null;
             /** Format: int32 */
             setsFora?: number | null;
+            vencedorDesistencia?: string | null;
         };
         ErroAuditoria: {
             motivo: string;

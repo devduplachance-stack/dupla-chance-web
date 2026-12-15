@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   corDoStatus,
   descricaoDaSelecao,
+  desfechoDaSelecao,
   maisRecentesPrimeiro,
   placarFinal,
   premioDoBilhete,
   resultadoDaSelecao,
+  rotuloDoPlacar,
   rotuloDoTipo,
 } from "./apresentacao";
 
@@ -132,5 +134,26 @@ describe("maisRecentesPrimeiro", () => {
     ];
     expect(maisRecentesPrimeiro(entrada).map((b) => b.id)).toEqual(["b", "a", "c"]);
     expect(entrada.map((b) => b.id)).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("desfechoDaSelecao (desistencia no tenis, jogo cancelado/abandonado)", () => {
+  it("desistencia: Vencedor liquidado pela desistencia; games devolvidos por partida incompleta", () => {
+    expect(desfechoDaSelecao({ resultado: "Won", encerramentoJogo: "Desistencia" })).toBe("Liquidada pela desistência");
+    expect(desfechoDaSelecao({ resultado: "Lost", encerramentoJogo: "Desistencia" })).toBe("Liquidada pela desistência");
+    expect(desfechoDaSelecao({ resultado: "Void", encerramentoJogo: "Desistencia" })).toBe("Desistência: partida incompleta");
+  });
+
+  it("cancelado e abandonado ganham a nota; fim normal ou em aberto, nenhuma", () => {
+    expect(desfechoDaSelecao({ resultado: "Void", encerramentoJogo: "Cancelado" })).toBe("Jogo cancelado");
+    expect(desfechoDaSelecao({ resultado: "Void", encerramentoJogo: "Abandonado" })).toBe("Jogo abandonado");
+    expect(desfechoDaSelecao({ resultado: "Won", encerramentoJogo: null })).toBeNull();
+    expect(desfechoDaSelecao({ resultado: "Won" })).toBeNull();
+    expect(desfechoDaSelecao({ resultado: null, encerramentoJogo: "Desistencia" })).toBeNull();
+  });
+
+  it("o placar da desistencia e o do momento em que ela aconteceu", () => {
+    expect(rotuloDoPlacar({ encerramentoJogo: "Desistencia" })).toBe("na desistência");
+    expect(rotuloDoPlacar({ encerramentoJogo: null })).toBe("final");
   });
 });

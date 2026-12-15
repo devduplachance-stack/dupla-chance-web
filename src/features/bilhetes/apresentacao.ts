@@ -92,6 +92,30 @@ export function descricaoDaSelecao(
   };
 }
 
+/**
+ * Nota do desfecho quando o jogo NAO terminou normalmente (encerramentoJogo da API), ao lado do selo:
+ * desistencia no tenis (Vencedor liquidado para quem avanca; games, ou o Vencedor sem set completo,
+ * devolvidos porque a partida ficou incompleta), jogo cancelado ou abandonado. Null no fim normal.
+ */
+export function desfechoDaSelecao(s: Pick<BilheteSelecaoResposta, "resultado" | "encerramentoJogo">): string | null {
+  if (!s.resultado) return null;
+  switch (s.encerramentoJogo) {
+    case "Desistencia":
+      return s.resultado === "Void" ? "Desistência: partida incompleta" : "Liquidada pela desistência";
+    case "Cancelado":
+      return "Jogo cancelado";
+    case "Abandonado":
+      return "Jogo abandonado";
+    default:
+      return null;
+  }
+}
+
+/** Rotulo do placar: "final" no fim normal; na desistencia, o placar e o de quando ela aconteceu. */
+export function rotuloDoPlacar(s: Pick<BilheteSelecaoResposta, "encerramentoJogo">): string {
+  return s.encerramentoJogo === "Desistencia" ? "na desistência" : "final";
+}
+
 /** Placar final ("2 x 1"), ou null se o jogo da selecao ainda nao terminou (ou foi liquidado a mao). */
 export function placarFinal(s: Pick<BilheteSelecaoResposta, "placarCasa" | "placarFora">): string | null {
   return s.placarCasa == null || s.placarFora == null ? null : `${s.placarCasa} x ${s.placarFora}`;

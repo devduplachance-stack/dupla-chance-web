@@ -2,7 +2,16 @@
 
 import type { BilheteResposta, BilheteSelecaoResposta } from "@/lib/api/tipos";
 import { formatarDataHora, formatoOdd, formatoReais } from "@/lib/formatos";
-import { corDoStatus, descricaoDaSelecao, placarFinal, premioDoBilhete, resultadoDaSelecao, rotuloDoTipo } from "./apresentacao";
+import {
+  corDoStatus,
+  descricaoDaSelecao,
+  desfechoDaSelecao,
+  placarFinal,
+  premioDoBilhete,
+  resultadoDaSelecao,
+  rotuloDoPlacar,
+  rotuloDoTipo,
+} from "./apresentacao";
 
 // Pecas visuais de bilhete usadas em Minhas apostas (cliente) e na Gerencia. Os nomes vem do proprio
 // bilhete (congelados no aceite), nunca do book: o jogo encerrado sai do book e o bilhete segue legivel.
@@ -64,6 +73,7 @@ export function ListaSelecoes({ bilhete }: { bilhete: BilheteResposta }) {
       {bilhete.selecoes.map((s) => {
         const resultado = resultadoDaSelecao(s.resultado, s.aguardandoManual);
         const placar = placarFinal(s);
+        const desfecho = desfechoDaSelecao(s);
         return (
           <li key={s.selecao} className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
             <span className="min-w-0">
@@ -71,10 +81,15 @@ export function ListaSelecoes({ bilhete }: { bilhete: BilheteResposta }) {
             </span>
             {placar && (
               <span className="tabular-nums text-text-faint" data-placar>
-                · final <span className="font-semibold text-foreground">{placar}</span>
+                · {rotuloDoPlacar(s)} <span className="font-semibold text-foreground">{placar}</span>
               </span>
             )}
             {resultado && <span className={`pill ${resultado.cor} px-[7px] py-px text-[10.5px]`}>{resultado.rotulo}</span>}
+            {desfecho && (
+              <span className="text-[11px] text-text-faint italic" data-desfecho>
+                {desfecho}
+              </span>
+            )}
           </li>
         );
       })}
