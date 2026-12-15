@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { IconeTenis } from "@/components/icones";
 import { urlDaApi } from "@/lib/api/url";
-import { monograma, slugDaLigaPorLogo } from "./agrupamento";
+import { type Esporte, monograma, semEscudo, slugDaLigaPorLogo } from "./agrupamento";
 
 /**
  * Escudo de liga ou time (.crest / .lg do redesign): a imagem servida pela API (/api/escudos/{slug},
@@ -68,7 +69,17 @@ export const LIGAS_FUNDO_ESCURO: ReadonlySet<string> = new Set(["champions-leagu
  * Cores fixas de proposito: o fundo e para a arte do badge, nao para o tema (nao inverte no claro).
  * Usado no cabecalho dos grupos e no carrossel "Ligas populares". Sem logo: monograma laranja.
  */
-export function EscudoLiga({ nome, logoUrl }: { nome: string | null; logoUrl: string | null | undefined }) {
+export function EscudoLiga({
+  nome,
+  logoUrl,
+  esporte,
+}: {
+  nome: string | null;
+  logoUrl: string | null | undefined;
+  /** Tenis: icone generico do esporte (sem badge de torneio). */
+  esporte?: Esporte;
+}) {
+  if (esporte && semEscudo(esporte)) return <IconeEsporte className="size-11 rounded-full" tamanho={22} />;
   const slug = slugDaLigaPorLogo(logoUrl);
   const escuro = slug !== null && LIGAS_FUNDO_ESCURO.has(slug);
   return (
@@ -78,5 +89,20 @@ export function EscudoLiga({ nome, logoUrl }: { nome: string | null; logoUrl: st
       className={`size-11 rounded-full text-[13px] text-primary ${escuro ? "bg-black!" : "bg-white!"}`}
       imgClassName="size-full object-contain p-[7px]"
     />
+  );
+}
+
+/**
+ * Icone generico do tenis no lugar do escudo (jogadores, nao times: sem escudo nem badge de torneio).
+ * Cores do tema (surface-3 + borda + primaria): funciona no claro e no escuro. Decorativo.
+ */
+export function IconeEsporte({ className, tamanho }: { className: string; tamanho: number }) {
+  return (
+    <span
+      aria-hidden
+      className={`grid shrink-0 place-items-center overflow-hidden border border-border bg-surface-3 text-primary ${className}`}
+    >
+      <IconeTenis size={tamanho} strokeWidth={2} />
+    </span>
   );
 }

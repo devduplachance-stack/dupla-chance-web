@@ -46,8 +46,9 @@ function percentual(valor: string | null | undefined): string {
  * - BilheteLiquidado: "Ganho, prêmio R$ 92,50" (o bilheteId vai a parte, na tela)
  * - ContaBloqueada: o motivo
  * - ContaDesbloqueada: "—", ou o motivo se o gerente informou um (e opcional)
- * - FechamentoSemana: "Resultado R$ -40,00 · pendência R$ 40,00 · Pendente" (ou "a pagar R$ …"
- *   quando o cliente ficou com saldo a receber, ou nada a acertar)
+ * - FechamentoSemana: "Resultado do cliente R$ -40,00 · casa R$ 40,00 · pendência R$ 40,00 · Pendente"
+ *   (ou "a pagar R$ …" quando o cliente ficou com saldo a receber, ou nada a acertar). O resultado e do
+ *   CLIENTE (retorno - stake); o da casa (GGR) e o oposto e so aparece em fechamentos que o registram.
  * - PendenciaQuitada: "R$ 40,00 quitados · conta estava Pendente"
  * - DoisFatoresDesativado: "Pelo próprio usuário · gerente@x (Gerente)" ou "Reset pelo admin · ..."
  * - FatorOddsAlterado: "0% → +10%" (detalhes "anterior"/"novo" em % invariante, ex.: "-5.00")
@@ -79,7 +80,8 @@ export function detalhesLegiveis(evento: Pick<EventoAuditoriaResposta, "acao" | 
       return [`${reais(d.valor)} quitados`, d.estadoAnterior && `conta estava ${d.estadoAnterior}`].filter(Boolean).join(" · ");
     case "FechamentoSemana": {
       const acerto = d.pendencia ? `pendência ${reais(d.pendencia)}` : `a pagar ${reais(d.aPagar)}`;
-      return [`Resultado ${reais(d.resultado)}`, acerto, d.estadoFinal].filter(Boolean).join(" · ");
+      const casa = d.resultadoCasa != null && `casa ${reais(d.resultadoCasa)}`;
+      return [`Resultado do cliente ${reais(d.resultado)}`, casa, acerto, d.estadoFinal].filter(Boolean).join(" · ");
     }
     default:
       return Object.entries(d)

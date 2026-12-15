@@ -7,7 +7,8 @@ const ROTULOS: Record<string, string> = {
   CreditoLiberado: "Crédito liberado",
   Aposta: "Aposta",
   Premio: "Prêmio",
-  ApostaDevolvida: "Aposta devolvida",
+  ApostaDevolvida: "Aposta devolvida", // so void integral: o stake inteiro volta
+  Liquidacao: "Liquidação", // retorno parcial abaixo do stake (ex.: meia-derrota), sem ser void
   Estorno: "Estorno",
   AjusteGerente: "Ajuste",
   ZeragemFechamento: "Fechamento semanal",

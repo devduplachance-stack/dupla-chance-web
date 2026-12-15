@@ -9,7 +9,7 @@ import { useConta } from "@/features/conta/api";
 import { contaBloqueada } from "@/features/conta/estado";
 import { ApiError } from "@/lib/api/client";
 import { useAuth } from "@/store/auth";
-import { agruparPorLiga, mercadoPrincipal, rotuloCurto, type GrupoLiga } from "./agrupamento";
+import { agruparPorLiga, esporteDoJogo, mercadoPrincipal, rotuloCurto, semEscudo, type GrupoLiga } from "./agrupamento";
 import { jogoAoVivo, SeloAoVivo } from "./ao-vivo";
 import { useJogos, type Jogo } from "./api";
 import { BotaoOdd } from "./botao-odd";
@@ -90,7 +90,7 @@ function GrupoDeLiga({ grupo, bloqueada }: { grupo: GrupoLiga; bloqueada: boolea
       className="scroll-mt-[72px] overflow-hidden rounded-(--radius) border border-line-soft bg-card outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
       <header className="flex items-center gap-3 border-b border-line-soft px-[15px] py-[13px]">
-        <EscudoLiga nome={grupo.liga} logoUrl={grupo.logoUrl} />
+        <EscudoLiga nome={grupo.liga} logoUrl={grupo.logoUrl} esporte={grupo.esporte} />
         <div className="min-w-0">
           <h3 className="truncate text-[14.5px] leading-tight font-bold">{nome}</h3>
           {grupo.pais && (
@@ -113,12 +113,23 @@ function GrupoDeLiga({ grupo, bloqueada }: { grupo: GrupoLiga; bloqueada: boolea
 
 /**
  * Linha de um time no card: escudo pequeno (decorativo, aria-hidden no proprio Escudo) + nome. O
- * min-w-0 deixa o truncate do nome funcionar dentro do flex; o escudo nao encolhe.
+ * min-w-0 deixa o truncate do nome funcionar dentro do flex; o escudo nao encolhe. Tenis (jogador):
+ * so o nome, sem escudo.
  */
-function TimeNoCartao({ nome, logoUrl }: { nome: string; logoUrl: string | null | undefined }) {
+function TimeNoCartao({
+  nome,
+  logoUrl,
+  comEscudo,
+}: {
+  nome: string;
+  logoUrl: string | null | undefined;
+  comEscudo: boolean;
+}) {
   return (
     <span className="flex min-w-0 items-center gap-2 py-px">
-      <Escudo nome={nome} logoUrl={logoUrl} className="size-[22px] rounded-md text-[9px] text-text-dim" />
+      {comEscudo && (
+        <Escudo nome={nome} logoUrl={logoUrl} className="size-[22px] rounded-md text-[9px] text-text-dim" />
+      )}
       <span className="truncate text-sm font-semibold">{nome}</span>
     </span>
   );
@@ -132,6 +143,7 @@ function CartaoJogo({ jogo, bloqueada }: { jogo: Jogo; bloqueada: boolean }) {
   const principal = mercadoPrincipal(jogo);
   const outros = jogo.mercados.length - (principal ? 1 : 0);
   const descricao = `${jogo.mandante} x ${jogo.visitante}`;
+  const comEscudo = !semEscudo(esporteDoJogo(jogo));
 
   return (
     <li className="relative grid items-center gap-x-3.5 gap-y-2.5 border-b border-line-soft px-[15px] py-3 transition-colors last:border-b-0 hover:bg-surface-2 md:grid-cols-[150px_minmax(0,1fr)_auto]">
@@ -151,8 +163,8 @@ function CartaoJogo({ jogo, bloqueada }: { jogo: Jogo; bloqueada: boolean }) {
         aria-label={`${descricao}: ver todos os mercados`}
         className="flex min-w-0 flex-col gap-1 rounded-md after:absolute after:inset-0 after:content-['']"
       >
-        <TimeNoCartao nome={jogo.mandante} logoUrl={jogo.mandanteLogoUrl} />
-        <TimeNoCartao nome={jogo.visitante} logoUrl={jogo.visitanteLogoUrl} />
+        <TimeNoCartao nome={jogo.mandante} logoUrl={jogo.mandanteLogoUrl} comEscudo={comEscudo} />
+        <TimeNoCartao nome={jogo.visitante} logoUrl={jogo.visitanteLogoUrl} comEscudo={comEscudo} />
       </Link>
 
       {principal && (

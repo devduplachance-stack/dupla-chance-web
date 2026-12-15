@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { maioresOdds } from "@/features/vitrine/destaques";
-import { agruparPorLiga, contarPorEsporte, esporteDoJogo, ligasPopulares, mercadoPrincipal, rotuloCurto } from "./agrupamento";
+import {
+  agruparPorLiga,
+  contarPorEsporte,
+  esporteDoJogo,
+  ligasPopulares,
+  mercadoPrincipal,
+  rotuloCurto,
+  semEscudo,
+} from "./agrupamento";
 import type { Jogo, Mercado } from "./api";
 
 // NBA/NFL (The Odds API): esporte no jogo, mercado "vencedor" de 2 selecoes (sem empate).
@@ -64,8 +72,8 @@ describe("esporte do jogo", () => {
   });
 
   it("conta os jogos por esporte (o menu ativa o esporte com jogos)", () => {
-    expect(contarPorEsporte([fut, nba, nfl, nba])).toEqual({ futebol: 1, basquete: 2, "futebol-americano": 1 });
-    expect(contarPorEsporte([fut])).toEqual({ futebol: 1, basquete: 0, "futebol-americano": 0 });
+    expect(contarPorEsporte([fut, nba, nfl, nba])).toEqual({ futebol: 1, basquete: 2, "futebol-americano": 1, tenis: 0 });
+    expect(contarPorEsporte([fut])).toEqual({ futebol: 1, basquete: 0, "futebol-americano": 0, tenis: 0 });
   });
 });
 
@@ -99,5 +107,65 @@ describe("mercado de 2 selecoes (sem empate)", () => {
       "oa-2:vencedor:fora",
       "oa-1:vencedor:fora",
     ]);
+  });
+});
+
+// Tenis ATP: jogadores (sem escudo), Vencedor de 2 vias ("vencedor_partida", sem Dupla chance) e os
+// mercados de games (Total de games, Handicap de games) com os rotulos vindos da API.
+
+const vencedorPartida = (id: string): Mercado => ({
+  mercado: `${id}:vencedor_partida`,
+  nome: "Vencedor",
+  aberto: true,
+  selecoes: [
+    { selecao: `${id}:vencedor_partida:casa`, rotulo: "Rafael Moreira", odd: 1.72, estado: "Open", versao: 1 },
+    { selecao: `${id}:vencedor_partida:fora`, rotulo: "Nikolai Varga", odd: 2.08, estado: "Open", versao: 1 },
+  ],
+});
+
+const totalGames = (id: string): Mercado => ({
+  mercado: `${id}:total_games_22.5`,
+  nome: "Total de games 22.5",
+  aberto: true,
+  selecoes: [
+    { selecao: `${id}:total_games_22.5:mais`, rotulo: "Mais de 22.5 games", odd: 1.87, estado: "Open", versao: 1 },
+    { selecao: `${id}:total_games_22.5:menos`, rotulo: "Menos de 22.5 games", odd: 1.93, estado: "Open", versao: 1 },
+  ],
+});
+
+const tenis = jogo("atp-sim-1", "tenis", "ATP Finals", [totalGames("atp-sim-1"), vencedorPartida("atp-sim-1")]);
+
+describe("tenis", () => {
+  it("e um esporte do book, contado e agrupado depois dos outros", () => {
+    expect(esporteDoJogo(tenis)).toBe("tenis");
+    expect(contarPorEsporte([fut, tenis, tenis])).toEqual({ futebol: 1, basquete: 0, "futebol-americano": 0, tenis: 2 });
+    expect(agruparPorLiga([tenis, nba, fut]).map((g) => [g.liga, g.esporte])).toEqual([
+      ["Champions League", "futebol"],
+      ["NBA", "basquete"],
+      ["ATP Finals", "tenis"],
+    ]);
+  });
+
+  it("nao tem escudo (jogadores): so o tenis fica sem", () => {
+    expect(semEscudo("tenis")).toBe(true);
+    expect(semEscudo("futebol")).toBe(false);
+    expect(semEscudo("basquete")).toBe(false);
+    expect(ligasPopulares([tenis])).toEqual([
+      { chave: "|ATP Finals", slug: "|ATP Finals", liga: "ATP Finals", logoUrl: null, quantidade: 1, esporte: "tenis" },
+    ]);
+  });
+
+  it("o Vencedor de 2 vias e o principal (sem Dupla chance), com rotulos 1 e 2", () => {
+    const principal = mercadoPrincipal(tenis)!;
+
+    expect(principal.mercado).toBe("atp-sim-1:vencedor_partida");
+    expect(principal.selecoes).toHaveLength(2);
+    expect(principal.selecoes.map((s) => rotuloCurto(principal, s))).toEqual(["1", "2"]);
+  });
+
+  it("os mercados de games mantem o rotulo completo com 'games'", () => {
+    const total = totalGames("atp-sim-1");
+
+    expect(total.selecoes.map((s) => rotuloCurto(total, s))).toEqual(["Mais de 22.5 games", "Menos de 22.5 games"]);
   });
 });

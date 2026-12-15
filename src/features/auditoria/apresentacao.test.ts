@@ -170,21 +170,40 @@ describe("FechamentoSemana", () => {
     expect(
       detalhesLegiveis({
         acao: "FechamentoSemana",
-        detalhes: { resultado: "-40.00", aPagar: "0.00", somaAbertos: "0.00", pendencia: "40.00", estadoFinal: "Pendente" },
+        detalhes: {
+          resultado: "-40.00",
+          resultadoCasa: "40.00",
+          aPagar: "0.00",
+          somaAbertos: "0.00",
+          pendencia: "40.00",
+          estadoFinal: "Pendente",
+        },
       }),
-    ).toBe(`Resultado ${formatoReais.format(-40)} · pendência ${formatoReais.format(40)} · Pendente`);
+    ).toBe(`Resultado do cliente ${formatoReais.format(-40)} · casa ${formatoReais.format(40)} · pendência ${formatoReais.format(40)} · Pendente`);
   });
 
   it("casa paga: resultado, a pagar e estado final", () => {
     expect(
-      detalhesLegiveis({ acao: "FechamentoSemana", detalhes: { resultado: "120.00", aPagar: "120.00", estadoFinal: "Ativa" } }),
-    ).toBe(`Resultado ${formatoReais.format(120)} · a pagar ${formatoReais.format(120)} · Ativa`);
+      detalhesLegiveis({
+        acao: "FechamentoSemana",
+        detalhes: { resultado: "120.00", resultadoCasa: "-120.00", aPagar: "120.00", estadoFinal: "Ativa" },
+      }),
+    ).toBe(`Resultado do cliente ${formatoReais.format(120)} · casa ${formatoReais.format(-120)} · a pagar ${formatoReais.format(120)} · Ativa`);
   });
 
   it("semana zerada: nada a acertar", () => {
     expect(detalhesLegiveis({ acao: "FechamentoSemana", detalhes: { resultado: "0.00", aPagar: "0.00", estadoFinal: "Ativa" } })).toBe(
-      `Resultado ${formatoReais.format(0)} · a pagar ${formatoReais.format(0)} · Ativa`,
+      `Resultado do cliente ${formatoReais.format(0)} · a pagar ${formatoReais.format(0)} · Ativa`,
     );
+  });
+
+  it("o resultado e do cliente; o da casa vem com o sinal oposto (cliente ganha => casa negativa)", () => {
+    const texto = detalhesLegiveis({
+      acao: "FechamentoSemana",
+      detalhes: { resultado: "24.50", resultadoCasa: "-24.50", aPagar: "24.50", estadoFinal: "Ativa" },
+    });
+    expect(texto).toContain(`Resultado do cliente ${formatoReais.format(24.5)}`);
+    expect(texto).toContain(`casa ${formatoReais.format(-24.5)}`);
   });
 });
 

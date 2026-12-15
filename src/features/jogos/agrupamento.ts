@@ -4,7 +4,7 @@ import type { Jogo, Mercado, Selecao } from "./api";
 // preco ou regra de aposta; so escolhe o que mostrar e em que ordem.
 
 /** Esportes que o book pode trazer (campo "esporte" de /api/ingestao/precos), na ordem da tela. */
-export const ESPORTES = ["futebol", "basquete", "futebol-americano"] as const;
+export const ESPORTES = ["futebol", "basquete", "futebol-americano", "tenis"] as const;
 export type Esporte = (typeof ESPORTES)[number];
 
 /** Esporte do jogo; ausente ou desconhecido = futebol (o feed simulado e o API-Football so tem futebol). */
@@ -14,9 +14,14 @@ export function esporteDoJogo(jogo: Pick<Jogo, "esporte">): Esporte {
 
 /** Quantos jogos de cada esporte ha no book (o menu ativa um esporte quando ele tem jogos). */
 export function contarPorEsporte(jogos: readonly Jogo[]): Record<Esporte, number> {
-  const r: Record<Esporte, number> = { futebol: 0, basquete: 0, "futebol-americano": 0 };
+  const r: Record<Esporte, number> = { futebol: 0, basquete: 0, "futebol-americano": 0, tenis: 0 };
   for (const j of jogos) r[esporteDoJogo(j)]++;
   return r;
+}
+
+/** Esporte de jogadores, nao de times (tenis): sem escudo de time nem badge de torneio; icone generico no lugar. */
+export function semEscudo(esporte: Esporte): boolean {
+  return esporte === "tenis";
 }
 
 export type GrupoLiga = {
@@ -37,7 +42,7 @@ export function chaveLiga(jogo: Pick<Jogo, "liga" | "pais">): string {
 const comparar = new Intl.Collator("pt-BR", { sensitivity: "base" }).compare;
 
 /**
- * Agrupa por pais + liga. Ordem estavel: por esporte (futebol, basquete, futebol americano), depois
+ * Agrupa por pais + liga. Ordem estavel: por esporte (futebol, basquete, futebol americano, tenis), depois
  * por pais e por liga (alfabetica pt-BR), o grupo sem liga por ultimo; dentro do grupo, os jogos na
  * ordem em que vieram (o book ja vem por horario de inicio).
  */
@@ -78,6 +83,8 @@ export type LigaPopular = {
   liga: string;
   logoUrl: string | null;
   quantidade: number;
+  /** Esporte da liga (tenis: icone generico no lugar do badge). */
+  esporte: Esporte;
 };
 
 const URL_BADGE_LIGA = /\/api\/escudos\/liga\/([a-z0-9-]+)$/;
@@ -102,7 +109,7 @@ export function ligasPopulares(jogos: readonly Jogo[]): LigaPopular[] {
       atual.quantidade++;
       atual.logoUrl ??= logoUrl;
     } else {
-      porSlug.set(slug, { chave: chaveLiga(j), slug, liga: j.liga, logoUrl, quantidade: 1 });
+      porSlug.set(slug, { chave: chaveLiga(j), slug, liga: j.liga, logoUrl, quantidade: 1, esporte: esporteDoJogo(j) });
     }
   }
   return [...porSlug.values()].sort((a, b) => b.quantidade - a.quantidade || comparar(a.liga, b.liga));
@@ -126,10 +133,10 @@ export function monograma(liga: string | null): string {
 }
 
 /**
- * Tipos de mercado de resultado: "1x2" (futebol: Casa/Empate/Fora) e "vencedor" (basquete, futebol
- * americano: so Casa/Fora, sem empate).
+ * Tipos de mercado de resultado: "1x2" (futebol: Casa/Empate/Fora), "vencedor" (basquete, futebol
+ * americano: so Casa/Fora, sem empate) e "vencedor_partida" (tenis: jogador 1 / jogador 2).
  */
-export const TIPOS_RESULTADO = ["1x2", "vencedor"] as const;
+export const TIPOS_RESULTADO = ["1x2", "vencedor", "vencedor_partida"] as const;
 
 function ehResultado(mercado: Pick<Mercado, "mercado">): boolean {
   return TIPOS_RESULTADO.some((t) => mercado.mercado.endsWith(`:${t}`));
@@ -144,13 +151,17 @@ export function mercadoPrincipal(jogo: Jogo): Mercado | null {
 }
 
 const ROTULOS_RESULTADO: Record<string, string> = { casa: "Casa", empate: "Empate", fora: "Fora" };
+/** Tenis: nao ha mandante/visitante, so jogador 1 e jogador 2 (a ordem da linha "A x B"). */
+const ROTULOS_TENIS: Record<string, string> = { casa: "1", fora: "2" };
 
 /**
  * Rotulo curto do botao de odd no card denso (o nome dos times ja esta na linha): Casa / Empate /
- * Fora no 1x2, Casa / Fora no vencedor. O bilhete continua recebendo o rotulo completo da selecao.
+ * Fora no 1x2, Casa / Fora no vencedor, 1 / 2 no vencedor do tenis. O bilhete continua recebendo o
+ * rotulo completo da selecao.
  */
 export function rotuloCurto(mercado: Mercado, selecao: Selecao): string {
   if (!ehResultado(mercado)) return selecao.rotulo;
   const sufixo = selecao.selecao.slice(selecao.selecao.lastIndexOf(":") + 1);
-  return ROTULOS_RESULTADO[sufixo] ?? selecao.rotulo;
+  const rotulos = mercado.mercado.endsWith(":vencedor_partida") ? ROTULOS_TENIS : ROTULOS_RESULTADO;
+  return rotulos[sufixo] ?? selecao.rotulo;
 }

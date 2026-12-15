@@ -2084,6 +2084,10 @@ export interface components {
             placarFora: number;
             status?: string | null;
             mercadosAnulados?: string[] | null;
+            /** Format: int32 */
+            setsCasa?: number | null;
+            /** Format: int32 */
+            setsFora?: number | null;
         };
         ErroAuditoria: {
             motivo: string;
@@ -2152,6 +2156,8 @@ export interface components {
             saldoAposCorte: number;
             pendencia?: components["schemas"]["PendenciaResposta"] | null;
             novoEstado: string;
+            /** Format: double */
+            resultadoCasa: number;
         };
         FecharSemanaRequest: {
             /** Format: uuid */

@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import { rotuloLancamento, sentidoLancamento } from "./extrato";
 
 describe("rotuloLancamento", () => {
-  it("premio e aposta devolvida tem rotulos distintos", () => {
+  it("premio, liquidacao (parcial) e aposta devolvida (void integral) tem rotulos distintos", () => {
     expect(rotuloLancamento("Premio")).toBe("Prêmio");
+    expect(rotuloLancamento("Liquidacao")).toBe("Liquidação");
     expect(rotuloLancamento("ApostaDevolvida")).toBe("Aposta devolvida");
+    expect(new Set(["Premio", "Liquidacao", "ApostaDevolvida"].map(rotuloLancamento)).size).toBe(3);
   });
 
   it("os demais tipos da carteira", () => {

@@ -208,7 +208,7 @@ function BotaoLiga({ liga }: { liga: LigaPopular }) {
       title={`Ver os jogos de ${liga.liga}`}
       className="flex w-[104px] flex-col items-center gap-2 rounded-(--radius) border border-line-soft bg-card px-2 pt-3 pb-2.5 transition-colors hover:border-text-faint hover:bg-surface-2"
     >
-      <EscudoLiga nome={liga.liga} logoUrl={liga.logoUrl} />
+      <EscudoLiga nome={liga.liga} logoUrl={liga.logoUrl} esporte={liga.esporte} />
       <span className="line-clamp-2 text-center text-[12px] leading-tight font-semibold">{liga.liga}</span>
     </button>
   );

@@ -111,7 +111,7 @@ describe("ligasPopulares", () => {
     const ligas = ligasPopulares([jogo("x", "Brasileirão Série A", "Brasil")]);
 
     expect(ligas).toEqual([
-      { chave: "Brasil|Brasileirão Série A", slug: "Brasil|Brasileirão Série A", liga: "Brasileirão Série A", logoUrl: null, quantidade: 1 },
+      { chave: "Brasil|Brasileirão Série A", slug: "Brasil|Brasileirão Série A", liga: "Brasileirão Série A", logoUrl: null, quantidade: 1, esporte: "futebol" },
     ]);
   });
 

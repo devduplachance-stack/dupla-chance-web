@@ -11,9 +11,9 @@ import {
   TRACO_ICONE,
 } from "@/components/icones";
 
-// Menu lateral da vitrine (.sidebar do prototipo). Futebol sempre; Basquete e Futebol americano so
-// ficam clicaveis quando o book tem jogos deles (fonte The Odds API com NBA/NFL), senao "em breve".
-// Tenis, Volei, E-sports e o "Ao vivo" seguem desabilitados, sem contagem (nao ha dado para eles).
+// Menu lateral da vitrine (.sidebar do prototipo). Futebol sempre; Basquete, Futebol americano e Tenis
+// so ficam clicaveis quando o book tem jogos deles (The Odds API com NBA/NFL/ATP, ou o tenis simulado),
+// senao "em breve". Volei, E-sports e o "Ao vivo" seguem desabilitados, sem contagem.
 
 type Item = { icone: ReactNode; rotulo: string };
 
@@ -23,10 +23,10 @@ const ic = { size: TAMANHO_ICONE, strokeWidth: TRACO_ICONE } as const;
 const ESPORTES_DO_BOOK: (Item & { esporte: Exclude<Esporte, "futebol"> })[] = [
   { esporte: "basquete", icone: <IconeBasquete {...ic} />, rotulo: "Basquete" },
   { esporte: "futebol-americano", icone: <IconeFutebolAmericano {...ic} />, rotulo: "Futebol americano" },
+  { esporte: "tenis", icone: <IconeTenis {...ic} />, rotulo: "Tênis" },
 ];
 
 const EM_BREVE: Item[] = [
-  { icone: <IconeTenis {...ic} />, rotulo: "Tênis" },
   { icone: <Volleyball {...ic} />, rotulo: "Vôlei" },
   { icone: <Gamepad2 {...ic} />, rotulo: "E-sports" },
 ];

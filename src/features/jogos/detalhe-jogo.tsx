@@ -11,7 +11,8 @@ import { EstrelaFavorito } from "@/features/favoritos/estrela";
 import { useAuth } from "@/store/auth";
 import { useJogos, type Jogo, type Mercado } from "./api";
 import { BotaoOdd } from "./botao-odd";
-import { Escudo } from "./escudo";
+import { esporteDoJogo, semEscudo } from "./agrupamento";
+import { Escudo, IconeEsporte } from "./escudo";
 import { jogoAoVivo, SeloAoVivo } from "./ao-vivo";
 import { itensMatchInfo, type ItemMatchInfo } from "./match-info";
 
@@ -69,12 +70,17 @@ export function DetalheJogo({ id }: { id: string }) {
 function CabecalhoJogo({ jogo }: { jogo: Jogo }) {
   const descricao = `${jogo.mandante} x ${jogo.visitante}`;
   const info = itensMatchInfo(jogo);
+  const comEscudo = !semEscudo(esporteDoJogo(jogo)); // tenis: jogadores, sem escudo
 
   return (
     <section aria-label="Informações do jogo" className="cartao mb-4 overflow-hidden">
       {(jogo.liga || jogo.pais) && (
         <div className="flex items-center gap-2.5 border-b border-line-soft px-[18px] py-2.5">
-          <Escudo nome={jogo.liga ?? jogo.pais ?? null} logoUrl={jogo.ligaLogoUrl} className="size-[30px] rounded-lg text-[11px] text-amber-ink" />
+          {comEscudo ? (
+            <Escudo nome={jogo.liga ?? jogo.pais ?? null} logoUrl={jogo.ligaLogoUrl} className="size-[30px] rounded-lg text-[11px] text-amber-ink" />
+          ) : (
+            <IconeEsporte className="size-[30px] rounded-lg" tamanho={16} />
+          )}
           <div className="min-w-0">
             {jogo.liga && <p className="truncate text-[13px] leading-tight font-bold">{jogo.liga}</p>}
             {jogo.pais && (
@@ -90,12 +96,12 @@ function CabecalhoJogo({ jogo }: { jogo: Jogo }) {
 
       <div className="flex items-center gap-4 border-b border-line-soft p-[18px]">
         <h1 className="flex flex-1 items-center justify-center gap-[18px] text-center">
-          <Time nome={jogo.mandante} logoUrl={jogo.mandanteLogoUrl} />
+          <Time nome={jogo.mandante} logoUrl={jogo.mandanteLogoUrl} comEscudo={comEscudo} />
           <span className="font-heading text-xl font-extrabold text-text-faint italic">
             <span aria-hidden>x</span>
             <span className="sr-only"> contra </span>
           </span>
-          <Time nome={jogo.visitante} logoUrl={jogo.visitanteLogoUrl} />
+          <Time nome={jogo.visitante} logoUrl={jogo.visitanteLogoUrl} comEscudo={comEscudo} />
         </h1>
         <EstrelaFavorito tipo="jogo" id={jogo.jogo} rotulo={descricao} tamanho={22} />
       </div>
@@ -111,10 +117,10 @@ function CabecalhoJogo({ jogo }: { jogo: Jogo }) {
   );
 }
 
-function Time({ nome, logoUrl }: { nome: string; logoUrl: string | null | undefined }) {
+function Time({ nome, logoUrl, comEscudo }: { nome: string; logoUrl: string | null | undefined; comEscudo: boolean }) {
   return (
     <span className="flex min-w-0 flex-1 flex-col items-center gap-2">
-      <Escudo nome={nome} logoUrl={logoUrl} className="size-[46px] rounded-xl text-[15px] text-text-dim" />
+      {comEscudo && <Escudo nome={nome} logoUrl={logoUrl} className="size-[46px] rounded-xl text-[15px] text-text-dim" />}
       <span className="max-w-full text-[15px] font-bold break-words">{nome}</span>
     </span>
   );
