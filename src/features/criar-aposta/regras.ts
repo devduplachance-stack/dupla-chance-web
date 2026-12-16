@@ -1,4 +1,3 @@
-import type { ApostaRequest } from "@/lib/api/tipos";
 import { esporteDoJogo } from "@/features/jogos/agrupamento";
 import type { Jogo, Mercado } from "@/features/jogos/api";
 
@@ -10,9 +9,6 @@ import type { Jogo, Mercado } from "@/features/jogos/api";
 
 /** Maximo de pernas (o padrao da casa, CriarAposta:MaxPernas; acima disso a casa recusa com motivo). */
 export const MAX_PERNAS = 8;
-
-/** Grade de placar exato mostrada (0..4 x 0..4); a casa aceita ate 10 x 10. */
-export const GOLS_GRADE = 4;
 
 export type PernaCriarAposta = {
   selecao: string;
@@ -37,6 +33,15 @@ export function mercadoCoberto(jogo: string, mercado: string): boolean {
     if (tipo.startsWith(prefixo)) return LINHA.test(tipo.slice(prefixo.length));
   }
   return false;
+}
+
+/**
+ * Selecao que entra no bloco same-game: as dos mercados cobertos e as do placar exato com placar ("2-1"; o
+ * "outro placar" nao entra: o modelo da casa so cota placar definido).
+ */
+export function selecaoCoberta(jogo: string, mercado: string, selecao: string): boolean {
+  if (mercadoCoberto(jogo, mercado)) return true;
+  return tipoDoMercado(jogo, mercado) === "placar_exato" && /:\d+-\d+$/.test(selecao);
 }
 
 /** Jogo de futebol que ainda nao comecou: o unico caso em que o modo Criar Aposta aparece (ao vivo fica para depois). */
@@ -79,23 +84,4 @@ export function assinaturaPrecos(jogo: Jogo, pernas: readonly PernaCriarAposta[]
     .filter((m) => selecionadas.has(m.mercado) || /:(1x2|total_gols_[\d.]+)$/.test(m.mercado))
     .flatMap((m) => m.selecoes.map((s) => `${s.selecao}=${s.odd ?? "-"}/${s.estado ?? "-"}`))
     .join("|");
-}
-
-/** POST /api/apostas de um Criar Aposta: a odd que vale e a combinada que o cliente viu (a casa recusa "odd mudou"). */
-export function montarApostaCriarAposta(params: {
-  clienteId: string;
-  jogo: string;
-  pernas: readonly PernaCriarAposta[];
-  oddCombinada: number;
-  valor: number;
-  requestId: string;
-}): ApostaRequest {
-  return {
-    requestId: params.requestId,
-    clienteId: params.clienteId,
-    tipo: "CriarAposta",
-    valor: params.valor,
-    oddCombinada: params.oddCombinada,
-    selecoes: params.pernas.map((p) => ({ evento: params.jogo, mercado: p.mercado, selecao: p.selecao, odd: 1, versao: 0 })),
-  };
 }

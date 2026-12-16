@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData } from "@tanstack/react-query";
 import { z } from "zod";
 import { api, ApiError } from "@/lib/api/client";
 
@@ -31,13 +31,18 @@ export async function cotarCriarAposta(selecoes: readonly string[]): Promise<Cot
   }
 }
 
-/** Cotacao das pernas; refaz quando elas ou os precos do jogo (assinatura) mudam. Menos de 2 pernas: nao cota. */
-export function useCotacaoCriarAposta(selecoes: readonly string[], assinatura: string) {
-  return useQuery({
-    queryKey: ["criar-aposta", "cotar", [...selecoes], assinatura],
+export const chaveCriarAposta = ["criar-aposta"] as const;
+
+/**
+ * Consulta da cotacao de um bloco same-game; refaz quando as selecoes ou os precos do jogo (assinatura) mudam.
+ * Menos de 2 selecoes: nao cota.
+ */
+export function opcoesCotacao(selecoes: readonly string[], assinatura: string) {
+  return {
+    queryKey: [...chaveCriarAposta, "cotar", [...selecoes], assinatura],
     queryFn: () => cotarCriarAposta(selecoes),
     enabled: selecoes.length >= 2,
     placeholderData: keepPreviousData,
     staleTime: 15_000,
-  });
+  };
 }

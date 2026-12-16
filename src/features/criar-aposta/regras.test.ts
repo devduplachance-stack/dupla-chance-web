@@ -6,7 +6,6 @@ import {
   idPlacarExato,
   mercadoCoberto,
   mercadosCobertos,
-  montarApostaCriarAposta,
   podeCriarAposta,
   type PernaCriarAposta,
 } from "./regras";
@@ -107,24 +106,5 @@ describe("assinaturaPrecos", () => {
     const j = jogo();
     j.mercados[0].selecoes[0].odd = 1.85;
     expect(assinaturaPrecos(j, pernas)).not.toBe(antes);
-  });
-});
-
-describe("montarApostaCriarAposta", () => {
-  it("manda tipo CriarAposta com a odd combinada vista", () => {
-    const req = montarApostaCriarAposta({
-      clienteId: "c1",
-      jogo: "fla-cor",
-      pernas: [perna("fla-cor:1x2:casa"), perna(idPlacarExato("fla-cor", 2, 0))],
-      oddCombinada: 7.4,
-      valor: 10,
-      requestId: "r1",
-    });
-    expect(req.tipo).toBe("CriarAposta");
-    expect(req.oddCombinada).toBe(7.4);
-    expect(req.selecoes?.map((s) => [s.mercado, s.selecao])).toEqual([
-      ["fla-cor:1x2", "fla-cor:1x2:casa"],
-      ["fla-cor:placar_exato", "fla-cor:placar_exato:2-0"],
-    ]);
   });
 });

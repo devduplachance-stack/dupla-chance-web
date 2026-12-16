@@ -42,3 +42,8 @@ export type DestravarDoisFatoresResposta = Schemas["DestravarDoisFatoresResposta
 
 export type FatorOddsResposta = Schemas["FatorOddsResposta"];
 export type AlterarFatorOddsRequest = Schemas["AlterarFatorOddsRequest"];
+
+export type RelatorioPrecificacaoResposta = Schemas["RelatorioPrecificacaoResposta"];
+export type LinhaRelatorioPrecificacao = Schemas["LinhaRelatorioPrecificacao"];
+
+export type LimitesPublicosResposta = Schemas["LimitesPublicosResposta"];

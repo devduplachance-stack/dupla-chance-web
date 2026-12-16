@@ -264,11 +264,9 @@ function CartaoDestaque({ destaque, bloqueada }: { destaque: Destaque; bloqueada
 function CartaoMultipla({ multipla, bloqueada }: { multipla: MultiplaSugerida; bloqueada: boolean }) {
   const noBilhete = useBilhete((s) => multipla.pernas.every((p) => s.selecoes.some((x) => x.selecao === p.selecao)));
   const adicionar = useBilhete((s) => s.adicionar);
-  const definirTipo = useBilhete((s) => s.definirTipo);
-
+  // O tipo (simples/multipla) sai das pernas do bilhete (tipoAutomatico): nada a fixar aqui.
   function adicionarTodas() {
     for (const p of multipla.pernas) adicionar(p);
-    definirTipo("Multipla");
   }
 
   return (

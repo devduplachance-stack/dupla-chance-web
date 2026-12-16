@@ -16,7 +16,67 @@ export type SelecaoBilhete = {
   nomeMercado: string;
   /** Para exibir: "Flamengo". */
   rotulo: string;
+  /**
+   * Faz parte do BLOCO same-game do jogo (clicada com "Criar aposta" ligado nele): as selecoes do bloco formam
+   * UMA perna, com a odd combinada da casa (correlacao), nao o produto. Ausente/false = perna simples.
+   */
+  sameGame?: boolean;
 };
+
+/**
+ * Perna do bilhete: uma selecao simples ou o bloco same-game de um jogo (2+ selecoes; bloco de 1 selecao vale
+ * como simples). O bilhete e UMA aposta: odd total = produto das odds das pernas.
+ */
+export type Perna =
+  | { tipo: "simples"; jogo: string; descricaoJogo: string; selecao: SelecaoBilhete }
+  | { tipo: "sameGame"; jogo: string; descricaoJogo: string; selecoes: SelecaoBilhete[] };
+
+/** Pernas na ordem do bilhete (o bloco entra na posicao da sua primeira selecao). */
+export function pernasDoBilhete(selecoes: readonly SelecaoBilhete[]): Perna[] {
+  const blocos = new Map<string, SelecaoBilhete[]>();
+  for (const s of selecoes) if (s.sameGame) blocos.set(s.jogo, [...(blocos.get(s.jogo) ?? []), s]);
+
+  const pernas: Perna[] = [];
+  const vistos = new Set<string>();
+  for (const s of selecoes) {
+    const bloco = s.sameGame ? blocos.get(s.jogo)! : null;
+    if (bloco && bloco.length >= 2) {
+      if (vistos.has(s.jogo)) continue;
+      vistos.add(s.jogo);
+      pernas.push({ tipo: "sameGame", jogo: s.jogo, descricaoJogo: s.descricaoJogo, selecoes: bloco });
+    } else {
+      pernas.push({ tipo: "simples", jogo: s.jogo, descricaoJogo: s.descricaoJogo, selecao: s });
+    }
+  }
+  return pernas;
+}
+
+/** Rotulo automatico: 1 perna = Simples; 2+ = Multipla (sem escolha do cliente). */
+export function tipoAutomatico(pernas: readonly Perna[]): TipoBilhete {
+  return pernas.length <= 1 ? "Simples" : "Multipla";
+}
+
+/** Produto ingenuo das odds de um bloco (so para mostrar riscado ao lado da odd combinada). */
+export function produtoIngenuo(selecoes: readonly SelecaoBilhete[]): number {
+  return selecoes.reduce((p, s) => p * s.odd, 1);
+}
+
+/**
+ * Odd total = produto das pernas: a simples com a sua odd, o bloco com a odd COMBINADA da casa (oddsBlocos,
+ * por jogo). Null se algum bloco ainda nao tem cotacao (ou foi recusado): sem odd total, sem aposta.
+ */
+export function oddTotalDasPernas(pernas: readonly Perna[], oddsBlocos: ReadonlyMap<string, number | null | undefined>): number | null {
+  let total = 1;
+  for (const p of pernas) {
+    if (p.tipo === "simples") total *= p.selecao.odd;
+    else {
+      const odd = oddsBlocos.get(p.jogo);
+      if (odd == null) return null;
+      total *= odd;
+    }
+  }
+  return total;
+}
 
 /** Preco vigente de uma selecao no book (null = sem preco/indisponivel). */
 export type PrecoVigente = { odd: number | null; versao: number | null };
@@ -26,14 +86,15 @@ export type OddAlterada = { selecao: string; rotulo: string; de: number; para: n
 
 export type BilheteState = {
   selecoes: SelecaoBilhete[];
-  tipo: TipoBilhete;
+  /** "Criar aposta" ligado por jogo: clique numa odd desse jogo entra no bloco same-game dele. */
+  criarAposta: Record<string, boolean>;
+  /** Liga/desliga o Criar aposta de um jogo. Ligar traz as selecoes simples ja existentes do jogo para o bloco. */
+  definirCriarAposta: (jogo: string, ligado: boolean) => void;
   /** Adiciona; se ja ha uma selecao do mesmo mercado, ela e trocada pela nova. */
   adicionar: (selecao: SelecaoBilhete) => void;
   remover: (selecao: string) => void;
   /** Adiciona se nao esta no bilhete; remove se esta. */
   alternarSelecao: (selecao: SelecaoBilhete) => void;
-  alternarTipo: () => void;
-  definirTipo: (tipo: TipoBilhete) => void;
   /**
    * Troca as odds das selecoes pelos precos vigentes (depois de um "odd mudou"). Selecao que
    * ficou sem preco sai do bilhete. Devolve o que mudou, para a tela avisar o cliente.
@@ -48,28 +109,29 @@ export type BilheteState = {
   limpar: () => void;
 };
 
-/** Jogo repetido numa multipla padrao (regra da casa: UMA selecao por jogo). */
+/** Jogo em mais de uma perna (regra da casa: UMA perna por jogo; o bloco same-game conta como uma). */
 export type JogoRepetido = { jogo: string; descricaoJogo: string; quantidade: number };
 
 /**
- * Jogos com 2+ selecoes no bilhete. Na Multipla padrao isso e bloqueado (selecoes do mesmo jogo sao
- * correlacionadas; combina-las e o "Criar Aposta"). Na Simples nao se aplica (ela aceita uma selecao so).
+ * Jogos com 2+ PERNAS no bilhete (selecoes simples do mesmo jogo, ou simples + bloco). Selecoes do mesmo jogo
+ * sao correlacionadas: combina-las e o bloco same-game ("Criar aposta" ligado no jogo), que conta como uma perna.
  */
 export function jogosRepetidos(selecoes: readonly SelecaoBilhete[]): JogoRepetido[] {
   const porJogo = new Map<string, JogoRepetido>();
-  for (const s of selecoes) {
-    const atual = porJogo.get(s.jogo);
-    porJogo.set(s.jogo, { jogo: s.jogo, descricaoJogo: s.descricaoJogo, quantidade: (atual?.quantidade ?? 0) + 1 });
+  for (const p of pernasDoBilhete(selecoes)) {
+    const atual = porJogo.get(p.jogo);
+    porJogo.set(p.jogo, { jogo: p.jogo, descricaoJogo: p.descricaoJogo, quantidade: (atual?.quantidade ?? 0) + 1 });
   }
   return [...porJogo.values()].filter((j) => j.quantidade > 1);
 }
 
-/** Mensagem do bilhete para a regra "uma selecao por jogo" (mesmo texto do motivo da casa). */
+/** Mensagem do bilhete para a regra "uma perna por jogo". */
 export function mensagemJogoRepetido(r: JogoRepetido): string {
-  return `Múltipla aceita uma seleção por jogo: ${r.descricaoJogo} tem ${r.quantidade} seleções no bilhete. Remova uma ou aposte em simples (combinar seleções do mesmo jogo será o Criar Aposta).`;
+  return `Uma perna por jogo: ${r.descricaoJogo} aparece ${r.quantidade} vezes no bilhete. Remova uma ou ligue o Criar aposta nesse jogo para combinar as seleções.`;
 }
 
-const estadoInicial = { selecoes: [] as SelecaoBilhete[], tipo: "Simples" as TipoBilhete };
+// Sem "tipo" no estado: Simples/Multipla deriva das pernas (tipoAutomatico).
+const estadoInicial = { selecoes: [] as SelecaoBilhete[], criarAposta: {} as Record<string, boolean> };
 
 // So o estado do bilhete; valor apostado e envio ficam na tela, e as regras de aceitacao no backend.
 export const useBilhete = create<BilheteState>()((set, get) => ({
@@ -82,12 +144,17 @@ export const useBilhete = create<BilheteState>()((set, get) => ({
 
   remover: (selecao) => set((s) => ({ selecoes: s.selecoes.filter((x) => x.selecao !== selecao) })),
 
+  // Criar aposta ligado no jogo: a selecao entra no bloco same-game dele (uma por mercado); senao, perna simples.
   alternarSelecao: (selecao) =>
-    get().selecoes.some((x) => x.selecao === selecao.selecao) ? get().remover(selecao.selecao) : get().adicionar(selecao),
+    get().selecoes.some((x) => x.selecao === selecao.selecao)
+      ? get().remover(selecao.selecao)
+      : get().adicionar({ ...selecao, sameGame: get().criarAposta[selecao.jogo] === true }),
 
-  alternarTipo: () => set((s) => ({ tipo: s.tipo === "Simples" ? "Multipla" : "Simples" })),
-
-  definirTipo: (tipo) => set({ tipo }),
+  definirCriarAposta: (jogo, ligado) =>
+    set((s) => ({
+      criarAposta: { ...s.criarAposta, [jogo]: ligado },
+      selecoes: ligado ? s.selecoes.map((x) => (x.jogo === jogo ? { ...x, sameGame: true } : x)) : s.selecoes,
+    })),
 
   atualizarOdds: (precos) => {
     const alteradas: OddAlterada[] = [];

@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BriefcaseBusiness, Percent, ScrollText, Users } from "lucide-react";
+import { BriefcaseBusiness, ChartNoAxesColumn, Percent, ScrollText, Users } from "lucide-react";
 import { TituloPagina } from "@/components/titulo-pagina";
 import { useAuth } from "@/store/auth";
 
 const ABAS = [
   { href: "/gerencia", rotulo: "Clientes", icone: Users, soAdmin: false },
   { href: "/gerencia/auditoria", rotulo: "Auditoria", icone: ScrollText, soAdmin: false },
+  { href: "/gerencia/precificacao", rotulo: "Precificação", icone: ChartNoAxesColumn, soAdmin: false },
   { href: "/gerencia/odds", rotulo: "Odds", icone: Percent, soAdmin: true },
 ] as const;
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueries, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -10,10 +10,23 @@ import { chaveConta, chaveExtrato, chaveSaldo, useConta } from "@/features/conta
 import { AvisoContaBloqueada } from "@/features/conta/componentes";
 import { contaBloqueada, MOTIVO_CONTA_BLOQUEADA } from "@/features/conta/estado";
 import { loginComRetorno } from "@/features/identidade/proximo";
-import { buscarJogos, chaveJogos, precosPorSelecao } from "@/features/jogos/api";
+import { chaveCriarAposta, opcoesCotacao } from "@/features/criar-aposta/api";
+import { assinaturaPrecos } from "@/features/criar-aposta/regras";
+import { buscarJogos, chaveJogos, precosPorSelecao, useJogos } from "@/features/jogos/api";
 import { classeRealce, classeRealceTexto, useRealceOdd } from "@/features/jogos/realce-odd";
 import { formatoOdd, formatoReais } from "@/lib/formatos";
-import { jogosRepetidos, mensagemJogoRepetido, useBilhete, type OddAlterada } from "@/store/bilhete";
+import {
+  jogosRepetidos,
+  mensagemJogoRepetido,
+  oddTotalDasPernas,
+  pernasDoBilhete,
+  produtoIngenuo,
+  tipoAutomatico,
+  useBilhete,
+  type OddAlterada,
+  type Perna,
+  type SelecaoBilhete,
+} from "@/store/bilhete";
 import { useAuth } from "@/store/auth";
 import { montarAposta, useApostar, type ResultadoAposta } from "./api";
 
@@ -24,11 +37,13 @@ type Aviso =
   | { tipo: "erro"; mensagem: string };
 
 /**
- * Conteudo do bilhete flutuante (.slip do redesign): selecoes, simples/multipla, valor e envio. A odd
- * total aqui e so exibicao. Quem posiciona, abre e fecha e o BilheteFlutuante.
+ * Conteudo do bilhete flutuante (.slip do redesign): UMA aposta com PERNAS agrupadas por jogo (selecao simples
+ * ou bloco same-game do "Criar aposta", com a odd combinada da casa e o produto ingenuo riscado), rotulo
+ * automatico (1 perna = Simples, 2+ = Multipla), um valor, odd total (produto das pernas) e retorno. A odd
+ * total aqui e so exibicao: a casa re-cota tudo no aceite. Quem posiciona, abre e fecha e o BilheteFlutuante.
  */
 export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; onFechar: () => void }) {
-  const { selecoes, tipo, remover, definirTipo, limpar, atualizarOdds } = useBilhete();
+  const { selecoes, remover, limpar, atualizarOdds } = useBilhete();
   // O cliente da aposta e o do token. O backend ainda le clienteId do corpo, entao vai la tambem.
   const clienteId = useAuth((s) => s.usuario?.clientId ?? null);
   // Visitante (vitrine publica): monta o bilhete a vontade; para apostar, entra.
@@ -42,19 +57,39 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; onFech
   const conta = useConta(clienteId);
   const bloqueada = contaBloqueada(conta.data);
 
-  const oddTotal = selecoes.reduce((produto, s) => produto * s.odd, 1);
+  const pernas = pernasDoBilhete(selecoes);
+  const tipo = tipoAutomatico(pernas);
+  // Cada bloco same-game e cotado pela casa (odd combinada por correlacao); refaz quando os precos do jogo mudam.
+  const jogos = useJogos().data;
+  const blocos = pernas.filter((p): p is Extract<Perna, { tipo: "sameGame" }> => p.tipo === "sameGame");
+  const cotacoes = useQueries({
+    queries: blocos.map((b) => {
+      const jogo = jogos?.find((j) => j.jogo === b.jogo);
+      const comoPernas = b.selecoes.map((s) => ({ selecao: s.selecao, mercado: s.mercado, descricao: s.rotulo }));
+      return opcoesCotacao(
+        b.selecoes.map((s) => s.selecao),
+        jogo ? assinaturaPrecos(jogo, comoPernas) : "",
+      );
+    }),
+  });
+  const cotacaoPorJogo = new Map(blocos.map((b, i) => [b.jogo, cotacoes[i]] as const));
+  const oddsBlocos = new Map(blocos.map((b, i) => [b.jogo, cotacoes[i].data?.motivo ? null : (cotacoes[i].data?.odd ?? null)] as const));
+  const oddTotal = oddTotalDasPernas(pernas, oddsBlocos);
+  const cotando = cotacoes.some((c) => c.isFetching);
+
   const valorNumero = Number(valor.replace(",", "."));
   const valorValido = Number.isFinite(valorNumero) && valorNumero > 0;
-  // Multipla padrao: UMA selecao por jogo (a casa recusa; aqui o bilhete ja avisa e trava o botao).
-  const repetidos = tipo === "Multipla" ? jogosRepetidos(selecoes) : [];
+  // UMA perna por jogo (a casa recusa; aqui o bilhete ja avisa e trava o botao). O bloco same-game conta como uma.
+  const repetidos = jogosRepetidos(selecoes);
   const jogosComRepeticao = new Set(repetidos.map((r) => r.jogo));
-  const quantidadeOk = (tipo === "Simples" ? selecoes.length === 1 : selecoes.length >= 2) && repetidos.length === 0;
-  const podeApostar = clienteId !== null && selecoes.length > 0 && quantidadeOk && valorValido && !apostar.isPending;
+  const quantidadeOk = pernas.length > 0 && repetidos.length === 0 && oddTotal !== null;
+  const podeApostar = clienteId !== null && quantidadeOk && !cotando && valorValido && !apostar.isPending;
 
   async function enviar() {
     if (!clienteId) return;
     setAviso(null);
-    const req = montarAposta({ clienteId, tipo, selecoes, valor: valorNumero, requestId: crypto.randomUUID() });
+    const oddsVistas = new Map([...oddsBlocos].filter((e): e is [string, number] => e[1] !== null));
+    const req = montarAposta({ clienteId, selecoes, valor: valorNumero, requestId: crypto.randomUUID(), oddsBlocos: oddsVistas });
 
     try {
       const resultado = await apostar.mutateAsync(req);
@@ -80,7 +115,9 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; onFech
       }
       if (motivo === "odd mudou") {
         // Busca o book de novo, para a lista mostrar o preco novo, e atualiza o bilhete com ele.
+        // Os blocos same-game sao re-cotados (a odd combinada nova aparece no bilhete).
         const jogos = await queryClient.fetchQuery({ queryKey: chaveJogos, queryFn: buscarJogos, staleTime: 0 });
+        await queryClient.invalidateQueries({ queryKey: chaveCriarAposta });
         setAviso({ tipo: "recusada", motivo, oddsAlteradas: atualizarOdds(precosPorSelecao(jogos)) });
         return;
       }
@@ -131,50 +168,33 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; onFech
     <>
       {cabecalho}
 
-      <div className="mx-[15px] mt-3 mb-1.5 flex shrink-0 rounded-full border border-border bg-surface-2 p-[3px]" role="tablist">
-        {(["Simples", "Multipla"] as const).map((t) => (
-          <button
-            key={t}
-            role="tab"
-            aria-selected={tipo === t}
-            onClick={() => definirTipo(t)}
-            className={[
-              "flex-1 rounded-full p-[7px] text-[12.5px] font-semibold transition-colors",
-              tipo === t ? "bg-primary text-primary-foreground" : "text-text-dim hover:text-foreground",
-            ].join(" ")}
-          >
-            {t === "Multipla" ? "Múltipla" : t}
-          </button>
-        ))}
-      </div>
-
       {selecoes.length === 0 ? (
         // Logo depois de uma aposta aceita o bilhete esta vazio, mas a confirmacao (aviso) e o que importa.
         aviso === null && <p className="px-5 py-[30px] text-center text-[13px] text-text-faint">Clique numa odd para montar seu bilhete.</p>
       ) : (
-        // .legs: so a lista rola; cabecalho e rodape ficam fixos no painel.
+        // .legs: so a lista rola; cabecalho e rodape ficam fixos no painel. Agrupada por jogo.
         <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-[15px] py-1.5">
-          {selecoes.map((s) => (
-            <li key={s.selecao} className="border-b border-line-soft py-[11px] last:border-b-0">
-              <div className="flex items-start gap-2">
-                <p className="min-w-0 text-[13.5px] font-semibold">{s.rotulo}</p>
-                <button
-                  type="button"
-                  onClick={() => remover(s.selecao)}
-                  aria-label={`Remover ${s.rotulo} (${s.descricaoJogo})`}
-                  className="ml-auto grid shrink-0 place-items-center rounded-md p-0.5 text-text-faint hover:text-destructive"
-                >
-                  <X aria-hidden size={15} strokeWidth={2} />
-                </button>
-              </div>
-              <p className="mt-0.5 truncate text-[11.5px] text-text-faint">{s.descricaoJogo}</p>
-              {jogosComRepeticao.has(s.jogo) && (
-                <p className="mt-0.5 text-[11px] font-semibold text-destructive">Mesmo jogo de outra seleção do bilhete</p>
+          {agruparPorJogo(pernas).map(({ jogo, descricaoJogo, pernas: doJogo }) => (
+            <li key={jogo} className="border-b border-line-soft py-[11px] last:border-b-0">
+              <p className="truncate text-[11.5px] font-semibold text-text-faint">{descricaoJogo}</p>
+              {jogosComRepeticao.has(jogo) && (
+                <p className="mt-0.5 text-[11px] font-semibold text-destructive">Este jogo está em mais de uma perna</p>
               )}
-              <div className="mt-1.5 flex items-center gap-2">
-                <span className="min-w-0 truncate text-[11.5px] text-text-dim">{s.nomeMercado}</span>
-                <OddDoBilhete odd={s.odd} />
-              </div>
+              {doJogo.map((p) =>
+                p.tipo === "simples" ? (
+                  <PernaSimples key={p.selecao.selecao} s={p.selecao} onRemover={remover} />
+                ) : (
+                  <PernaSameGame
+                    key={`sgm:${p.jogo}`}
+                    perna={p}
+                    odd={oddsBlocos.get(p.jogo) ?? null}
+                    motivo={cotacaoPorJogo.get(p.jogo)?.data?.motivo ?? null}
+                    cotando={cotacaoPorJogo.get(p.jogo)?.isFetching ?? false}
+                    erro={cotacaoPorJogo.get(p.jogo)?.isError ?? false}
+                    onRemover={remover}
+                  />
+                ),
+              )}
             </li>
           ))}
         </ul>
@@ -182,12 +202,14 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; onFech
 
       {selecoes.length > 0 && (
         <div className="shrink-0 space-y-2.5 border-t border-line-soft px-[15px] py-[13px] text-[13px]">
-          {tipo === "Multipla" && selecoes.length > 1 && (
-            <div className="flex justify-between">
-              <span className="text-text-dim">Odd total</span>
-              <span className="font-bold tabular-nums">{formatoOdd.format(oddTotal)}</span>
-            </div>
-          )}
+          <div className="flex justify-between">
+            <span className="text-text-dim">
+              {tipo === "Multipla" ? "Múltipla" : "Simples"} · {pernas.length} {pernas.length === 1 ? "perna" : "pernas"}
+            </span>
+            <span className="font-bold tabular-nums">
+              {oddTotal !== null ? <>Odd total {formatoOdd.format(oddTotal)}</> : <span className="font-normal text-text-faint">Cotando…</span>}
+            </span>
+          </div>
           <label className="flex items-center gap-2.5 rounded-[10px] border border-border bg-surface-2 px-3 py-2.5 focus-within:border-primary">
             <span className="text-[11px] tracking-[0.05em] text-text-faint uppercase">Valor da aposta (R$)</span>
             <input
@@ -197,7 +219,7 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; onFech
               className="ml-auto w-24 min-w-0 bg-transparent text-right text-[15px] font-bold tabular-nums outline-none"
             />
           </label>
-          {valorValido && quantidadeOk && (
+          {valorValido && quantidadeOk && oddTotal !== null && (
             <div className="flex items-center justify-between">
               <span className="text-text-dim">Retorno potencial</span>
               <span className="text-base font-extrabold tabular-nums text-amber-ink">{formatoReais.format(valorNumero * oddTotal)}</span>
@@ -211,13 +233,7 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; onFech
               {mensagemJogoRepetido(r)}
             </p>
           ))}
-          {!quantidadeOk && repetidos.length === 0 && (
-            <p className="text-[11px] text-text-faint">
-              {tipo === "Simples"
-                ? "Simples aceita uma seleção só: remova as outras ou troque para Múltipla."
-                : "Múltipla precisa de pelo menos duas seleções."}
-            </p>
-          )}
+
           {!logado ? (
             <Link
               href={loginComRetorno(pathname)}
@@ -245,6 +261,99 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; onFech
         aviso && <AvisoAposta aviso={aviso} onFechar={() => setAviso(null)} />
       )}
     </>
+  );
+}
+
+/** Pernas agrupadas por jogo, na ordem do bilhete. */
+function agruparPorJogo(pernas: readonly Perna[]) {
+  const grupos: { jogo: string; descricaoJogo: string; pernas: Perna[] }[] = [];
+  for (const p of pernas) {
+    const g = grupos.find((x) => x.jogo === p.jogo);
+    if (g) g.pernas.push(p);
+    else grupos.push({ jogo: p.jogo, descricaoJogo: p.descricaoJogo, pernas: [p] });
+  }
+  return grupos;
+}
+
+function BotaoRemover({ s, onRemover }: { s: SelecaoBilhete; onRemover: (selecao: string) => void }) {
+  return (
+    <button
+      type="button"
+      onClick={() => onRemover(s.selecao)}
+      aria-label={`Remover ${s.rotulo} (${s.descricaoJogo})`}
+      className="ml-auto grid shrink-0 place-items-center rounded-md p-0.5 text-text-faint hover:text-destructive"
+    >
+      <X aria-hidden size={15} strokeWidth={2} />
+    </button>
+  );
+}
+
+function PernaSimples({ s, onRemover }: { s: SelecaoBilhete; onRemover: (selecao: string) => void }) {
+  return (
+    <div className="mt-1.5">
+      <div className="flex items-start gap-2">
+        <p className="min-w-0 text-[13.5px] font-semibold">{s.rotulo}</p>
+        <BotaoRemover s={s} onRemover={onRemover} />
+      </div>
+      <div className="mt-0.5 flex items-center gap-2">
+        <span className="min-w-0 truncate text-[11.5px] text-text-dim">{s.nomeMercado}</span>
+        <OddDoBilhete odd={s.odd} />
+      </div>
+    </div>
+  );
+}
+
+/** Bloco same-game: os mercados do jogo e a odd COMBINADA da casa, com o produto ingenuo riscado ao lado. */
+function PernaSameGame({
+  perna,
+  odd,
+  motivo,
+  cotando,
+  erro,
+  onRemover,
+}: {
+  perna: Extract<Perna, { tipo: "sameGame" }>;
+  odd: number | null;
+  motivo: string | null;
+  cotando: boolean;
+  erro: boolean;
+  onRemover: (selecao: string) => void;
+}) {
+  const ingenuo = produtoIngenuo(perna.selecoes);
+  return (
+    <div className="mt-1.5 rounded-[10px] border border-line-soft bg-surface-2 px-2.5 py-2">
+      <p className="text-[11px] font-bold tracking-[0.05em] text-amber-ink uppercase">Criar aposta</p>
+      <ul className="mt-1 space-y-1">
+        {perna.selecoes.map((s) => (
+          <li key={s.selecao} className="flex items-start gap-2">
+            <span className="min-w-0 text-[13px]">
+              <b className="font-semibold">{s.rotulo}</b> <span className="text-[11.5px] text-text-dim">· {s.nomeMercado}</span>
+            </span>
+            <BotaoRemover s={s} onRemover={onRemover} />
+          </li>
+        ))}
+      </ul>
+      <div className="mt-1.5 flex items-baseline justify-end gap-2 border-t border-line-soft pt-1.5" aria-live="polite">
+        {motivo ? (
+          <span className="text-[11.5px] font-semibold text-destructive">{motivo}</span>
+        ) : odd !== null ? (
+          <>
+            {Math.abs(ingenuo - odd) >= 0.005 && (
+              <span className="text-xs text-text-faint line-through tabular-nums" title="Multiplicação simples das odds">
+                {formatoOdd.format(ingenuo)}
+              </span>
+            )}
+            <span className={cotando ? "opacity-60" : ""}>
+              <OddDoBilhete odd={odd} />
+            </span>
+          </>
+        ) : erro ? (
+          <span className="text-[11.5px] text-destructive">Não foi possível cotar.</span>
+        ) : (
+          <span className="text-[11.5px] text-text-faint">Cotando…</span>
+        )}
+      </div>
+    </div>
   );
 }
 

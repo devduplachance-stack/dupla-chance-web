@@ -127,3 +127,32 @@ export function placarFinal(s: Pick<BilheteSelecaoResposta, "placarCasa" | "plac
 export function maisRecentesPrimeiro<T extends Pick<BilheteResposta, "criadoEm">>(bilhetes: readonly T[]): T[] {
   return [...bilhetes].sort((a, b) => Date.parse(b.criadoEm) - Date.parse(a.criadoEm));
 }
+
+/** Perna do bilhete na tela: selecao simples, ou bloco same-game (Criar aposta dentro da multipla) com a odd do bloco. */
+export type PernaExibida =
+  | { tipo: "simples"; selecao: BilheteSelecaoResposta }
+  | { tipo: "bloco"; indice: number; odd: number | null; descricaoJogo: string | null; selecoes: BilheteSelecaoResposta[] };
+
+/**
+ * Agrupa as selecoes do mesmo bloco same-game (pernaSameGame igual) numa perna so, na posicao da primeira delas,
+ * com a odd combinada do bloco (oddPerna). Selecao sem pernaSameGame segue simples.
+ */
+export function pernasExibidas(selecoes: readonly BilheteSelecaoResposta[]): PernaExibida[] {
+  const pernas: PernaExibida[] = [];
+  const blocos = new Map<number, Extract<PernaExibida, { tipo: "bloco" }>>();
+  for (const s of selecoes) {
+    if (s.pernaSameGame === null || s.pernaSameGame === undefined) {
+      pernas.push({ tipo: "simples", selecao: s });
+      continue;
+    }
+    let bloco = blocos.get(s.pernaSameGame);
+    if (!bloco) {
+      const jogo = s.mandante && s.visitante ? `${s.mandante} x ${s.visitante}` : null;
+      bloco = { tipo: "bloco", indice: s.pernaSameGame, odd: s.oddPerna ?? null, descricaoJogo: jogo, selecoes: [] };
+      blocos.set(s.pernaSameGame, bloco);
+      pernas.push(bloco);
+    }
+    bloco.selecoes.push(s);
+  }
+  return pernas;
+}

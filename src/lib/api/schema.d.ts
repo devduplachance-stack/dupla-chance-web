@@ -125,6 +125,79 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/backoffice/oddsapiio/diagnostico": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    amostra?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/backoffice/precificacao/relatorio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    de?: string;
+                    ate?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RelatorioPrecificacaoResposta"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/backoffice/status": {
         parameters: {
             query?: never;
@@ -1730,6 +1803,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ingestao/criar-aposta/cotar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CotarCriarApostaRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CotacaoCriarApostaResposta"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CotacaoCriarApostaResposta"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ingestao/precos": {
         parameters: {
             query?: never;
@@ -1930,6 +2051,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/risco/limites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LimitesPublicosResposta"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1937,6 +2093,18 @@ export interface components {
         AlterarFatorOddsRequest: {
             /** Format: double */
             fatorPercentual: number;
+        };
+        AoVivoResposta: {
+            /** Format: int32 */
+            placarCasa?: number | null;
+            /** Format: int32 */
+            placarFora?: number | null;
+            /** Format: int32 */
+            minuto?: number | null;
+            /** Format: int32 */
+            segundosJogados?: number | null;
+            relogioRodando?: boolean | null;
+            suspenso: boolean;
         };
         ApostaRequest: {
             requestId?: string | null;
@@ -1968,6 +2136,9 @@ export interface components {
             odd: number;
             /** Format: int64 */
             versao: number;
+            bloco?: string | null;
+            /** Format: double */
+            oddBloco?: number | null;
         };
         BilheteResposta: {
             /** Format: uuid */
@@ -2011,6 +2182,10 @@ export interface components {
             linha?: number | null;
             aguardandoManual: boolean;
             encerramentoJogo?: string | null;
+            /** Format: int32 */
+            pernaSameGame?: number | null;
+            /** Format: double */
+            oddPerna?: number | null;
         };
         BloqueioResposta: {
             /** Format: date-time */
@@ -2050,6 +2225,20 @@ export interface components {
             estado: string;
             podeApostar: boolean;
             bloqueio?: components["schemas"]["BloqueioResposta"] | null;
+        };
+        CotacaoCriarApostaResposta: {
+            jogo?: string | null;
+            /** Format: double */
+            odd?: number | null;
+            /** Format: double */
+            probabilidade?: number | null;
+            /** Format: double */
+            produtoIngenuo?: number | null;
+            pernas: components["schemas"]["PernaCriarApostaResposta"][];
+            motivo?: string | null;
+        };
+        CotarCriarApostaRequest: {
+            selecoes?: string[] | null;
         };
         DadosCadastroCliente: {
             login: string;
@@ -2189,6 +2378,39 @@ export interface components {
             valor: number;
             idLiberacao?: string | null;
         };
+        LimitesPublicosResposta: {
+            /** Format: double */
+            oddMaximaPorSelecao: number;
+            /** Format: double */
+            tetoOddCombinada: number;
+            /** Format: double */
+            tetoRetornoPorBilhete: number;
+        };
+        LinhaRelatorioPrecificacao: {
+            grupo: string;
+            /** Format: int32 */
+            selecoes: number;
+            /** Format: int32 */
+            comProbAceite: number;
+            /** Format: double */
+            holdTeorico?: number | null;
+            /** Format: int32 */
+            simplesLiquidadas: number;
+            /** Format: double */
+            apostado: number;
+            /** Format: double */
+            pago: number;
+            /** Format: double */
+            ggr: number;
+            /** Format: double */
+            holdReal?: number | null;
+            /** Format: int32 */
+            comClv: number;
+            /** Format: double */
+            clvMedio?: number | null;
+            /** Format: double */
+            variacaoProbMedia?: number | null;
+        };
         LiquidacaoResposta: {
             /** Format: uuid */
             bilheteId: string;
@@ -2237,6 +2459,14 @@ export interface components {
             /** Format: date-time */
             cadastradoEm: string;
         };
+        PernaCriarApostaResposta: {
+            selecao: string;
+            mercado: string;
+            nomeMercado?: string | null;
+            rotulo?: string | null;
+            /** Format: double */
+            oddReferencia: number;
+        };
         PrecosJogoResposta: {
             jogo: string;
             mandante: string;
@@ -2256,6 +2486,7 @@ export interface components {
             arbitro?: string | null;
             arbitroPais?: string | null;
             esporte: string;
+            aoVivo?: components["schemas"]["AoVivoResposta"] | null;
         };
         PrecosMercadoResposta: {
             mercado: string;
@@ -2289,6 +2520,15 @@ export interface components {
         };
         RegenerarCodigosRequest: {
             codigo: string;
+        };
+        RelatorioPrecificacaoResposta: {
+            /** Format: date-time */
+            de: string;
+            /** Format: date-time */
+            ate: string;
+            total: components["schemas"]["LinhaRelatorioPrecificacao"];
+            porMercado: components["schemas"]["LinhaRelatorioPrecificacao"][];
+            porLiga: components["schemas"]["LinhaRelatorioPrecificacao"][];
         };
         SaldoResposta: {
             /** Format: uuid */

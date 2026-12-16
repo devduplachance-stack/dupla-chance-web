@@ -25,4 +25,24 @@ describe("montarAposta", () => {
       selecoes: [{ evento: "fla-cor", mercado: "fla-cor:1x2", selecao: "fla-cor:1x2:casa", odd: 1.85, versao: 3 }],
     });
   });
+
+  it("bloco same-game vai com a chave do bloco e a odd combinada vista; tipo automatico pelas pernas", () => {
+    const flaBtts: SelecaoBilhete = { ...flaCasa, mercado: "fla-cor:ambas_marcam", selecao: "fla-cor:ambas_marcam:sim", odd: 1.9, sameGame: true };
+    const palFora: SelecaoBilhete = { ...flaCasa, jogo: "pal-sao", mercado: "pal-sao:1x2", selecao: "pal-sao:1x2:fora", odd: 3.2 };
+    const req = montarAposta({
+      clienteId: "c-1",
+      selecoes: [{ ...flaCasa, sameGame: true }, flaBtts, palFora],
+      valor: 10,
+      requestId: "r-2",
+      oddsBlocos: new Map([["fla-cor", 3.05]]),
+    });
+    expect(req.tipo).toBe("Multipla");
+    expect(req.selecoes).toEqual([
+      { evento: "fla-cor", mercado: "fla-cor:1x2", selecao: "fla-cor:1x2:casa", odd: 1.85, versao: 3, bloco: "fla-cor", oddBloco: 3.05 },
+      { evento: "fla-cor", mercado: "fla-cor:ambas_marcam", selecao: "fla-cor:ambas_marcam:sim", odd: 1.9, versao: 3, bloco: "fla-cor", oddBloco: 3.05 },
+      { evento: "pal-sao", mercado: "pal-sao:1x2", selecao: "pal-sao:1x2:fora", odd: 3.2, versao: 3 },
+    ]);
+    // So o bloco: uma perna = Simples.
+    expect(montarAposta({ clienteId: "c-1", selecoes: [{ ...flaCasa, sameGame: true }, flaBtts], valor: 10, requestId: "r-3" }).tipo).toBe("Simples");
+  });
 });

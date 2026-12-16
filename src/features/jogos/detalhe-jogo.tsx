@@ -5,18 +5,29 @@ import Link from "next/link";
 import { ArrowLeft, CalendarDays, ChevronDown, MapPin, Trophy, Whistle, type LucideIcon } from "lucide-react";
 import { Bandeira } from "@/components/bandeira";
 import { BilheteFlutuante } from "@/features/bilhete/bilhete-flutuante";
-import { CriarAposta } from "@/features/criar-aposta/criar-aposta";
 import { podeCriarAposta } from "@/features/criar-aposta/regras";
 import { useConta } from "@/features/conta/api";
 import { contaBloqueada } from "@/features/conta/estado";
 import { EstrelaFavorito } from "@/features/favoritos/estrela";
 import { useAuth } from "@/store/auth";
-import { useJogos, type Jogo, type Mercado } from "./api";
+import { useBilhete } from "@/store/bilhete";
+import { acimaDoLimite, useJogos, useLimitesCasa, type Jogo, type Mercado, type Selecao } from "./api";
 import { BotaoOdd } from "./botao-odd";
 import { esporteDoJogo, semEscudo } from "./agrupamento";
 import { Escudo, IconeEsporte } from "./escudo";
 import { jogoAoVivo, SeloAoVivo } from "./ao-vivo";
 import { itensMatchInfo, type ItemMatchInfo } from "./match-info";
+import {
+  CATEGORIAS,
+  categoriasDoJogo,
+  mercadoNaCategoria,
+  montarBlocos,
+  rotuloComLinha,
+  rotuloLinha,
+  tipoDoMercado,
+  type Bloco,
+  type Categoria,
+} from "./blocos-mercado";
 
 /**
  * Detalhe do jogo (/jogo/[id], view "Detalhe do jogo" do redesign): cabecalho com liga e times, faixa
@@ -29,13 +40,15 @@ export function DetalheJogo({ id }: { id: string }) {
   const bloqueada = contaBloqueada(useConta(clienteId).data);
   const { data, isPending, isError, refetch } = useJogos();
   const jogo = data?.find((j) => j.jogo === id);
-  const [modo, setModo] = useState<"mercados" | "criar">("mercados");
-  // Criar aposta: futebol, pre-jogo (ao vivo fica para depois). Se o jogo comecar, volta aos mercados.
-  const criar = !!jogo && podeCriarAposta(jogo) && modo === "criar";
+  const [categoria, setCategoria] = useState<Categoria>("todos");
+  // Criar aposta: so o on/off por enquanto (o comportamento vem depois). So futebol pre-jogo: ao vivo, some.
+  // No bilhete (store), por jogo: ligado, os cliques neste jogo montam o bloco same-game.
+  const criarAposta = useBilhete((s) => (jogo ? s.criarAposta[jogo.jogo] === true : false));
+  const definirCriarAposta = useBilhete((s) => s.definirCriarAposta);
 
   return (
     <main className="w-full flex-1">
-      <div className="mx-auto w-full max-w-[760px] min-w-0 px-4 pt-[14px] pb-28 lg:px-[18px]">
+      <div className="mx-auto w-full max-w-[1400px] min-w-0 px-4 pt-[14px] pb-28 lg:px-[18px]">
         <Link href="/" className="mb-1 inline-flex min-h-10 items-center gap-[7px] text-[13px] font-semibold text-text-dim hover:text-foreground">
           <ArrowLeft aria-hidden size={16} strokeWidth={2} />
           Voltar aos jogos
@@ -58,20 +71,14 @@ export function DetalheJogo({ id }: { id: string }) {
         ) : (
           <>
             <CabecalhoJogo jogo={jogo} />
-            {podeCriarAposta(jogo) && <SeletorModo modo={criar ? "criar" : "mercados"} onModo={setModo} />}
-            {criar ? (
-              <>
-                <h2 className="sr-only">Criar aposta</h2>
-                <CriarAposta jogo={jogo} bloqueada={bloqueada} />
-              </>
-            ) : (
-              <>
-                <h2 className="sr-only">Mercados</h2>
-                {jogo.mercados.map((m) => (
-                  <GrupoMercado key={m.mercado} jogo={jogo} mercado={m} bloqueada={bloqueada} />
-                ))}
-              </>
-            )}
+            <MercadosDoJogo
+              jogo={jogo}
+              bloqueada={bloqueada}
+              categoria={categoria}
+              onCategoria={setCategoria}
+              criarAposta={criarAposta && podeCriarAposta(jogo) && !jogoAoVivo(jogo)}
+              onCriarAposta={podeCriarAposta(jogo) && !jogoAoVivo(jogo) ? (ligado) => definirCriarAposta(jogo.jogo, ligado) : null}
+            />
           </>
         )}
       </div>
@@ -81,28 +88,196 @@ export function DetalheJogo({ id }: { id: string }) {
   );
 }
 
-/** Alterna entre os mercados (bilhete simples/multipla) e o Criar aposta (combo do mesmo jogo). */
-function SeletorModo({ modo, onModo }: { modo: "mercados" | "criar"; onModo: (m: "mercados" | "criar") => void }) {
-  const opcoes = [
-    ["mercados", "Mercados"],
-    ["criar", "Criar aposta"],
-  ] as const;
+/**
+ * Barra de categorias (filtra os blocos; categoria vazia some) + o botao on/off do Criar aposta, e a grade
+ * de blocos: 1 coluna no celular, 2 a partir de md, 3 em telas largas (sem rolagem horizontal).
+ */
+function MercadosDoJogo({
+  jogo,
+  bloqueada,
+  categoria,
+  onCategoria,
+  criarAposta,
+  onCriarAposta,
+}: {
+  jogo: Jogo;
+  bloqueada: boolean;
+  categoria: Categoria;
+  onCategoria: (c: Categoria) => void;
+  criarAposta: boolean;
+  /** null = sem Criar aposta neste jogo (ao vivo ou fora do futebol): o botao some. */
+  onCriarAposta: ((ligado: boolean) => void) | null;
+}) {
+  const disponiveis = categoriasDoJogo(jogo);
+  // A categoria escolhida ficou vazia (o book mudou): volta para Todos.
+  const ativa = disponiveis.includes(categoria) ? categoria : "todos";
+  const blocos = montarBlocos(
+    jogo,
+    jogo.mercados.filter((m) => mercadoNaCategoria(tipoDoMercado(jogo.jogo, m.mercado), ativa)),
+  );
+
   return (
-    <div role="group" aria-label="Modo" className="mb-3 grid grid-cols-2 gap-1 rounded-[11px] bg-surface-2 p-1">
-      {opcoes.map(([valor, rotulo]) => (
-        <button
-          key={valor}
-          type="button"
-          aria-pressed={modo === valor}
-          onClick={() => onModo(valor)}
-          className={`rounded-lg py-2 text-[13.5px] font-bold transition-colors ${
-            modo === valor ? "bg-primary text-primary-foreground" : "text-text-dim hover:text-foreground"
-          }`}
-        >
-          {rotulo}
-        </button>
-      ))}
-    </div>
+    <>
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <nav aria-label="Categorias de mercado" className="flex min-w-0 flex-1 flex-wrap gap-1.5">
+          {CATEGORIAS.filter((c) => disponiveis.includes(c.id)).map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              aria-pressed={ativa === c.id}
+              onClick={() => onCategoria(c.id)}
+              className={`min-h-9 rounded-full px-3.5 text-[13px] font-semibold transition-colors ${
+                ativa === c.id ? "bg-primary text-primary-foreground" : "bg-surface-2 text-text-dim hover:text-foreground"
+              }`}
+            >
+              {c.rotulo}
+            </button>
+          ))}
+        </nav>
+        {onCriarAposta && (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={criarAposta}
+            onClick={() => onCriarAposta(!criarAposta)}
+            className="flex min-h-9 shrink-0 items-center gap-2 rounded-full bg-surface-2 py-1 pr-1.5 pl-3.5 text-[13px] font-semibold text-foreground"
+          >
+            Criar aposta
+            <span
+              aria-hidden
+              className={`relative h-5 w-9 rounded-full transition-colors ${criarAposta ? "bg-primary" : "bg-surface-3"}`}
+            >
+              <span
+                className={`absolute top-0.5 size-4 rounded-full bg-white shadow transition-[left] ${criarAposta ? "left-[18px]" : "left-0.5"}`}
+              />
+            </span>
+          </button>
+        )}
+      </div>
+
+      <h2 className="sr-only">{CATEGORIAS.find((c) => c.id === ativa)?.rotulo}</h2>
+      <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2 2xl:grid-cols-3">
+        {blocos.map((b) => (
+          <BlocoMercado key={b.chave} jogo={jogo} bloco={b} bloqueada={bloqueada} />
+        ))}
+      </div>
+    </>
+  );
+}
+
+function BlocoMercado({ jogo, bloco, bloqueada }: { jogo: Jogo; bloco: Bloco; bloqueada: boolean }) {
+  const [escolhida, setEscolhida] = useState<number | null>(null);
+  if (bloco.tipo === "simples") return <GrupoMercado jogo={jogo} titulo={bloco.titulo} mercado={bloco.mercado} bloqueada={bloqueada} />;
+  if (bloco.tipo === "placar") return <BlocoPlacar jogo={jogo} bloco={bloco} bloqueada={bloqueada} />;
+
+  // Linha escolhida; se ela saiu do feed (ou nenhuma escolhida), a padrao (gols: 2.5).
+  const atual = bloco.linhas.find((l) => l.linha === escolhida) ?? bloco.linhas.find((l) => l.linha === bloco.padrao) ?? bloco.linhas[0];
+  const handicap = /handicap_$/.test(bloco.chave);
+  const seletor =
+    bloco.linhas.length > 1 ? (
+      <div role="group" aria-label={`Linha de ${bloco.titulo}`} className="flex flex-wrap gap-1.5 px-4 pb-2.5">
+        {bloco.linhas.map((l) => (
+          <button
+            key={l.linha}
+            type="button"
+            aria-pressed={l.linha === atual.linha}
+            onClick={() => setEscolhida(l.linha)}
+            className={`min-h-8 rounded-full px-3 text-[12.5px] font-semibold tabular-nums transition-colors ${
+              l.linha === atual.linha ? "bg-foreground text-background" : "bg-surface-2 text-text-dim hover:text-foreground"
+            }`}
+          >
+            {rotuloLinha(l.linha, handicap)}
+          </button>
+        ))}
+      </div>
+    ) : null;
+
+  return (
+    <GrupoMercado
+      jogo={jogo}
+      titulo={bloco.titulo}
+      mercado={atual.mercado}
+      bloqueada={bloqueada}
+      antes={seletor}
+      rotulo={handicap ? (s) => rotuloComLinha(s, atual.linha) : undefined}
+    />
+  );
+}
+
+/**
+ * Placar exato em grade (linhas = gols do mandante, colunas = do visitante) + "Outro placar". Cada celula e um
+ * botao de odd normal: vai ao bilhete como simples, ou entra no bloco same-game com o Criar aposta ligado. A grade
+ * fica completa: celula com odd acima da maxima por selecao da casa aparece cinza ("acima do limite da casa"), sem
+ * clique, para nenhuma aposta ser recusada no aceite.
+ */
+function BlocoPlacar({ jogo, bloco, bloqueada }: { jogo: Jogo; bloco: Extract<Bloco, { tipo: "placar" }>; bloqueada: boolean }) {
+  const { mercado, grade } = bloco;
+  const cap = useLimitesCasa().data?.oddMaximaPorSelecao;
+  return (
+    <details open className="group cartao @container min-w-0 overflow-hidden md:col-span-2">
+      <summary className="flex cursor-pointer list-none items-center gap-2.5 px-4 py-[13px] select-none [&::-webkit-details-marker]:hidden">
+        <h3 className="titulo-secao text-base">{bloco.titulo}</h3>
+        {!mercado.aberto && <span className="pill pill-neutral">Fechado</span>}
+        <ChevronDown aria-hidden size={18} strokeWidth={2} className="ml-auto shrink-0 text-text-faint transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="overflow-x-auto px-4 pb-4">
+        <table className="w-full border-separate border-spacing-1.5 text-[12px]">
+          <caption className="sr-only">{`Placar exato: linhas = gols de ${jogo.mandante}, colunas = gols de ${jogo.visitante}`}</caption>
+          <thead>
+            <tr>
+              <th scope="col" className="text-left font-semibold text-text-faint">
+                <span className="sr-only">Gols</span>
+              </th>
+              {grade.celulas[0].map((_, f) => (
+                <th key={f} scope="col" className="font-semibold text-text-dim">
+                  {f}
+                  <span className="sr-only"> de {jogo.visitante}</span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {grade.celulas.map((linha, c) => (
+              <tr key={c}>
+                <th scope="row" className="pr-1 text-left font-semibold whitespace-nowrap text-text-dim">
+                  {c}
+                  <span className="sr-only"> de {jogo.mandante}</span>
+                </th>
+                {linha.map((s, f) => (
+                  // title tambem na celula: botao desabilitado nao mostra tooltip em todo navegador.
+                  <td key={f} className="min-w-[64px]" title={s && acimaDoLimite(s.odd, cap) ? "acima do limite da casa" : undefined}>
+                    {s ? (
+                      <BotaoOdd
+                        jogo={jogo}
+                        mercado={mercado}
+                        selecao={s}
+                        bloqueada={bloqueada}
+                        rotulo={`${c}-${f}`}
+                        className="w-full"
+                        acimaDoLimite={acimaDoLimite(s.odd, cap)}
+                      />
+                    ) : null}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {grade.outro && (
+          <div className="mt-2 max-w-xs">
+            <BotaoOdd
+              jogo={jogo}
+              mercado={mercado}
+              selecao={grade.outro}
+              bloqueada={bloqueada}
+              variante="larga"
+              rotulo={grade.outro.rotulo}
+              acimaDoLimite={acimaDoLimite(grade.outro.odd, cap)}
+            />
+          </div>
+        )}
+      </div>
+    </details>
   );
 }
 
@@ -199,15 +374,30 @@ function ItemInfo({ item }: { item: ItemMatchInfo }) {
   );
 }
 
-/** .mgroup: titulo do mercado e as selecoes em botoes largos; abre e fecha (aberto por padrao). */
-function GrupoMercado({ jogo, mercado, bloqueada }: { jogo: Jogo; mercado: Mercado; bloqueada: boolean }) {
+/** .mgroup: titulo do bloco, seletor de linha (opcional) e as selecoes em botoes largos; abre e fecha (aberto por padrao). */
+function GrupoMercado({
+  jogo,
+  titulo,
+  mercado,
+  bloqueada,
+  antes = null,
+  rotulo,
+}: {
+  jogo: Jogo;
+  titulo: string;
+  mercado: Mercado;
+  bloqueada: boolean;
+  antes?: ReactNode;
+  rotulo?: (s: Selecao) => string;
+}) {
   // Celular: uma selecao por linha (rotulo inteiro, nada corta: "Empate ou Corinthians", "Menos de 2.5").
   // A partir de sm, 2 ou 3 colunas.
-  const colunas = mercado.selecoes.length === 2 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1 sm:grid-cols-3";
+  // Colunas pela largura do CARD (container query), nao da tela: na grade de 2-3 colunas o card e estreito.
+  const colunas = mercado.selecoes.length === 2 ? "grid-cols-1 @xs:grid-cols-2" : "grid-cols-1 @md:grid-cols-3";
   return (
-    <details open className="group cartao mb-3 overflow-hidden">
+    <details open className="group cartao @container min-w-0 overflow-hidden">
       <summary className="flex cursor-pointer list-none items-center gap-2.5 px-4 py-[13px] select-none [&::-webkit-details-marker]:hidden">
-        <h3 className="titulo-secao text-base">{mercado.nome}</h3>
+        <h3 className="titulo-secao text-base">{titulo}</h3>
         {!mercado.aberto && <span className="pill pill-neutral">Fechado</span>}
         <ChevronDown
           aria-hidden
@@ -216,9 +406,18 @@ function GrupoMercado({ jogo, mercado, bloqueada }: { jogo: Jogo; mercado: Merca
           className="ml-auto shrink-0 text-text-faint transition-transform group-open:rotate-180"
         />
       </summary>
+      {antes}
       <div className={`grid gap-2 px-4 pb-4 ${colunas}`}>
         {mercado.selecoes.map((s) => (
-          <BotaoOdd key={s.selecao} jogo={jogo} mercado={mercado} selecao={s} bloqueada={bloqueada} variante="larga" />
+          <BotaoOdd
+            key={s.selecao}
+            jogo={jogo}
+            mercado={mercado}
+            selecao={s}
+            bloqueada={bloqueada}
+            variante="larga"
+            rotulo={rotulo ? rotulo(s) : s.rotulo}
+          />
         ))}
       </div>
     </details>

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { api } from "@/lib/api/client";
+import type { LimitesPublicosResposta } from "@/lib/api/tipos";
 import { useTempoReal } from "./estado-tempo-real";
 
 // Resposta de GET /api/ingestao/precos (no OpenAPI: components["schemas"]["PrecosJogoResposta"][]).
@@ -84,6 +85,28 @@ export function precosPorSelecao(jogos: Jogo[]): Map<string, { odd: number | nul
  * A odd pode ser clicada (entrar/sair do bilhete)? So com mercado aberto, preco aberto e a conta do
  * cliente nao bloqueada (bloqueada, o backend recusa a aposta de qualquer jeito).
  */
+export const chaveLimitesCasa = ["risco", "limites"] as const;
+
+/**
+ * GET /api/risco/limites (publico): limites da casa vindos de Risco:* no backend (nunca fixos no front). A tela usa a
+ * odd maxima por selecao para nao oferecer o que o aceite recusaria. Muda so com deploy/config: cache longo.
+ */
+export function useLimitesCasa() {
+  return useQuery({
+    queryKey: chaveLimitesCasa,
+    queryFn: () => api<LimitesPublicosResposta>("/api/risco/limites"),
+    staleTime: 30 * 60_000,
+  });
+}
+
+/**
+ * Odd acima da maxima por selecao da casa: o aceite recusaria (> cap; no cap exato ainda aceita). Sem o limite
+ * carregado, nada e marcado (o aceite continua sendo a palavra final).
+ */
+export function acimaDoLimite(odd: number | null, oddMaximaPorSelecao: number | null | undefined): boolean {
+  return odd !== null && oddMaximaPorSelecao != null && odd > oddMaximaPorSelecao;
+}
+
 export function oddClicavel(s: Pick<Selecao, "odd" | "estado">, mercadoAberto: boolean, contaBloqueada: boolean): boolean {
   return !contaBloqueada && mercadoAberto && s.odd !== null && s.estado === "Open";
 }

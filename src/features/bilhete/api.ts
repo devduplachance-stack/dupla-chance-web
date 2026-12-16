@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { api, ApiError } from "@/lib/api/client";
 import type { ApostaRequest, ApostaResposta } from "@/lib/api/tipos";
-import type { SelecaoBilhete, TipoBilhete } from "@/store/bilhete";
+import { pernasDoBilhete, tipoAutomatico, type SelecaoBilhete, type TipoBilhete } from "@/store/bilhete";
 
 /**
  * Monta o corpo de POST /api/apostas a partir do bilhete. Jogo e mercado vao porque o DTO ainda
@@ -9,23 +9,33 @@ import type { SelecaoBilhete, TipoBilhete } from "@/store/bilhete";
  */
 export function montarAposta(params: {
   clienteId: string;
-  tipo: TipoBilhete;
+  /** Sem tipo: automatico pelas pernas (1 = Simples, 2+ = Multipla). */
+  tipo?: TipoBilhete;
   selecoes: SelecaoBilhete[];
   valor: number;
   requestId: string;
+  /** Odd combinada de cada bloco same-game (por jogo), a que o cliente viu: a casa re-cota e confere. */
+  oddsBlocos?: ReadonlyMap<string, number>;
 }): ApostaRequest {
+  const pernas = pernasDoBilhete(params.selecoes);
+  // Selecao de bloco same-game (2+ do mesmo jogo): vai com a chave do bloco (o jogo) e a odd combinada vista.
+  const blocos = new Set(pernas.filter((p) => p.tipo === "sameGame").map((p) => p.jogo));
   return {
     requestId: params.requestId,
     clienteId: params.clienteId,
-    tipo: params.tipo,
+    tipo: params.tipo ?? tipoAutomatico(pernas),
     valor: params.valor,
-    selecoes: params.selecoes.map((s) => ({
-      evento: s.jogo,
-      mercado: s.mercado,
-      selecao: s.selecao,
-      odd: s.odd,
-      versao: s.versao,
-    })),
+    selecoes: params.selecoes.map((s) => {
+      const bloco = s.sameGame && blocos.has(s.jogo);
+      return {
+        evento: s.jogo,
+        mercado: s.mercado,
+        selecao: s.selecao,
+        odd: s.odd,
+        versao: s.versao,
+        ...(bloco ? { bloco: s.jogo, oddBloco: params.oddsBlocos?.get(s.jogo) ?? null } : {}),
+      };
+    }),
   };
 }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { formatoOdd } from "@/lib/formatos";
+import { selecaoCoberta } from "@/features/criar-aposta/regras";
 import { useBilhete } from "@/store/bilhete";
 import { oddClicavel, type Jogo, type Mercado, type Selecao } from "./api";
 import { classeRealce, classeRealceTexto, useRealceOdd } from "./realce-odd";
@@ -18,6 +19,7 @@ export function BotaoOdd({
   rotulo = s.rotulo,
   variante = "densa",
   className = "",
+  acimaDoLimite = false,
 }: {
   jogo: Jogo;
   mercado: Mercado;
@@ -30,10 +32,16 @@ export function BotaoOdd({
    */
   variante?: "densa" | "larga" | "adaptavel";
   className?: string;
+  /** Odd acima da maxima por selecao da casa: aparece (cinza), mas nao e clicavel, porque o aceite recusaria. */
+  acimaDoLimite?: boolean;
 }) {
   const selecionada = useBilhete((st) => st.selecoes.some((x) => x.selecao === s.selecao));
   const alternarSelecao = useBilhete((st) => st.alternarSelecao);
-  const disponivel = oddClicavel(s, mercado.aberto, bloqueada);
+  // "Criar aposta" ligado no jogo: so os mercados cobertos pelo bloco same-game (escanteios, cartoes, props etc.
+  // seguem como simples: desligue o Criar aposta para aposta-los).
+  const criarAposta = useBilhete((st) => st.criarAposta[jogo.jogo] === true);
+  const foraDoBloco = criarAposta && !selecaoCoberta(jogo.jogo, mercado.mercado, s.selecao);
+  const disponivel = oddClicavel(s, mercado.aberto, bloqueada) && !foraDoBloco && !acimaDoLimite;
   // Tempo real: a odd mudou (SSE) -> realce verde/vermelho por ~1s. Mercado suspenso: desabilita na hora.
   const realce = useRealceOdd(s.odd);
 
@@ -41,7 +49,15 @@ export function BotaoOdd({
     <button
       type="button"
       disabled={!disponivel}
-      title={bloqueada ? "Conta bloqueada: procure seu gerente" : `${s.rotulo} · ${mercado.nome}`}
+      title={
+        bloqueada
+          ? "Conta bloqueada: procure seu gerente"
+          : acimaDoLimite
+            ? "acima do limite da casa"
+            : foraDoBloco
+            ? "Este mercado não entra no Criar aposta: desligue-o para apostar como simples"
+            : `${s.rotulo} · ${mercado.nome}`
+      }
       aria-pressed={selecionada}
       onClick={(e) => {
         // Dentro de um card clicavel: apostar nao abre o jogo.

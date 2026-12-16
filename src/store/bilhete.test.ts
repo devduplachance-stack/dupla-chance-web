@@ -1,5 +1,15 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { jogosRepetidos, mensagemJogoRepetido, useBilhete, type PrecoVigente, type SelecaoBilhete } from "./bilhete";
+import {
+  jogosRepetidos,
+  mensagemJogoRepetido,
+  oddTotalDasPernas,
+  pernasDoBilhete,
+  produtoIngenuo,
+  tipoAutomatico,
+  useBilhete,
+  type PrecoVigente,
+  type SelecaoBilhete,
+} from "./bilhete";
 
 const bilhete = () => useBilhete.getState();
 
@@ -24,9 +34,11 @@ const palFora = selecao("pal-sao:1x2:fora", "pal-sao:1x2", 3.6);
 describe("store do bilhete", () => {
   beforeEach(() => bilhete().limpar());
 
-  it("comeca vazio e em Simples", () => {
+  it("comeca vazio, sem tipo no estado (Simples/Multipla deriva das pernas)", () => {
     expect(bilhete().selecoes).toEqual([]);
-    expect(bilhete().tipo).toBe("Simples");
+    expect("tipo" in bilhete()).toBe(false);
+    expect("alternarTipo" in bilhete()).toBe(false);
+    expect(tipoAutomatico(pernasDoBilhete(bilhete().selecoes))).toBe("Simples");
   });
 
   it("adiciona selecoes de mercados diferentes", () => {
@@ -85,31 +97,14 @@ describe("store do bilhete", () => {
     expect(bilhete().selecoes.map((s) => s.selecao)).toEqual(["fla-cor:1x2:empate"]);
   });
 
-  it("alterna entre Simples e Multipla", () => {
-    bilhete().alternarTipo();
-    expect(bilhete().tipo).toBe("Multipla");
-
-    bilhete().alternarTipo();
-    expect(bilhete().tipo).toBe("Simples");
-  });
-
-  it("definirTipo fixa o tipo e nao mexe nas selecoes", () => {
+  it("limpar zera selecoes e o Criar aposta", () => {
     bilhete().adicionar(flaCasa);
-
-    bilhete().definirTipo("Multipla");
-
-    expect(bilhete().tipo).toBe("Multipla");
-    expect(bilhete().selecoes).toHaveLength(1);
-  });
-
-  it("limpar zera selecoes e volta para Simples", () => {
-    bilhete().adicionar(flaCasa);
-    bilhete().definirTipo("Multipla");
+    bilhete().definirCriarAposta("fla-cor", true);
 
     bilhete().limpar();
 
     expect(bilhete().selecoes).toEqual([]);
-    expect(bilhete().tipo).toBe("Simples");
+    expect(bilhete().criarAposta).toEqual({});
   });
 
   describe("atualizarOdds (depois de um 'odd mudou')", () => {
@@ -186,7 +181,56 @@ describe("regra uma selecao por jogo (multipla padrao)", () => {
 
   it("mensagem clara, no mesmo texto do motivo da casa", () => {
     expect(mensagemJogoRepetido({ jogo: "fla-cor", descricaoJogo: "Flamengo x Corinthians", quantidade: 2 })).toBe(
-      "Múltipla aceita uma seleção por jogo: Flamengo x Corinthians tem 2 seleções no bilhete. Remova uma ou aposte em simples (combinar seleções do mesmo jogo será o Criar Aposta).",
+      "Uma perna por jogo: Flamengo x Corinthians aparece 2 vezes no bilhete. Remova uma ou ligue o Criar aposta nesse jogo para combinar as seleções.",
     );
+  });
+});
+
+describe("bilhete de pernas (simples + blocos same-game)", () => {
+  beforeEach(() => bilhete().limpar());
+
+  const sg = (s: SelecaoBilhete): SelecaoBilhete => ({ ...s, sameGame: true });
+
+  it("Criar aposta OFF: cada clique e uma perna simples", () => {
+    bilhete().alternarSelecao(flaCasa);
+    bilhete().alternarSelecao(palFora);
+    const pernas = pernasDoBilhete(bilhete().selecoes);
+    expect(pernas.map((p) => p.tipo)).toEqual(["simples", "simples"]);
+    expect(tipoAutomatico(pernas)).toBe("Multipla");
+  });
+
+  it("Criar aposta ON no jogo: os cliques desse jogo montam UM bloco same-game (uma perna)", () => {
+    bilhete().definirCriarAposta("fla-cor", true);
+    bilhete().alternarSelecao(flaCasa);
+    bilhete().alternarSelecao(flaAmbasSim);
+    const pernas = pernasDoBilhete(bilhete().selecoes);
+    expect(pernas).toHaveLength(1);
+    expect(pernas[0].tipo).toBe("sameGame");
+    expect(tipoAutomatico(pernas)).toBe("Simples");
+    expect(jogosRepetidos(bilhete().selecoes)).toEqual([]);
+  });
+
+  it("ligar o Criar aposta traz a selecao simples do jogo para o bloco", () => {
+    bilhete().alternarSelecao(flaCasa);
+    bilhete().definirCriarAposta("fla-cor", true);
+    bilhete().alternarSelecao(flaAmbasSim);
+    expect(bilhete().selecoes.every((s) => s.sameGame)).toBe(true);
+  });
+
+  it("bloco com uma selecao so vale como simples; simples + bloco do mesmo jogo repete", () => {
+    expect(pernasDoBilhete([sg(flaCasa)]).map((p) => p.tipo)).toEqual(["simples"]);
+    const pernas = pernasDoBilhete([sg(flaCasa), palFora, sg(flaAmbasSim)]);
+    expect(pernas.map((p) => [p.tipo, p.jogo])).toEqual([
+      ["sameGame", "fla-cor"],
+      ["simples", "pal-sao"],
+    ]);
+    expect(jogosRepetidos([sg(flaCasa), sg(flaAmbasSim), { ...flaCasa, selecao: "fla-cor:1x2:fora", mercado: "fla-cor:dc" }])).toHaveLength(1);
+  });
+
+  it("odd total = produto das pernas com o bloco na odd combinada; sem cotacao do bloco, sem odd total", () => {
+    const pernas = pernasDoBilhete([sg(flaCasa), sg(flaAmbasSim), palFora]);
+    expect(oddTotalDasPernas(pernas, new Map([["fla-cor", 3.1]]))).toBeCloseTo(3.1 * palFora.odd, 10);
+    expect(oddTotalDasPernas(pernas, new Map())).toBeNull();
+    expect(produtoIngenuo([flaCasa, flaAmbasSim])).toBeCloseTo(flaCasa.odd * flaAmbasSim.odd, 10);
   });
 });

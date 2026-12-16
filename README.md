@@ -45,7 +45,7 @@ O banco de dev da API é em memória: reiniciar a API apaga cadastros, apostas e
 
 ## Deploy (Vercel)
 
-- Variável única: `NEXT_PUBLIC_API_URL`, com a URL pública da API no Cloud Run e sem barra final.
+- Variável única: `NEXT_PUBLIC_API_URL`, com a URL pública da API no Render e sem barra final.
   Configure em Project Settings → Environment Variables; o modelo está em
   [.env.production.example](.env.production.example).
 - É embutida no build: trocar a URL exige um novo deploy. A API precisa liberar a URL da Vercel em
