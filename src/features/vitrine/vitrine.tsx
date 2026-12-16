@@ -1,40 +1,33 @@
 "use client";
 
 import { useMemo, type ReactNode } from "react";
-import { CalendarDays, Check, ClipboardList, Flame, Pin, Sparkles, Timer, Trophy, type LucideIcon } from "lucide-react";
+import { CalendarDays, Check, ClipboardList, Flame, Pin, Sparkles, Timer, Trophy, Zap, type LucideIcon } from "lucide-react";
 import { TAMANHO_ICONE, TRACO_ICONE } from "@/components/icones";
 import { BilheteFlutuante } from "@/features/bilhete/bilhete-flutuante";
 import { useConta } from "@/features/conta/api";
 import { contaBloqueada } from "@/features/conta/estado";
 import { contarPorEsporte, ligasPopulares, type LigaPopular } from "@/features/jogos/agrupamento";
 import { useJogos, type Jogo } from "@/features/jogos/api";
-import { jogoAoVivo, SeloAoVivo } from "@/features/jogos/ao-vivo";
+import { jogoAoVivo } from "@/features/jogos/ao-vivo";
 import { CartaoJogoRespiro } from "@/features/jogos/cartao-jogo-respiro";
 import { EscudoLiga } from "@/features/jogos/escudo";
 import { ListaJogos } from "@/features/jogos/lista-jogos";
-import { formatoOdd } from "@/lib/formatos";
+import { formatoOdd, formatoReais } from "@/lib/formatos";
 import { useAuth } from "@/store/auth";
-import { useBilhete } from "@/store/bilhete";
+import { turbinadaDoBilhete, useBilhete } from "@/store/bilhete";
+import { pernasDaTurbinada, useVitrine, type OfertaTurbinada } from "./api";
 import { Carrossel } from "./carrossel";
 import { separarHoje } from "./dias";
 import { CRITERIO_EM_DESTAQUE, jogosEmDestaque } from "./em-destaque";
-import { maioresOdds, multiplasSugeridas, paraBilhete, type Destaque, type MultiplaSugerida } from "./destaques";
+import { multiplasSugeridas, type MultiplaSugerida } from "./destaques";
 import { FaixaEsportes, MenuEsportes } from "./menu-esportes";
 
 const ID_LISTA = "proximos-jogos";
 
-const formatoInicio = new Intl.DateTimeFormat("pt-BR", {
-  weekday: "short",
-  day: "2-digit",
-  month: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "America/Sao_Paulo",
-});
-
 /**
  * Vitrine publica (/ e /jogos): visitante ve tudo; apostar exige login (o bilhete leva ao /login).
- * Carrossel e ilustrativo; "Maiores odds" e "Multiplas sugeridas" saem do book real, por regra fixa.
+ * Carrossel e ilustrativo. "Ligas populares" e "Odds Turbinadas" vem de GET /api/vitrine (whitelist e ofertas por
+ * config no backend); "Multiplas sugeridas" sai do book real, por regra fixa.
  */
 export function Vitrine() {
   const usuario = useAuth((s) => (s.hidratado ? s.usuario : null));
@@ -45,10 +38,13 @@ export function Vitrine() {
 
   // O backend ja tira os jogos encerrados do book e do /precos.
   const todos = jogos.data;
-  const destaques = useMemo(() => maioresOdds(todos ?? []), [todos]);
+  const vitrine = useVitrine();
+  const turbinadas = vitrine.data?.turbinadas ?? [];
   const multiplas = useMemo(() => multiplasSugeridas(todos ?? []), [todos]);
   const emDestaque = useMemo(() => jogosEmDestaque(todos ?? []), [todos]);
-  const ligas = useMemo(() => ligasPopulares(todos ?? []), [todos]);
+  // So a whitelist do backend (ligas principais com jogo, na ordem dela); sem ela carregada, nada.
+  const whitelist = vitrine.data?.ligasPrincipais;
+  const ligas = useMemo(() => (whitelist ? ligasPopulares(todos ?? [], whitelist) : []), [todos, whitelist]);
   const aoVivo = useMemo(() => (todos ?? []).filter(jogoAoVivo).length, [todos]);
   // "Hoje" (Brasilia) so aparece com jogo hoje; o resto (ou tudo) fica em "Proximos jogos".
   // A data so e lida com o book ja carregado (no navegador): no prerender nao ha jogos, e ler o
@@ -89,14 +85,14 @@ export function Vitrine() {
           </>
         )}
 
-        {destaques.length > 0 && (
+        {turbinadas.length > 0 && (
           <>
-            <TituloSecao icone={Flame} nota="Maior odd do resultado de cada jogo">
-              Maiores odds
+            <TituloSecao icone={Flame} nota="Jogos das ligas principais, com a odd aumentada pela casa">
+              Odds turbinadas
             </TituloSecao>
             <div className={`${FAIXA} gap-3 pb-1.5`}>
-              {destaques.map((d) => (
-                <CartaoDestaque key={d.selecao.selecao} destaque={d} bloqueada={bloqueada} />
+              {turbinadas.map((t) => (
+                <CartaoTurbinada key={t.id} oferta={t} bloqueada={bloqueada} />
               ))}
             </div>
           </>
@@ -214,39 +210,42 @@ function BotaoLiga({ liga }: { liga: LigaPopular }) {
   );
 }
 
-function CartaoDestaque({ destaque, bloqueada }: { destaque: Destaque; bloqueada: boolean }) {
-  const { jogo, mercado, selecao } = destaque;
-  const noBilhete = useBilhete((s) => s.selecoes.some((x) => x.selecao === selecao.selecao));
-  const alternarSelecao = useBilhete((s) => s.alternarSelecao);
+/**
+ * Odd Turbinada: odd original riscada -> turbinada em destaque. "Adicionar" troca o bilhete pelas pernas da oferta na
+ * odd turbinada; o aceite honra enquanto o bilhete for exatamente a oferta e o preco do book nao mudar.
+ */
+function CartaoTurbinada({ oferta, bloqueada }: { oferta: OfertaTurbinada; bloqueada: boolean }) {
+  const noBilhete = useBilhete((s) => turbinadaDoBilhete(s.selecoes) === oferta.id);
+  const adicionarTurbinada = useBilhete((s) => s.adicionarTurbinada);
 
   return (
-    <div className="relative w-[260px] shrink-0 overflow-hidden rounded-(--radius) border border-gold bg-linear-160 from-surface-2 to-card p-[14px]">
-      <span className="absolute top-0 right-0 rounded-bl-[10px] bg-gold px-2.5 py-[3px] text-[11px] font-extrabold tracking-[0.03em] text-on-accent">
-        TOP
+    <div className="relative flex w-[280px] shrink-0 flex-col overflow-hidden rounded-(--radius) border border-gold bg-linear-160 from-surface-2 to-card p-[14px]">
+      <span className="absolute top-0 right-0 inline-flex items-center gap-1 rounded-bl-[10px] bg-gold px-2.5 py-[3px] text-[11px] font-extrabold tracking-[0.03em] text-on-accent">
+        <Zap aria-hidden size={12} strokeWidth={2.5} />
+        TURBINADA
       </span>
-      {jogoAoVivo(jogo) ? (
-        <p className="mb-2">
-          <SeloAoVivo />
-        </p>
-      ) : (
-        <p className="mb-2 text-[11px] font-semibold capitalize text-text-faint">{formatoInicio.format(new Date(jogo.inicio))}</p>
-      )}
-      <p className="mb-1 truncate text-sm font-bold">{selecao.rotulo}</p>
-      <p className="mb-3 truncate text-xs text-text-dim">
-        {jogo.mandante} x {jogo.visitante} · {mercado.nome}
-      </p>
-      <div className="flex items-center gap-[9px]">
-        <span className="font-heading text-2xl font-extrabold text-gold-ink tabular-nums">{formatoOdd.format(selecao.odd!)}</span>
+      <p className="mb-2 pr-24 text-[11.5px] font-semibold text-text-dim">{oferta.titulo}</p>
+      {oferta.pernas.map((p) => (
+        <div key={p.selecao} className="py-1 text-[12.5px]">
+          <p className="truncate font-semibold">{p.rotulo}</p>
+          <p className="truncate text-[11px] text-text-faint">
+            {p.descricaoJogo} · {p.nomeMercado}
+          </p>
+        </div>
+      ))}
+      <div className="mt-auto flex items-center gap-2 border-t border-line-soft pt-[11px]">
+        <span className="text-sm text-text-faint line-through tabular-nums" aria-label={`Odd original ${formatoOdd.format(oferta.oddOriginal)}`}>
+          {formatoOdd.format(oferta.oddOriginal)}
+        </span>
+        <span className="font-heading text-2xl font-extrabold text-gold-ink tabular-nums" aria-label={`Odd turbinada ${formatoOdd.format(oferta.oddTurbinada)}`}>
+          {formatoOdd.format(oferta.oddTurbinada)}
+        </span>
         <button
           type="button"
-          disabled={bloqueada}
-          aria-pressed={noBilhete}
+          disabled={bloqueada || noBilhete}
           title={bloqueada ? "Conta bloqueada: procure seu gerente" : undefined}
-          onClick={() => alternarSelecao(paraBilhete(jogo, mercado, selecao))}
-          className={[
-            "ml-auto min-h-10 rounded-[9px] px-3.5 py-2 text-[13px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-0",
-            noBilhete ? "border border-gold bg-transparent text-gold-ink" : "bg-gold text-on-accent hover:bg-gold-hover",
-          ].join(" ")}
+          onClick={() => adicionarTurbinada(pernasDaTurbinada(oferta))}
+          className="ml-auto min-h-10 rounded-[9px] bg-gold px-3.5 py-2 text-[13px] font-bold text-on-accent transition-colors hover:bg-gold-hover disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0"
         >
           {noBilhete ? (
             <span className="inline-flex items-center gap-1">
@@ -257,6 +256,9 @@ function CartaoDestaque({ destaque, bloqueada }: { destaque: Destaque; bloqueada
           )}
         </button>
       </div>
+      <p className="mt-2 text-[11px] text-text-faint">
+        Aposta até {formatoReais.format(oferta.valorMaximo)} nesta odd · vale só com o bilhete igual à oferta
+      </p>
     </div>
   );
 }

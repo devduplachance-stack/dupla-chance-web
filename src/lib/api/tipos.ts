@@ -45,5 +45,6 @@ export type AlterarFatorOddsRequest = Schemas["AlterarFatorOddsRequest"];
 
 export type RelatorioPrecificacaoResposta = Schemas["RelatorioPrecificacaoResposta"];
 export type LinhaRelatorioPrecificacao = Schemas["LinhaRelatorioPrecificacao"];
+export type CoberturaModeloGols = Schemas["CoberturaModeloGols"];
 
 export type LimitesPublicosResposta = Schemas["LimitesPublicosResposta"];

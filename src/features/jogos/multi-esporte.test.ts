@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { maioresOdds } from "@/features/vitrine/destaques";
+import { multiplasSugeridas } from "@/features/vitrine/destaques";
 import {
   agruparPorLiga,
   contarPorEsporte,
@@ -101,12 +101,9 @@ describe("mercado de 2 selecoes (sem empate)", () => {
     expect(principal.selecoes.map((s) => rotuloCurto(principal, s))).toEqual(["Casa", "Fora"]);
   });
 
-  it("Maiores odds considera o vencedor junto do 1x2", () => {
-    expect(maioresOdds([fut, nba, nfl], 3).map((d) => d.selecao.selecao)).toEqual([
-      "fla-cor:1x2:fora",
-      "oa-2:vencedor:fora",
-      "oa-1:vencedor:fora",
-    ]);
+  it("Multiplas sugeridas (Favoritos) consideram o vencedor junto do 1x2", () => {
+    const favoritos = multiplasSugeridas([fut, nba, nfl]).find((m) => m.titulo === "Favoritos")!;
+    expect(favoritos.pernas.map((p) => p.jogo).sort()).toEqual(["fla-cor", "oa-1", "oa-2"]);
   });
 });
 

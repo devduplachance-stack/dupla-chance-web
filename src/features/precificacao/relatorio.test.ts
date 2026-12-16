@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LinhaRelatorioPrecificacao } from "@/lib/api/tipos";
-import { nomeGrupoMercado, pct, sinal } from "./relatorio";
+import { nomeGrupoMercado, pct, sinal, textoCoberturaModelo } from "./relatorio";
 
 const base: LinhaRelatorioPrecificacao = {
   grupo: "1x2", selecoes: 100, comProbAceite: 100, holdTeorico: 0.05, simplesLiquidadas: 100, apostado: 10000,
@@ -24,5 +24,20 @@ describe("relatorio de precificacao", () => {
   it("nomeia os grupos de mercado", () => {
     expect(nomeGrupoMercado("placar_exato")).toBe("Placar exato");
     expect(nomeGrupoMercado("desconhecido")).toBe("desconhecido");
+  });
+});
+
+describe("cobertura do modelo de gols", () => {
+  it("resume jogos com modelo e os motivos de quem nao calibrou", () => {
+    expect(textoCoberturaModelo({ jogosFutebolPreJogo: 52, comModelo: 41, semUmXDois: 8, semLinhaMeia: 3, em: "2026-12-16T18:00:00Z" })).toBe(
+      "Modelo de gols em 41 de 52 jogos (79%) · 8 sem 1x2 justo · 3 sem linha .5",
+    );
+    expect(textoCoberturaModelo({ jogosFutebolPreJogo: 4, comModelo: 4, semUmXDois: 0, semLinhaMeia: 0, em: "x" })).toBe("Modelo de gols em 4 de 4 jogos (100%)");
+  });
+
+  it("sem ciclo do feed real (ou sem jogos), nada", () => {
+    expect(textoCoberturaModelo(null)).toBeNull();
+    expect(textoCoberturaModelo(undefined)).toBeNull();
+    expect(textoCoberturaModelo({ jogosFutebolPreJogo: 0, comModelo: 0, semUmXDois: 0, semLinhaMeia: 0, em: "x" })).toBeNull();
   });
 });

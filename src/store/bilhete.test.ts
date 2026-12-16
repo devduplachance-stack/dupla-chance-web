@@ -6,6 +6,7 @@ import {
   pernasDoBilhete,
   produtoIngenuo,
   tipoAutomatico,
+  turbinadaDoBilhete,
   useBilhete,
   type PrecoVigente,
   type SelecaoBilhete,
@@ -232,5 +233,53 @@ describe("bilhete de pernas (simples + blocos same-game)", () => {
     expect(oddTotalDasPernas(pernas, new Map([["fla-cor", 3.1]]))).toBeCloseTo(3.1 * palFora.odd, 10);
     expect(oddTotalDasPernas(pernas, new Map())).toBeNull();
     expect(produtoIngenuo([flaCasa, flaAmbasSim])).toBeCloseTo(flaCasa.odd * flaAmbasSim.odd, 10);
+  });
+
+  describe("Odd Turbinada", () => {
+    const turbo = (s: SelecaoBilhete, odd: number): SelecaoBilhete => ({ ...s, odd, turbinada: { id: "tb-1", oddOriginal: s.odd } });
+    const pernas = () => [turbo(flaCasa, 2.0), turbo(palFora, 3.9)];
+
+    it("adicionarTurbinada troca o bilhete pelas pernas da oferta, na odd turbinada", () => {
+      bilhete().adicionar(flaAmbasSim);
+      bilhete().adicionarTurbinada(pernas());
+      expect(bilhete().selecoes.map((s) => [s.selecao, s.odd])).toEqual([
+        [flaCasa.selecao, 2.0],
+        [palFora.selecao, 3.9],
+      ]);
+      expect(turbinadaDoBilhete(bilhete().selecoes)).toBe("tb-1");
+    });
+
+    it("adicionar outra selecao ou remover uma perna desfaz o boost de todas (voltam a odd original)", () => {
+      bilhete().adicionarTurbinada(pernas());
+      bilhete().remover(palFora.selecao);
+      expect(bilhete().selecoes).toEqual([flaCasa]);
+
+      bilhete().adicionarTurbinada(pernas());
+      bilhete().adicionar(flaAmbasSim);
+      expect(bilhete().selecoes.map((s) => s.odd)).toEqual([1.85, 3.6, 1.9]);
+      expect(turbinadaDoBilhete(bilhete().selecoes)).toBeNull();
+    });
+
+    it("preco do book igual a odd original nao desfaz; preco novo desfaz o boost", () => {
+      bilhete().adicionarTurbinada(pernas());
+      bilhete().aplicarPreco(flaCasa.selecao, 1.85, 1);
+      expect(bilhete().selecoes[0].odd).toBe(2.0);
+
+      bilhete().aplicarPreco(flaCasa.selecao, 1.8, 2);
+      expect(bilhete().selecoes.map((s) => [s.odd, s.turbinada])).toEqual([
+        [1.8, undefined],
+        [3.6, undefined],
+      ]);
+    });
+
+    it("atualizarOdds (depois de odd mudou) volta tudo ao preco do book", () => {
+      bilhete().adicionarTurbinada(pernas());
+      const precos = new Map<string, PrecoVigente>([
+        [flaCasa.selecao, { odd: 1.85, versao: 1 }],
+        [palFora.selecao, { odd: 3.6, versao: 1 }],
+      ]);
+      bilhete().atualizarOdds(precos);
+      expect(bilhete().selecoes).toEqual([flaCasa, palFora]);
+    });
   });
 });

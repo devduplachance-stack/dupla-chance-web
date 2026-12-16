@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Jogo } from "@/features/jogos/api";
-import { maioresOdds, multiplasSugeridas } from "./destaques";
+import { multiplasSugeridas } from "./destaques";
 
 function jogo(id: string, casa: number, empate: number, fora: number, sim: number | null, aberto = true): Jogo {
   const sel = (m: string, c: string, rotulo: string, odd: number | null) => ({
@@ -34,13 +34,6 @@ function jogo(id: string, casa: number, empate: number, fora: number, sim: numbe
 }
 
 const jogos = [jogo("a", 1.85, 3.4, 4.5, 1.9), jogo("b", 2.1, 3.2, 3.6, 2.0), jogo("c", 2.4, 3.1, 3.0, 1.8), jogo("d", 1.5, 4.0, 6.0, null, false)];
-
-describe("maioresOdds", () => {
-  it("pega a maior odd do 1x2 de cada jogo, das maiores para as menores, so com mercado aberto", () => {
-    const d = maioresOdds(jogos, 2);
-    expect(d.map((x) => x.selecao.selecao)).toEqual(["a:1x2:fora", "b:1x2:fora"]);
-  });
-});
 
 describe("multiplasSugeridas", () => {
   it("monta multiplas com uma perna por jogo e a odd total como produto", () => {

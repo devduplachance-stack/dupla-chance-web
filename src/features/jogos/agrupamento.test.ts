@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agruparPorLiga, chaveLiga, ligasPopulares, mercadoPrincipal, monograma, rotuloCurto, slugDaLigaPorLogo } from "./agrupamento";
+import { agruparPorLiga, chaveLiga, ligasPopulares, mercadoPrincipal, monograma, posicaoNaWhitelist, rotuloCurto, slugDaLigaPorLogo } from "./agrupamento";
 import type { Jogo, Mercado } from "./api";
 
 function jogo(id: string, liga: string | null, pais: string | null, mercados: Mercado[] = []): Jogo {
@@ -117,6 +117,38 @@ describe("ligasPopulares", () => {
 
   it("sem nenhuma liga no book, lista vazia", () => {
     expect(ligasPopulares([jogo("x", null, null)])).toEqual([]);
+  });
+  describe("com a whitelist da vitrine (Vitrine:LigasPrincipais)", () => {
+    const comp = (id: string, liga: string, competicao: string): Jogo => ({ ...jogo(id, liga, null), competicao });
+    const whitelist = ["soccer_epl", "soccer_brazil_campeonato", "basketball_nba", "tennis_atp_wimbledon*"];
+
+    it("so ligas da whitelist com jogo, na ordem da whitelist (nao pela quantidade)", () => {
+      const ligas = ligasPopulares(
+        [
+          comp("a", "Brasileirão Série A", "soccer_brazil_campeonato"),
+          comp("b", "Brasileirão Série A", "soccer_brazil_campeonato"),
+          comp("c", "Liga MX", "soccer_mexico_ligamx"), // fora da whitelist: so na lista completa
+          comp("d", "Wimbledon", "tennis_atp_wimbledon"),
+          comp("e", "Premier League", "soccer_epl"),
+          jogo("f", "Sem competicao", null),
+        ],
+        whitelist,
+      );
+
+      // NBA esta na whitelist mas nao tem jogo: nao aparece.
+      expect(ligas.map((l) => l.liga)).toEqual(["Premier League", "Brasileirão Série A", "Wimbledon"]);
+    });
+
+    it("entrada com * casa por prefixo; sem *, so igual", () => {
+      expect(posicaoNaWhitelist("tennis_atp_wimbledon_2027", whitelist)).toBe(3);
+      expect(posicaoNaWhitelist("soccer_epl_2", whitelist)).toBe(-1);
+      expect(posicaoNaWhitelist("SOCCER_EPL", whitelist)).toBe(0);
+      expect(posicaoNaWhitelist(null, whitelist)).toBe(-1);
+    });
+
+    it("whitelist vazia: nenhuma liga popular", () => {
+      expect(ligasPopulares([comp("e", "Premier League", "soccer_epl")], [])).toEqual([]);
+    });
   });
 });
 

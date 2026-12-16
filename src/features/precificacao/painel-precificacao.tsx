@@ -2,7 +2,7 @@
 import { useState } from "react";
 import type { LinhaRelatorioPrecificacao } from "@/lib/api/tipos";
 import { useRelatorioPrecificacao } from "./api";
-import { creditos, nomeGrupoMercado, pct, sinal } from "./relatorio";
+import { creditos, nomeGrupoMercado, pct, sinal, textoCoberturaModelo } from "./relatorio";
 
 const PERIODOS = [7, 30, 90] as const;
 
@@ -47,6 +47,13 @@ export function PainelPrecificacao() {
           ))}
         </div>
       </div>
+
+      {textoCoberturaModelo(data?.modelo) && (
+        <p className="mb-3 text-[13px] text-text-dim" aria-label="Cobertura do modelo de gols">
+          {textoCoberturaModelo(data?.modelo)}
+          <span className="text-text-faint"> · último ciclo do feed</span>
+        </p>
+      )}
 
       {isPending ? (
         <p className="text-sm text-text-dim">Carregando relatório…</p>

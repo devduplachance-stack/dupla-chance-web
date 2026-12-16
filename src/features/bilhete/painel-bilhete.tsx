@@ -297,7 +297,14 @@ function PernaSimples({ s, onRemover }: { s: SelecaoBilhete; onRemover: (selecao
       </div>
       <div className="mt-0.5 flex items-center gap-2">
         <span className="min-w-0 truncate text-[11.5px] text-text-dim">{s.nomeMercado}</span>
-        <OddDoBilhete odd={s.odd} />
+        <span className="ml-auto flex items-center gap-1.5">
+          {s.turbinada && (
+            <span className="text-xs text-text-faint line-through tabular-nums" title="Odd original (Odd Turbinada)">
+              {formatoOdd.format(s.turbinada.oddOriginal)}
+            </span>
+          )}
+          <OddDoBilhete odd={s.odd} />
+        </span>
       </div>
     </div>
   );

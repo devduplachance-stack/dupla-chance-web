@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { api, ApiError } from "@/lib/api/client";
 import type { ApostaRequest, ApostaResposta } from "@/lib/api/tipos";
-import { pernasDoBilhete, tipoAutomatico, type SelecaoBilhete, type TipoBilhete } from "@/store/bilhete";
+import { pernasDoBilhete, tipoAutomatico, turbinadaDoBilhete, type SelecaoBilhete, type TipoBilhete } from "@/store/bilhete";
 
 /**
  * Monta o corpo de POST /api/apostas a partir do bilhete. Jogo e mercado vao porque o DTO ainda
@@ -20,7 +20,10 @@ export function montarAposta(params: {
   const pernas = pernasDoBilhete(params.selecoes);
   // Selecao de bloco same-game (2+ do mesmo jogo): vai com a chave do bloco (o jogo) e a odd combinada vista.
   const blocos = new Set(pernas.filter((p) => p.tipo === "sameGame").map((p) => p.jogo));
+  // Odd Turbinada: so com o bilhete igual a oferta (todas as pernas dela); a odd enviada e a turbinada.
+  const turbinada = turbinadaDoBilhete(params.selecoes);
   return {
+    ...(turbinada ? { turbinada } : {}),
     requestId: params.requestId,
     clienteId: params.clienteId,
     tipo: params.tipo ?? tipoAutomatico(pernas),

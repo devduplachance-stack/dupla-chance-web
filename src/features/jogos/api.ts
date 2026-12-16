@@ -41,6 +41,8 @@ const jogoSchema = z.object({
   arbitroPais: z.string().nullish(),
   // "futebol" | "basquete" | "futebol-americano" | "tenis" (ausente em API antiga: futebol). Ver esporteDoJogo.
   esporte: z.string().nullish(),
+  // sport_key da competicao ("soccer_epl", "tennis_atp_wimbledon"): casa com a whitelist da vitrine.
+  competicao: z.string().nullish(),
 });
 
 export const priceBookSchema = z.array(jogoSchema);

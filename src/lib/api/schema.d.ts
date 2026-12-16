@@ -2086,6 +2086,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/vitrine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VitrineResposta"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2116,6 +2151,7 @@ export interface components {
             selecoes?: components["schemas"]["ApostaSelecaoRequest"][] | null;
             /** Format: double */
             oddCombinada?: number | null;
+            turbinada?: string | null;
         };
         ApostaResposta: {
             status: string;
@@ -2206,6 +2242,18 @@ export interface components {
             cpf: string;
             /** Format: date-time */
             cadastradoEm: string;
+        };
+        CoberturaModeloGols: {
+            /** Format: int32 */
+            jogosFutebolPreJogo: number;
+            /** Format: int32 */
+            comModelo: number;
+            /** Format: int32 */
+            semUmXDois: number;
+            /** Format: int32 */
+            semLinhaMeia: number;
+            /** Format: date-time */
+            em: string;
         };
         CodigoDevResposta: {
             login: string;
@@ -2436,6 +2484,20 @@ export interface components {
         MotivoRequest: {
             motivo?: string | null;
         };
+        OfertaTurbinadaResposta: {
+            id: string;
+            titulo: string;
+            criterio: string;
+            /** Format: double */
+            oddOriginal: number;
+            /** Format: double */
+            oddTurbinada: number;
+            /** Format: double */
+            fator: number;
+            /** Format: double */
+            valorMaximo: number;
+            pernas: components["schemas"]["PernaTurbinadaResposta"][];
+        };
         PendenciaResposta: {
             /** Format: int64 */
             id: number;
@@ -2467,6 +2529,20 @@ export interface components {
             /** Format: double */
             oddReferencia: number;
         };
+        PernaTurbinadaResposta: {
+            jogo: string;
+            mercado: string;
+            selecao: string;
+            rotulo: string;
+            nomeMercado: string;
+            descricaoJogo: string;
+            /** Format: double */
+            oddOriginal: number;
+            /** Format: double */
+            oddTurbinada: number;
+            /** Format: int64 */
+            versao: number;
+        };
         PrecosJogoResposta: {
             jogo: string;
             mandante: string;
@@ -2487,6 +2563,7 @@ export interface components {
             arbitroPais?: string | null;
             esporte: string;
             aoVivo?: components["schemas"]["AoVivoResposta"] | null;
+            competicao?: string | null;
         };
         PrecosMercadoResposta: {
             mercado: string;
@@ -2529,6 +2606,7 @@ export interface components {
             total: components["schemas"]["LinhaRelatorioPrecificacao"];
             porMercado: components["schemas"]["LinhaRelatorioPrecificacao"][];
             porLiga: components["schemas"]["LinhaRelatorioPrecificacao"][];
+            modelo?: components["schemas"]["CoberturaModeloGols"] | null;
         };
         SaldoResposta: {
             /** Format: uuid */
@@ -2573,6 +2651,10 @@ export interface components {
             agora: string;
             /** Format: int32 */
             pendenciasVencidas: number;
+        };
+        VitrineResposta: {
+            ligasPrincipais: string[];
+            turbinadas: components["schemas"]["OfertaTurbinadaResposta"][];
         };
     };
     responses: never;

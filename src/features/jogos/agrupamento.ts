@@ -95,13 +95,31 @@ export function slugDaLigaPorLogo(logoUrl: string | null | undefined): string | 
 }
 
 /**
- * Ligas presentes no book para o carrossel "Ligas populares": distintas pelo slug do badge (ou pela
- * chave do grupo, sem badge), so jogos com liga; ordem: mais jogos primeiro, depois o nome (pt-BR).
+ * Posicao da competicao (sport_key) na whitelist ordenada da vitrine: igual, ou prefixo quando a entrada termina em
+ * "*" ("tennis_atp_wimbledon*"). -1 = fora da whitelist (ou jogo sem competicao).
  */
-export function ligasPopulares(jogos: readonly Jogo[]): LigaPopular[] {
+export function posicaoNaWhitelist(competicao: string | null | undefined, whitelist: readonly string[]): number {
+  if (!competicao) return -1;
+  const c = competicao.toLowerCase();
+  return whitelist.findIndex((e) => {
+    const w = e.trim().toLowerCase();
+    return w.endsWith("*") ? c.startsWith(w.slice(0, -1)) : c === w;
+  });
+}
+
+/**
+ * Ligas presentes no book para o carrossel "Ligas populares": distintas pelo slug do badge (ou pela
+ * chave do grupo, sem badge), so jogos com liga. Com `whitelist` (Vitrine:LigasPrincipais, do backend): so as ligas
+ * dela que tem jogo, na ordem dela; as outras seguem so na lista completa. Sem whitelist: mais jogos primeiro, depois
+ * o nome (pt-BR).
+ */
+export function ligasPopulares(jogos: readonly Jogo[], whitelist?: readonly string[]): LigaPopular[] {
   const porSlug = new Map<string, LigaPopular>();
+  const posicao = new Map<string, number>();
   for (const j of jogos) {
     if (!j.liga) continue;
+    const pos = whitelist ? posicaoNaWhitelist(j.competicao, whitelist) : 0;
+    if (pos < 0) continue;
     const logoUrl = j.ligaLogoUrl ?? null;
     const slug = slugDaLigaPorLogo(logoUrl) ?? chaveLiga(j);
     const atual = porSlug.get(slug);
@@ -110,9 +128,12 @@ export function ligasPopulares(jogos: readonly Jogo[]): LigaPopular[] {
       atual.logoUrl ??= logoUrl;
     } else {
       porSlug.set(slug, { chave: chaveLiga(j), slug, liga: j.liga, logoUrl, quantidade: 1, esporte: esporteDoJogo(j) });
+      posicao.set(slug, pos);
     }
   }
-  return [...porSlug.values()].sort((a, b) => b.quantidade - a.quantidade || comparar(a.liga, b.liga));
+  return [...porSlug.values()].sort(
+    (a, b) => posicao.get(a.slug)! - posicao.get(b.slug)! || b.quantidade - a.quantidade || comparar(a.liga, b.liga),
+  );
 }
 
 const PALAVRAS_MENORES = new Set(["de", "da", "do", "das", "dos", "e", "la", "el", "of", "the"]);

@@ -21,7 +21,33 @@ export type SelecaoBilhete = {
    * UMA perna, com a odd combinada da casa (correlacao), nao o produto. Ausente/false = perna simples.
    */
   sameGame?: boolean;
+  /**
+   * Perna de uma Odd Turbinada da vitrine (GET /api/vitrine): `odd` e a turbinada e `oddOriginal` a do book. O aceite
+   * so honra a turbinada com o bilhete EXATAMENTE igual a oferta; qualquer outra mudanca no bilhete (adicionar,
+   * remover, Criar aposta, preco novo) desfaz o boost de todas as pernas: voltam para a odd original.
+   */
+  turbinada?: { id: string; oddOriginal: number };
 };
+
+/** Desfaz o boost: a selecao volta para a odd original do book. */
+export function semTurbinada(s: SelecaoBilhete): SelecaoBilhete {
+  if (!s.turbinada) return s;
+  const { turbinada, ...resto } = s;
+  return { ...resto, odd: turbinada.oddOriginal };
+}
+
+/** A selecao como perna simples (fora de bloco same-game). */
+function semBloco(s: SelecaoBilhete): SelecaoBilhete {
+  const r = { ...s };
+  delete r.sameGame;
+  return r;
+}
+
+/** Id da Odd Turbinada do bilhete, se TODAS as selecoes sao pernas da mesma oferta (null caso contrario). */
+export function turbinadaDoBilhete(selecoes: readonly SelecaoBilhete[]): string | null {
+  const id = selecoes[0]?.turbinada?.id;
+  return id && selecoes.every((s) => s.turbinada?.id === id) ? id : null;
+}
 
 /**
  * Perna do bilhete: uma selecao simples ou o bloco same-game de um jogo (2+ selecoes; bloco de 1 selecao vale
@@ -92,6 +118,8 @@ export type BilheteState = {
   definirCriarAposta: (jogo: string, ligado: boolean) => void;
   /** Adiciona; se ja ha uma selecao do mesmo mercado, ela e trocada pela nova. */
   adicionar: (selecao: SelecaoBilhete) => void;
+  /** Odd Turbinada: o bilhete passa a ser EXATAMENTE as pernas da oferta, na odd turbinada (substitui o que havia). */
+  adicionarTurbinada: (pernas: SelecaoBilhete[]) => void;
   remover: (selecao: string) => void;
   /** Adiciona se nao esta no bilhete; remove se esta. */
   alternarSelecao: (selecao: SelecaoBilhete) => void;
@@ -139,10 +167,13 @@ export const useBilhete = create<BilheteState>()((set, get) => ({
 
   adicionar: (nova) =>
     set((s) => ({
-      selecoes: [...s.selecoes.filter((x) => x.mercado !== nova.mercado), nova],
+      selecoes: [...s.selecoes.filter((x) => x.mercado !== nova.mercado).map(semTurbinada), semTurbinada(nova)],
     })),
 
-  remover: (selecao) => set((s) => ({ selecoes: s.selecoes.filter((x) => x.selecao !== selecao) })),
+  // Pernas simples (uma por jogo, sem bloco same-game): o Criar aposta e desligado.
+  adicionarTurbinada: (pernas) => set({ criarAposta: {}, selecoes: pernas.map(semBloco) }),
+
+  remover: (selecao) => set((s) => ({ selecoes: s.selecoes.filter((x) => x.selecao !== selecao).map(semTurbinada) })),
 
   // Criar aposta ligado no jogo: a selecao entra no bloco same-game dele (uma por mercado); senao, perna simples.
   alternarSelecao: (selecao) =>
@@ -153,13 +184,14 @@ export const useBilhete = create<BilheteState>()((set, get) => ({
   definirCriarAposta: (jogo, ligado) =>
     set((s) => ({
       criarAposta: { ...s.criarAposta, [jogo]: ligado },
-      selecoes: ligado ? s.selecoes.map((x) => (x.jogo === jogo ? { ...x, sameGame: true } : x)) : s.selecoes,
+      selecoes: ligado ? s.selecoes.map((x) => semTurbinada(x.jogo === jogo ? { ...x, sameGame: true } : x)) : s.selecoes,
     })),
 
   atualizarOdds: (precos) => {
     const alteradas: OddAlterada[] = [];
     const selecoes: SelecaoBilhete[] = [];
 
+    // Depois de um "odd mudou" a oferta turbinada (se havia) ja nao vale: tudo volta para o preco do book.
     for (const s of get().selecoes) {
       const vigente = precos.get(s.selecao);
       if (!vigente || vigente.odd === null) {
@@ -169,7 +201,7 @@ export const useBilhete = create<BilheteState>()((set, get) => ({
       if (vigente.odd !== s.odd) {
         alteradas.push({ selecao: s.selecao, rotulo: s.rotulo, de: s.odd, para: vigente.odd });
       }
-      selecoes.push({ ...s, odd: vigente.odd, versao: vigente.versao ?? s.versao });
+      selecoes.push({ ...semTurbinada(s), odd: vigente.odd, versao: vigente.versao ?? s.versao });
     }
 
     set({ selecoes });
@@ -179,9 +211,12 @@ export const useBilhete = create<BilheteState>()((set, get) => ({
   aplicarPreco: (selecao, odd, versao) => {
     if (odd === null) return;
     const atual = get().selecoes.find((s) => s.selecao === selecao);
-    if (!atual || (atual.odd === odd && atual.versao === (versao ?? atual.versao))) return;
+    // Perna turbinada: o book manda a odd ORIGINAL; igual a ela (e mesma versao) = nada mudou, o boost segue.
+    const base = atual?.turbinada?.oddOriginal ?? atual?.odd;
+    if (!atual || (base === odd && atual.versao === (versao ?? atual.versao))) return;
+    // Preco mudou: a oferta turbinada caiu (a casa recusaria); o bilhete inteiro volta ao preco do book.
     set((st) => ({
-      selecoes: st.selecoes.map((s) => (s.selecao === selecao ? { ...s, odd, versao: versao ?? s.versao } : s)),
+      selecoes: st.selecoes.map((s) => (s.selecao === selecao ? { ...semTurbinada(s), odd, versao: versao ?? s.versao } : semTurbinada(s))),
     }));
   },
 

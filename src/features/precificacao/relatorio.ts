@@ -1,4 +1,4 @@
-import type { LinhaRelatorioPrecificacao } from "@/lib/api/tipos";
+import type { CoberturaModeloGols, LinhaRelatorioPrecificacao } from "@/lib/api/tipos";
 
 /** 0.0412 -> "4,12%"; null -> "—". */
 export function pct(v: number | null | undefined): string {
@@ -59,4 +59,16 @@ const NOMES: Record<string, string> = {
 
 export function nomeGrupoMercado(grupo: string): string {
   return NOMES[grupo] ?? grupo;
+}
+
+/**
+ * Cobertura do modelo de gols no ultimo ciclo do feed: "Modelo de gols em 41 de 52 jogos (79%) · 8 sem 1x2 justo ·
+ * 3 sem linha .5". Sem ciclo do feed real (null) ou sem jogos: null (a tela nao mostra a faixa).
+ */
+export function textoCoberturaModelo(c: CoberturaModeloGols | null | undefined): string | null {
+  if (!c || c.jogosFutebolPreJogo === 0) return null;
+  const partes = [`Modelo de gols em ${c.comModelo} de ${c.jogosFutebolPreJogo} jogos (${Math.round((c.comModelo / c.jogosFutebolPreJogo) * 100)}%)`];
+  if (c.semUmXDois > 0) partes.push(`${c.semUmXDois} sem 1x2 justo`);
+  if (c.semLinhaMeia > 0) partes.push(`${c.semLinhaMeia} sem linha .5`);
+  return partes.join(" · ");
 }

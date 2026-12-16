@@ -2,8 +2,8 @@ import { TIPOS_RESULTADO } from "@/features/jogos/agrupamento";
 import { oddClicavel, type Jogo, type Mercado, type Selecao } from "@/features/jogos/api";
 import type { SelecaoBilhete } from "@/store/bilhete";
 
-// Destaques da vitrine DERIVADOS do book real: nao ha promocao, odd turbinada nem "de -> por".
-// Tudo aqui e uma selecao comum, no preco vigente; ao apostar, vale a regra normal do backend.
+// Multiplas sugeridas DERIVADAS do book real: selecoes comuns, no preco vigente; ao apostar, vale a regra normal do
+// backend. (As Odds Turbinadas, com boost, vem prontas do backend: GET /api/vitrine.)
 
 /** Monta a selecao do bilhete a partir do book (o mesmo formato que a lista de jogos usa). */
 export function paraBilhete(jogo: Jogo, mercado: Mercado, s: Selecao): SelecaoBilhete {
@@ -47,19 +47,6 @@ function umaPorJogo(
     if (s && s.odd !== null) r.push({ jogo, mercado, selecao: s, odd: s.odd });
   }
   return r;
-}
-
-export type Destaque = { jogo: Jogo; mercado: Mercado; selecao: Selecao };
-
-/** "Maiores odds": a maior odd do resultado (1x2 ou vencedor) de cada jogo, as `n` maiores. */
-export function maioresOdds(jogos: readonly Jogo[], n = 4): Destaque[] {
-  const porJogo = umaPorJogo(jogos, TIPOS_RESULTADO, (abertas) =>
-    abertas.reduce<Selecao | undefined>((maior, s) => (!maior || s.odd! > maior.odd! ? s : maior), undefined),
-  );
-  return porJogo
-    .sort((a, b) => b.odd - a.odd)
-    .slice(0, n)
-    .map(({ jogo, mercado, selecao }) => ({ jogo, mercado, selecao }));
 }
 
 export type MultiplaSugerida = {
