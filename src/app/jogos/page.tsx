@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: "Jogos · Dupla Chance",
 };
 
-/** Publica: a mesma vitrine da home. Apostar exige login (o bilhete leva ao /login). */
+/** Publica: a mesma landing do futebol da home. Apostar exige login (o bilhete leva ao /login). */
 export default function JogosPage() {
-  return <Vitrine />;
+  return <Vitrine esporte="futebol" />;
 }

@@ -8,6 +8,7 @@ import { SCRIPT_MAIORIDADE } from "@/features/entrada/maioridade";
 import { PortaoIdade } from "@/features/entrada/portao-idade";
 import { AlternarTema } from "@/features/tema/alternar-tema";
 import { SCRIPT_TEMA } from "@/features/tema/tema";
+import { BuscaTopo } from "@/features/vitrine/busca-topo";
 import { Providers } from "./providers";
 import "./globals.css";
 
@@ -71,6 +72,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   <NavPrincipal />
                 </Suspense>
                 <UsuarioLogado />
+                {/* Lupa: busca jogo, time ou liga (catalogo do feed no backend). */}
+                <BuscaTopo />
                 <AlternarTema />
               </div>
             </header>

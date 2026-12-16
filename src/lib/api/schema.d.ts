@@ -1860,7 +1860,14 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    esporte?: string;
+                    liga?: string;
+                    jogo?: string[];
+                    destaque?: boolean;
+                    limite?: number;
+                    offset?: number;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -2109,6 +2116,160 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["VitrineResposta"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/vitrine/esportes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EsporteResposta"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/vitrine/esporte/{esporte}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    esporte: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LandingEsporteResposta"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/vitrine/ligas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    esporte?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LigaResposta"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/vitrine/busca": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    limite?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ResultadoBuscaResposta"][];
                     };
                 };
             };
@@ -2390,6 +2551,11 @@ export interface components {
         ErroOrquestrador: {
             motivo: string;
         };
+        EsporteResposta: {
+            esporte: string;
+            /** Format: int32 */
+            quantidade: number;
+        };
         EventoAuditoriaResposta: {
             /** Format: int64 */
             id: number;
@@ -2463,12 +2629,31 @@ export interface components {
             /** Format: uuid */
             bilheteId?: string | null;
         };
+        LandingEsporteResposta: {
+            esporte: string;
+            /** Format: int32 */
+            quantidade: number;
+            ligasPopulares: components["schemas"]["LigaResposta"][];
+            turbinadas: components["schemas"]["OfertaTurbinadaResposta"][];
+            destaque: string[];
+            /** Format: int32 */
+            aoVivo: number;
+        };
         LiberarCreditoRequest: {
             /** Format: uuid */
             clienteId: string;
             /** Format: double */
             valor: number;
             idLiberacao?: string | null;
+        };
+        LigaResposta: {
+            id: string;
+            nome: string;
+            pais?: string | null;
+            logoUrl?: string | null;
+            esporte: string;
+            /** Format: int32 */
+            quantidade: number;
         };
         LimitesPublicosResposta: {
             /** Format: double */
@@ -2652,6 +2837,15 @@ export interface components {
             porMercado: components["schemas"]["LinhaRelatorioPrecificacao"][];
             porLiga: components["schemas"]["LinhaRelatorioPrecificacao"][];
             modelo?: components["schemas"]["CoberturaModeloGols"] | null;
+        };
+        ResultadoBuscaResposta: {
+            tipo: string;
+            id: string;
+            titulo: string;
+            subtitulo?: string | null;
+            /** Format: date-time */
+            inicio?: string | null;
+            esporte: string;
         };
         SaldoResposta: {
             /** Format: uuid */

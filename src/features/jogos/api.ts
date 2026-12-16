@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { api } from "@/lib/api/client";
 import type { LimitesPublicosResposta } from "@/lib/api/tipos";
@@ -51,20 +51,59 @@ export type Jogo = z.infer<typeof jogoSchema>;
 export type Mercado = z.infer<typeof mercadoSchema>;
 export type Selecao = z.infer<typeof selecaoSchema>;
 
-export async function buscarJogos(): Promise<Jogo[]> {
-  return priceBookSchema.parse(await api<unknown>("/api/ingestao/precos"));
+/**
+ * Filtros de GET /api/ingestao/precos (todos opcionais; sem nenhum = o book inteiro). A home NAO busca o book inteiro:
+ * so o destaque; os jogos completos vem por liga (liga), pelo jogo (jogo) ou paginados (limite/offset).
+ */
+export type FiltroJogos = {
+  esporte?: string;
+  /** Id da liga do catalogo (/api/vitrine/ligas): o sport_key, ou "liga:{pais}|{liga}". */
+  liga?: string;
+  jogo?: readonly string[];
+  /** Os jogos em destaque do esporte (regra do backend). */
+  destaque?: boolean;
+  limite?: number;
+  offset?: number;
+};
+
+/** Query string do filtro (ordem fixa: a mesma consulta vira a mesma url e a mesma chave). */
+export function queryDosJogos(f?: FiltroJogos): string {
+  if (!f) return "";
+  const q = new URLSearchParams();
+  if (f.esporte) q.set("esporte", f.esporte);
+  if (f.liga) q.set("liga", f.liga);
+  for (const j of [...(f.jogo ?? [])].sort()) q.append("jogo", j);
+  if (f.destaque) q.set("destaque", "true");
+  if (f.limite != null) q.set("limite", String(f.limite));
+  if (f.offset) q.set("offset", String(f.offset));
+  const s = q.toString();
+  return s ? `?${s}` : "";
 }
 
+export async function buscarJogos(filtro?: FiltroJogos): Promise<Jogo[]> {
+  return priceBookSchema.parse(await api<unknown>(`/api/ingestao/precos${queryDosJogos(filtro)}`));
+}
+
+/** Prefixo de TODAS as consultas de jogos: o tempo real e as invalidacoes pegam todas (book inteiro e filtradas). */
 export const chaveJogos = ["ingestao", "precos"] as const;
+
+/** Chave de uma consulta: o prefixo + a query string (sem filtro = so o prefixo, o book inteiro). */
+export function chaveJogosDe(filtro?: FiltroJogos) {
+  const q = queryDosJogos(filtro);
+  return q ? ([...chaveJogos, q] as const) : chaveJogos;
+}
 
 /** Sem o canal de tempo real (SSE caiu ou ainda nao conectou), busca a lista de novo a cada 30s. */
 export const INTERVALO_FALLBACK_MS = 30_000;
 
-export function useJogos() {
+/** `manterAnterior`: ao trocar de pagina, segura a lista anterior ate a nova chegar (sem piscar "Carregando"). */
+export function useJogos(filtro?: FiltroJogos, opcoes: { enabled?: boolean; manterAnterior?: boolean } = {}) {
   const conectado = useTempoReal((s) => s.conectado);
   return useQuery({
-    queryKey: chaveJogos,
-    queryFn: buscarJogos,
+    queryKey: chaveJogosDe(filtro),
+    queryFn: () => buscarJogos(filtro),
+    enabled: opcoes.enabled ?? true,
+    placeholderData: opcoes.manterAnterior ? keepPreviousData : undefined,
     // Com o SSE no ar, os deltas atualizam o cache; sem ele, polling como fallback.
     refetchInterval: conectado ? false : INTERVALO_FALLBACK_MS,
   });

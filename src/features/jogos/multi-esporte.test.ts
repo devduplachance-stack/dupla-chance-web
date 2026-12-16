@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   agruparPorLiga,
-  contarPorEsporte,
   esporteDoJogo,
-  ligasPopulares,
   mercadoPrincipal,
   rotuloCurto,
   semEscudo,
@@ -69,11 +67,6 @@ describe("esporte do jogo", () => {
     expect(esporteDoJogo({ esporte: undefined })).toBe("futebol");
     expect(esporteDoJogo({ esporte: "curling" })).toBe("futebol");
   });
-
-  it("conta os jogos por esporte (o menu ativa o esporte com jogos)", () => {
-    expect(contarPorEsporte([fut, nba, nfl, nba])).toEqual({ futebol: 1, basquete: 2, "futebol-americano": 1, tenis: 0 });
-    expect(contarPorEsporte([fut])).toEqual({ futebol: 1, basquete: 0, "futebol-americano": 0, tenis: 0 });
-  });
 });
 
 describe("agrupamento com NBA/NFL", () => {
@@ -85,10 +78,6 @@ describe("agrupamento com NBA/NFL", () => {
       ["NBA", "basquete"],
       ["NFL", "futebol-americano"],
     ]);
-  });
-
-  it("NBA e NFL entram nas Ligas populares pelo slug do badge", () => {
-    expect(ligasPopulares([fut, nba, nfl]).map((l) => l.slug).sort()).toEqual(["champions-league", "nba", "nfl"]);
   });
 });
 
@@ -127,9 +116,8 @@ const totalGames = (id: string): Mercado => ({
 const tenis = jogo("atp-sim-1", "tenis", "ATP Finals", [totalGames("atp-sim-1"), vencedorPartida("atp-sim-1")]);
 
 describe("tenis", () => {
-  it("e um esporte do book, contado e agrupado depois dos outros", () => {
+  it("e um esporte do book, agrupado depois dos outros", () => {
     expect(esporteDoJogo(tenis)).toBe("tenis");
-    expect(contarPorEsporte([fut, tenis, tenis])).toEqual({ futebol: 1, basquete: 0, "futebol-americano": 0, tenis: 2 });
     expect(agruparPorLiga([tenis, nba, fut]).map((g) => [g.liga, g.esporte])).toEqual([
       ["Champions League", "futebol"],
       ["NBA", "basquete"],
@@ -141,9 +129,6 @@ describe("tenis", () => {
     expect(semEscudo("tenis")).toBe(true);
     expect(semEscudo("futebol")).toBe(false);
     expect(semEscudo("basquete")).toBe(false);
-    expect(ligasPopulares([tenis])).toEqual([
-      { chave: "|ATP Finals", slug: "|ATP Finals", liga: "ATP Finals", logoUrl: null, quantidade: 1, esporte: "tenis" },
-    ]);
   });
 
   it("o Vencedor de 2 vias e o principal (sem Dupla chance), com rotulos 1 e 2", () => {

@@ -11,7 +11,7 @@ import { ApiError } from "@/lib/api/client";
 import { useAuth } from "@/store/auth";
 import { agruparPorLiga, esporteDoJogo, mercadoPrincipal, rotuloCurto, semEscudo, type GrupoLiga } from "./agrupamento";
 import { jogoAoVivo, SeloAoVivo } from "./ao-vivo";
-import { useJogos, type Jogo } from "./api";
+import { useJogos, type FiltroJogos, type Jogo } from "./api";
 import { BotaoOdd } from "./botao-odd";
 import { EscudoTime, EscudoLiga } from "./escudo";
 
@@ -30,15 +30,19 @@ export function hrefJogo(id: string) {
 }
 
 /**
- * Jogos do book agrupados por pais + liga (.league do redesign), cada jogo num card denso com o
- * mercado principal. `filtro` (opcional): so os jogos que passam nele (ex.: "Hoje"); `vazio`: texto
- * (ou bloco pronto) quando nada passa.
+ * Jogos agrupados por pais + liga (.league do redesign), cada jogo num card denso com o mercado principal.
+ * `consulta`: o que buscar no /precos (liga, jogos, pagina; sem ela, o book inteiro). `filtro` (opcional): so os jogos
+ * que passam nele; `maximo`: mostra so os primeiros (a pagina pede um a mais para saber se ha "Mostrar mais");
+ * `vazio`: texto (ou bloco pronto) quando nada passa.
  */
 export function ListaJogos({
+  consulta,
   filtro,
+  maximo,
   vazio = "Nenhum jogo no momento.",
-}: { filtro?: (jogo: Jogo) => boolean; vazio?: ReactNode } = {}) {
-  const { data, isPending, isError, error, refetch } = useJogos();
+}: { consulta?: FiltroJogos; filtro?: (jogo: Jogo) => boolean; maximo?: number; vazio?: ReactNode } = {}) {
+  // Trocar de pagina (consulta nova) segura a lista atual ate a nova chegar.
+  const { data, isPending, isError, error, refetch } = useJogos(consulta, { manterAnterior: true });
   // Conta bloqueada (so cliente tem conta): as odds ficam desabilitadas, alem do aviso no painel.
   const clienteId = useAuth((s) => s.usuario?.clientId ?? null);
   const bloqueada = contaBloqueada(useConta(clienteId).data);
@@ -63,7 +67,8 @@ export function ListaJogos({
     );
   }
 
-  const visiveis = filtro ? data.filter(filtro) : data;
+  const filtrados = filtro ? data.filter(filtro) : data;
+  const visiveis = maximo != null ? filtrados.slice(0, maximo) : filtrados;
   if (visiveis.length === 0) {
     return typeof vazio === "string" ? <p className="py-11 text-center text-sm text-text-faint">{vazio}</p> : vazio;
   }

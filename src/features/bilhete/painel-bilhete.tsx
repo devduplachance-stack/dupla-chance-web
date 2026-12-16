@@ -12,7 +12,7 @@ import { contaBloqueada, MOTIVO_CONTA_BLOQUEADA } from "@/features/conta/estado"
 import { loginComRetorno } from "@/features/identidade/proximo";
 import { chaveCriarAposta, opcoesCotacao } from "@/features/criar-aposta/api";
 import { assinaturaPrecos } from "@/features/criar-aposta/regras";
-import { buscarJogos, chaveJogos, precosPorSelecao, useJogos } from "@/features/jogos/api";
+import { buscarJogos, chaveJogosDe, precosPorSelecao, useJogos } from "@/features/jogos/api";
 import { classeRealce, classeRealceTexto, useRealceOdd } from "@/features/jogos/realce-odd";
 import { formatoOdd, formatoReais } from "@/lib/formatos";
 import {
@@ -61,7 +61,10 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; /** Se
   const pernas = pernasDoBilhete(selecoes);
   const tipo = tipoAutomatico(pernas);
   // Cada bloco same-game e cotado pela casa (odd combinada por correlacao); refaz quando os precos do jogo mudam.
-  const jogos = useJogos().data;
+  // So os jogos do bilhete (nao o book inteiro): a mesma consulta serve o "odd mudou" abaixo.
+  const idsJogos = [...new Set(selecoes.map((s) => s.jogo))].sort();
+  const filtroJogos = { jogo: idsJogos };
+  const jogos = useJogos(filtroJogos, { enabled: idsJogos.length > 0 }).data;
   const blocos = pernas.filter((p): p is Extract<Perna, { tipo: "sameGame" }> => p.tipo === "sameGame");
   // Odd Turbinada: o bilhete e exatamente o bloco dela e a odd e a da oferta (sem re-cotar).
   const oferta = turbinadaDoBilhete(selecoes) !== null ? (selecoes[0]?.turbinada ?? null) : null;
@@ -122,7 +125,7 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; /** Se
       if (motivo === "odd mudou") {
         // Busca o book de novo, para a lista mostrar o preco novo, e atualiza o bilhete com ele.
         // Os blocos same-game sao re-cotados (a odd combinada nova aparece no bilhete).
-        const jogos = await queryClient.fetchQuery({ queryKey: chaveJogos, queryFn: buscarJogos, staleTime: 0 });
+        const jogos = await queryClient.fetchQuery({ queryKey: chaveJogosDe(filtroJogos), queryFn: () => buscarJogos(filtroJogos), staleTime: 0 });
         await queryClient.invalidateQueries({ queryKey: chaveCriarAposta });
         setAviso({ tipo: "recusada", motivo, oddsAlteradas: atualizarOdds(precosPorSelecao(jogos)) });
         return;

@@ -1,148 +1,207 @@
 "use client";
 
-import { useMemo, type ReactNode } from "react";
-import { CalendarDays, Check, Flame, Pin, Timer, Trophy, Zap, type LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { Check, ChevronRight, Flame, LayoutList, Pin, Trophy, Zap, type LucideIcon } from "lucide-react";
 import { TAMANHO_ICONE, TRACO_ICONE } from "@/components/icones";
+import { QuandoVisivel } from "@/components/quando-visivel";
+import { Bandeira } from "@/components/bandeira";
 import { BilheteFlutuante } from "@/features/bilhete/bilhete-flutuante";
 import { useConta } from "@/features/conta/api";
 import { contaBloqueada } from "@/features/conta/estado";
-import { contarPorEsporte, ligasPopulares, type LigaPopular } from "@/features/jogos/agrupamento";
-import { useJogos, type Jogo } from "@/features/jogos/api";
-import { jogoAoVivo } from "@/features/jogos/ao-vivo";
+import { esporteDoJogo, type Esporte } from "@/features/jogos/agrupamento";
+import { useJogos } from "@/features/jogos/api";
 import { CartaoJogoRespiro } from "@/features/jogos/cartao-jogo-respiro";
 import { EscudoLiga } from "@/features/jogos/escudo";
-import { ListaJogos } from "@/features/jogos/lista-jogos";
 import { formatoOdd } from "@/lib/formatos";
 import { useAuth } from "@/store/auth";
 import { turbinadaDoBilhete, useBilhete } from "@/store/bilhete";
-import { pernasDaTurbinada, useVitrine, type OfertaTurbinada } from "./api";
+import { hrefLiga, pernasDaTurbinada, useEsportes, useLanding, useLigas, type LigaDoCatalogo, type OfertaTurbinada } from "./api";
 import { Carrossel } from "./carrossel";
-import { separarHoje } from "./dias";
-import { jogosEmDestaque } from "./em-destaque";
 import { FaixaEsportes, MenuEsportes } from "./menu-esportes";
 
-const ID_LISTA = "proximos-jogos";
+const ID_DESTAQUE = "em-destaque";
+
+/** Quantos jogos o destaque da landing traz (o resto vem por liga ou pela busca). */
+export const MAXIMO_DESTAQUE = 6;
+
+export const NOME_ESPORTE: Record<Esporte, string> = {
+  futebol: "Futebol",
+  basquete: "Basquete",
+  "futebol-americano": "Futebol americano",
+  tenis: "Tênis",
+};
 
 /**
- * Vitrine publica (/ e /jogos): visitante ve tudo; apostar exige login (o bilhete leva ao /login).
- * Carrossel e ilustrativo. "Ligas populares" e "Odds Turbinadas" vem de GET /api/vitrine (whitelist e ofertas por
- * config no backend; as turbinadas sao combos same-game do modelo, a favor da casa).
+ * Landing de um esporte (/futebol = home, /basquete, /futebol-americano, /tenis), publica: visitante ve tudo; apostar
+ * exige login. NAO traz o board inteiro: ligas populares + (futebol) Odds Turbinadas + o destaque de jogos, vindos do
+ * catalogo da vitrine (por ciclo do feed no backend). Os jogos completos ficam na pagina de cada liga (/liga/[id]) e na
+ * busca do topo. Secoes abaixo da dobra (destaque, todas as ligas) so carregam quando entram em vista.
  */
-export function Vitrine() {
+export function Vitrine({ esporte = "futebol" }: { esporte?: Esporte }) {
   const usuario = useAuth((s) => (s.hidratado ? s.usuario : null));
   const clienteId = usuario?.clientId ?? null;
   // Sem cliente, useConta nao busca (enabled: false) e a conta conta como nao bloqueada.
   const bloqueada = contaBloqueada(useConta(clienteId).data);
-  const jogos = useJogos();
-
-  // O backend ja tira os jogos encerrados do book e do /precos.
-  const todos = jogos.data;
-  const vitrine = useVitrine();
-  const turbinadas = vitrine.data?.turbinadas ?? [];
-  const emDestaque = useMemo(() => jogosEmDestaque(todos ?? []), [todos]);
-  // So a whitelist do backend (ligas principais com jogo, na ordem dela); sem ela carregada, nada.
-  const whitelist = vitrine.data?.ligasPrincipais;
-  const ligas = useMemo(() => (whitelist ? ligasPopulares(todos ?? [], whitelist) : []), [todos, whitelist]);
-  const aoVivo = useMemo(() => (todos ?? []).filter(jogoAoVivo).length, [todos]);
-  // "Hoje" (Brasilia) so aparece com jogo hoje; o resto (ou tudo) fica em "Proximos jogos".
-  // A data so e lida com o book ja carregado (no navegador): no prerender nao ha jogos, e ler o
-  // relogio ali quebraria o build (cacheComponents).
-  const { hoje, idsHoje } = useMemo(() => {
-    if (!todos) return { hoje: [], idsHoje: new Set<string>() };
-    const { hoje } = separarHoje(todos, new Date());
-    return { hoje, idsHoje: new Set(hoje.map((j) => j.jogo)) };
-  }, [todos]);
-  const temHoje = hoje.length > 0;
-  // Carregando/erro: so "Proximos jogos", que mostra o estado da lista.
-  const temProximos = !todos || todos.length > idsHoje.size;
-  const soHoje = useMemo(() => (j: Jogo) => idsHoje.has(j.jogo), [idsHoje]);
-  const semHoje = useMemo(() => (j: Jogo) => !idsHoje.has(j.jogo), [idsHoje]);
-  const contagens = useMemo(() => (todos ? contarPorEsporte(todos) : null), [todos]);
+  const contagens = useEsportes().data ?? null;
+  const landing = useLanding(esporte);
+  const ligas = landing.data?.ligasPopulares ?? [];
+  const turbinadas = landing.data?.turbinadas ?? [];
+  const aoVivo = landing.data?.aoVivo ?? 0;
+  const semJogos = landing.data?.quantidade === 0;
+  const nome = NOME_ESPORTE[esporte];
 
   return (
     // Desktop: menu | conteudo. Abaixo de lg: uma coluna so, com os esportes numa faixa no topo. O
     // bilhete flutua no canto (BilheteFlutuante) e o saldo do cliente fica na barra do topo.
     <main className="grid w-full flex-1 lg:grid-cols-[68px_minmax(0,1fr)] xl:grid-cols-[230px_minmax(0,1fr)]">
-      <MenuEsportes contagens={contagens} alvo={ID_LISTA} />
+      <MenuEsportes contagens={contagens} atual={esporte} />
 
       <div className="min-w-0 px-4 pt-[14px] pb-28 lg:px-[18px]">
-        <h1 className="sr-only">Dupla Chance: jogos e odds de futebol, por liga</h1>
-        <FaixaEsportes contagens={contagens} alvo={ID_LISTA} />
-        <Carrossel alvo={ID_LISTA} />
+        <h1 className="sr-only">Dupla Chance: {nome}, jogos e odds por liga</h1>
+        <FaixaEsportes contagens={contagens} atual={esporte} />
+        {esporte === "futebol" && <Carrossel alvo={ID_DESTAQUE} />}
 
-        {ligas.length > 0 && (
-          <>
-            <TituloSecao icone={Trophy}>Ligas populares</TituloSecao>
-            <ul aria-label="Ligas populares" className={`${FAIXA} gap-2.5 pb-1.5`}>
-              {ligas.map((l) => (
-                <li key={l.slug} className="shrink-0">
-                  <BotaoLiga liga={l} />
-                </li>
-              ))}
-            </ul>
-          </>
+        {landing.isError && (
+          <div className="mt-[22px] rounded-(--radius) border border-bad-line bg-card p-[14px] text-sm">
+            <p className="font-semibold text-bad-text">Não foi possível carregar {nome.toLowerCase()}.</p>
+            <button
+              type="button"
+              onClick={() => landing.refetch()}
+              className="mt-3 rounded-[10px] border border-border bg-surface-2 px-[11px] py-1.5 text-xs font-semibold hover:border-text-faint"
+            >
+              Tentar de novo
+            </button>
+          </div>
         )}
 
-        {turbinadas.length > 0 && (
+        {semJogos ? (
+          <p className="mt-[22px] rounded-(--radius) border border-dashed border-line-soft px-[14px] py-11 text-center text-sm text-text-faint">
+            <span className="font-semibold text-text-dim">{nome}: em breve.</span> Ainda não temos jogos deste esporte.
+          </p>
+        ) : (
           <>
-            <TituloSecao icone={Flame}>Odds turbinadas</TituloSecao>
-            <div className={`${FAIXA} gap-3 pb-1.5`}>
-              {turbinadas.map((t) => (
-                <CartaoTurbinada key={t.id} oferta={t} bloqueada={bloqueada} />
-              ))}
-            </div>
-          </>
-        )}
+            {ligas.length > 0 && (
+              <>
+                <TituloSecao icone={Trophy}>Ligas populares</TituloSecao>
+                <ul aria-label="Ligas populares" className={`${FAIXA} gap-2.5 pb-1.5`}>
+                  {ligas.map((l) => (
+                    <li key={l.id} className="shrink-0">
+                      <CartaoLiga liga={l} />
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
 
-        <p className="mt-[22px] flex items-center gap-2.5 rounded-(--radius) border border-dashed border-line-soft px-[14px] py-2.5 text-[12.5px] text-text-faint">
-          {aoVivo > 0 ? (
-            <>
-              <span aria-hidden className="size-[7px] shrink-0 animate-pulse rounded-full bg-bad-fg" />
-              <span>
-                <span className="font-semibold text-text-dim">
-                  {aoVivo === 1 ? "1 jogo ao vivo." : `${aoVivo} jogos ao vivo.`}
-                </span>{" "}
-                As odds mudam em tempo real e os mercados suspendem a cada lance. Placar ainda não.
-              </span>
-            </>
-          ) : (
-            <>
-              <span aria-hidden className="size-[7px] shrink-0 rounded-full bg-text-faint" />
-              <span>
-                <span className="font-semibold text-text-dim">Ao vivo em breve.</span> Ainda não temos placar nem odds ao vivo.
-              </span>
-            </>
-          )}
-        </p>
+            {turbinadas.length > 0 && (
+              <>
+                <TituloSecao icone={Flame}>Odds turbinadas</TituloSecao>
+                <div className={`${FAIXA} gap-3 pb-1.5`}>
+                  {turbinadas.map((t) => (
+                    <CartaoTurbinada key={t.id} oferta={t} bloqueada={bloqueada} />
+                  ))}
+                </div>
+              </>
+            )}
 
-        <div id={ID_LISTA} className="scroll-mt-[58px]">
-          {emDestaque.length > 0 && (
-            <>
+            {landing.data && <AvisoAoVivo aoVivo={aoVivo} />}
+
+            <div id={ID_DESTAQUE} className="scroll-mt-[58px]">
               <TituloSecao icone={Pin}>Em destaque</TituloSecao>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {emDestaque.map((j) => (
-                  <CartaoJogoRespiro key={j.jogo} jogo={j} bloqueada={bloqueada} />
-                ))}
-              </div>
-            </>
-          )}
-          {temHoje && (
-            <>
-              <TituloSecao icone={Timer}>Hoje</TituloSecao>
-              <ListaJogos filtro={soHoje} />
-            </>
-          )}
-          {(temProximos || !temHoje) && (
-            <>
-              <TituloSecao icone={CalendarDays}>Próximos jogos</TituloSecao>
-              <ListaJogos filtro={temHoje ? semHoje : undefined} />
-            </>
-          )}
-        </div>
+              <QuandoVisivel altura={320}>
+                <Destaque esporte={esporte} bloqueada={bloqueada} />
+              </QuandoVisivel>
+            </div>
+
+            <TituloSecao icone={LayoutList}>Todas as ligas</TituloSecao>
+            <QuandoVisivel altura={200}>
+              <TodasAsLigas esporte={esporte} />
+            </QuandoVisivel>
+          </>
+        )}
       </div>
 
       <BilheteFlutuante />
     </main>
+  );
+}
+
+function AvisoAoVivo({ aoVivo }: { aoVivo: number }) {
+  return (
+    <p className="mt-[22px] flex items-center gap-2.5 rounded-(--radius) border border-dashed border-line-soft px-[14px] py-2.5 text-[12.5px] text-text-faint">
+      {aoVivo > 0 ? (
+        <>
+          <span aria-hidden className="size-[7px] shrink-0 animate-pulse rounded-full bg-bad-fg" />
+          <span>
+            <span className="font-semibold text-text-dim">{aoVivo === 1 ? "1 jogo ao vivo." : `${aoVivo} jogos ao vivo.`}</span> As odds
+            mudam em tempo real e os mercados suspendem a cada lance.
+          </span>
+        </>
+      ) : (
+        <>
+          <span aria-hidden className="size-[7px] shrink-0 rounded-full bg-text-faint" />
+          <span>
+            <span className="font-semibold text-text-dim">Nenhum jogo ao vivo agora.</span> Os jogos aparecem aqui quando começam.
+          </span>
+        </>
+      )}
+    </p>
+  );
+}
+
+/** Os jogos em destaque do esporte (regra do backend), em cards; so os precos desses jogos sao buscados. */
+function Destaque({ esporte, bloqueada }: { esporte: Esporte; bloqueada: boolean }) {
+  const { data, isPending, isError, refetch } = useJogos({ esporte, destaque: true, limite: MAXIMO_DESTAQUE });
+  if (isPending) return <p className="text-sm text-text-dim">Carregando jogos…</p>;
+  if (isError)
+    return (
+      <p className="text-sm text-bad-text">
+        Não foi possível carregar os jogos.{" "}
+        <button type="button" onClick={() => refetch()} className="font-semibold underline underline-offset-2">
+          Tentar de novo
+        </button>
+      </p>
+    );
+  if (data.length === 0) return <p className="py-8 text-center text-sm text-text-faint">Nenhum jogo em destaque no momento.</p>;
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {data.map((j) => (
+        <CartaoJogoRespiro key={j.jogo} jogo={j} bloqueada={bloqueada} />
+      ))}
+    </div>
+  );
+}
+
+/** Todas as ligas do esporte (com jogos), em lista: cada uma abre a pagina dela. */
+function TodasAsLigas({ esporte }: { esporte: Esporte }) {
+  const { data, isPending, isError } = useLigas(esporte);
+  if (isPending) return <p className="text-sm text-text-dim">Carregando ligas…</p>;
+  if (isError) return <p className="text-sm text-bad-text">Não foi possível carregar as ligas.</p>;
+  if (data.length === 0) return <p className="py-8 text-center text-sm text-text-faint">Nenhuma liga no momento.</p>;
+  return (
+    <ul aria-label="Todas as ligas" className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
+      {data.map((l) => (
+        <li key={l.id}>
+          <Link
+            href={hrefLiga(l.id)}
+            className="flex min-h-12 items-center gap-3 rounded-(--radius) border border-line-soft bg-card px-3 py-2 transition-colors hover:border-text-faint hover:bg-surface-2"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[13.5px] font-semibold">{l.nome}</span>
+              {l.pais && (
+                <span className="mt-px flex items-center gap-[5px] text-[11.5px] text-text-faint">
+                  <Bandeira pais={l.pais} />
+                  {l.pais}
+                </span>
+              )}
+            </span>
+            <span className="rounded-full bg-surface-2 px-[7px] py-px text-[10.5px] font-semibold text-text-faint tabular-nums">{l.quantidade}</span>
+            <ChevronRight aria-hidden size={16} className="shrink-0 text-text-faint" />
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -159,30 +218,18 @@ function TituloSecao({ id, icone: Icone, children }: { id?: string; icone: Lucid
   );
 }
 
-/**
- * Liga no carrossel "Ligas populares": badge num circulo claro + nome. Rola ate o primeiro grupo
- * dessa liga na lista ("Hoje" ou "Proximos jogos") e foca o grupo, para teclado e leitor de tela.
- */
-function BotaoLiga({ liga }: { liga: LigaPopular }) {
-  function irParaLiga() {
-    const grupo = document.querySelector<HTMLElement>(`[data-grupo-liga="${CSS.escape(liga.chave)}"]`);
-    if (!grupo) return;
-    const suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    grupo.scrollIntoView({ behavior: suave ? "smooth" : "auto", block: "start" });
-    grupo.focus({ preventScroll: true });
-  }
-
+/** Liga em "Ligas populares": badge num circulo claro + nome, numa caixa fixa. Abre a pagina da liga. */
+function CartaoLiga({ liga }: { liga: LigaDoCatalogo }) {
   return (
-    <button
-      type="button"
-      onClick={irParaLiga}
-      title={`Ver os jogos de ${liga.liga}`}
+    <Link
+      href={hrefLiga(liga.id)}
+      title={`Ver os jogos de ${liga.nome}`}
       // Caixa FIXA (largura e altura): nome longo quebra em ate 2 linhas e trunca dentro dela; nenhum card mais largo.
       className="flex h-[108px] w-[104px] flex-col items-center gap-2 overflow-hidden rounded-(--radius) border border-line-soft bg-card px-2 pt-3 pb-2.5 transition-colors hover:border-text-faint hover:bg-surface-2"
     >
-      <EscudoLiga nome={liga.liga} logoUrl={liga.logoUrl} esporte={liga.esporte} />
-      <span className="line-clamp-2 w-full min-w-0 text-center text-[12px] leading-tight font-semibold break-words">{liga.liga}</span>
-    </button>
+      <EscudoLiga nome={liga.nome} logoUrl={liga.logoUrl} esporte={esporteDoJogo({ esporte: liga.esporte })} />
+      <span className="line-clamp-2 w-full min-w-0 text-center text-[12px] leading-tight font-semibold break-words">{liga.nome}</span>
+    </Link>
   );
 }
 

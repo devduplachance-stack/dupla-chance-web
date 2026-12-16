@@ -2,6 +2,7 @@
 
 import { Check, Sparkles } from "lucide-react";
 import { TRACO_ICONE } from "@/components/icones";
+import { useVisivel } from "@/components/quando-visivel";
 import { formatoOdd } from "@/lib/formatos";
 import { useBilhete } from "@/store/bilhete";
 import { pernasDaTurbinada, useSugerida } from "./api";
@@ -10,9 +11,19 @@ import { pernasDaTurbinada, useSugerida } from "./api";
  * Aposta sugerida do jogo (GET /api/vitrine/jogos/{jogo}/sugerida): combo same-game long-shot daquele jogo, montado
  * pelo modelo, no preco NORMAL do Criar aposta (sem boost, sem riscado). "Adicionar" troca o bilhete pelas pernas como
  * um bloco same-game comum (a casa cota de novo e da a mesma odd). Sem sugestao (204): nada aparece.
+ * Lazy: so busca quando o lugar do card entra em vista (a copia escondida pelo layout, display: none, nunca busca).
  */
 export function ApostaSugerida({ jogo, bloqueada }: { jogo: string; bloqueada: boolean }) {
-  const { data: oferta } = useSugerida(jogo);
+  const [ref, visivel] = useVisivel<HTMLDivElement>();
+  return (
+    <div ref={ref}>
+      <CartaoSugerida jogo={jogo} bloqueada={bloqueada} carregar={visivel} />
+    </div>
+  );
+}
+
+function CartaoSugerida({ jogo, bloqueada, carregar }: { jogo: string; bloqueada: boolean; carregar: boolean }) {
+  const { data: oferta } = useSugerida(jogo, carregar);
   // No bilhete = o bilhete e exatamente as pernas da sugestao.
   const noBilhete = useBilhete(
     (s) => oferta != null && s.selecoes.length === oferta.pernas.length && oferta.pernas.every((p) => s.selecoes.some((x) => x.selecao === p.selecao)),

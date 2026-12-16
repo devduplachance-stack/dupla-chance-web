@@ -41,7 +41,8 @@ export function DetalheJogo({ id }: { id: string }) {
   const usuario = useAuth((s) => (s.hidratado ? s.usuario : null));
   const clienteId = usuario?.clientId ?? null;
   const bloqueada = contaBloqueada(useConta(clienteId).data);
-  const { data, isPending, isError, refetch } = useJogos();
+  // So este jogo (nao o book inteiro).
+  const { data, isPending, isError, refetch } = useJogos({ jogo: [id] });
   const jogo = data?.find((j) => j.jogo === id);
   const [categoria, setCategoria] = useState<Categoria>("todos");
   // Criar aposta: so o on/off por enquanto (o comportamento vem depois). So futebol pre-jogo: ao vivo, some.

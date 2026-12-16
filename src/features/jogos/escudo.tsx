@@ -57,8 +57,9 @@ export function Escudo({
 }
 
 /**
- * Escudo de TIME, sem buraco: tenta as fontes em ordem (logo do feed, depois o pacote local da liga) e, se nenhuma
- * existir ou carregar, desenha o brasao gerado (iniciais + cor deterministica do nome). Decorativo.
+ * Escudo de TIME, instantaneo e sem buraco: o brasao gerado (iniciais + cor deterministica do nome) sai NA HORA, no
+ * primeiro render, sem esperar rede. O logo (do feed, depois o pacote local da liga) entra como <img> assincrona por
+ * cima e so aparece quando carrega; se falhar, tenta a proxima fonte e, sem nenhuma, fica o brasao. Decorativo.
  */
 export function EscudoTime({
   nome,
@@ -74,37 +75,41 @@ export function EscudoTime({
   className: string;
 }) {
   const fontes = fontesEscudoTime(nome, logoUrl, competicao);
-  // Guarda QUAIS urls falharam: com fontes novas (outro time/logo), tenta de novo sem efeito para resetar.
+  // Guarda QUAIS urls falharam e QUAL carregou: com fontes novas (outro time/logo), recomeca sem efeito para resetar.
   const [falharam, setFalharam] = useState<readonly string[]>([]);
+  const [carregada, setCarregada] = useState<string | null>(null);
   const src = fontes.find((f) => !falharam.includes(f));
   const falhou = (url: string) => setFalharam((f) => (f.includes(url) ? f : [...f, url]));
+  const comLogo = src !== undefined && carregada === src;
+  const b = brasaoGerado(nome);
 
-  if (src) {
-    return (
-      <span aria-hidden className={`grid shrink-0 place-items-center overflow-hidden border border-border bg-surface-3 ${className}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
+  return (
+    <span
+      aria-hidden
+      data-brasao-gerado={comLogo ? undefined : ""}
+      style={comLogo ? undefined : { backgroundColor: b.fundo, borderColor: b.borda }}
+      className={`relative grid shrink-0 place-items-center overflow-hidden border font-heading font-extrabold text-white italic ${comLogo ? "border-border bg-surface-3" : ""} ${className}`}
+    >
+      <span className={comLogo ? "invisible" : undefined}>{b.iniciais}</span>
+      {src && (
+        // eslint-disable-next-line @next/next/no-img-element
         <img
           key={src}
           src={src}
           alt=""
-          className="size-[78%] object-contain"
+          loading="lazy"
+          decoding="async"
+          className={`absolute inset-0 m-auto size-[78%] object-contain transition-opacity duration-150 ${comLogo ? "opacity-100" : "opacity-0"}`}
+          onLoad={() => setCarregada(src)}
           onError={() => falhou(src)}
+          // Carregou/falhou antes da hidratacao: o evento ja passou; confere ao montar.
           ref={(img) => {
-            if (img?.complete && img.naturalWidth === 0) falhou(src);
+            if (!img?.complete) return;
+            if (img.naturalWidth === 0) falhou(src);
+            else if (carregada !== src) setCarregada(src);
           }}
         />
-      </span>
-    );
-  }
-  const b = brasaoGerado(nome);
-  return (
-    <span
-      aria-hidden
-      data-brasao-gerado=""
-      style={{ backgroundColor: b.fundo, borderColor: b.borda }}
-      className={`grid shrink-0 place-items-center overflow-hidden border font-heading font-extrabold text-white italic ${className}`}
-    >
-      {b.iniciais}
+      )}
     </span>
   );
 }

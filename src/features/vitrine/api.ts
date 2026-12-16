@@ -3,7 +3,7 @@ import { z } from "zod";
 import { api } from "@/lib/api/client";
 import type { SelecaoBilhete } from "@/store/bilhete";
 
-// GET /api/vitrine e GET /api/vitrine/jogos/{jogo}/sugerida (publicos). Tudo decidido no backend por config (Vitrine:*):
+// GET /api/vitrine, /api/vitrine/esporte/{esporte} e /api/vitrine/jogos/{jogo}/sugerida (publicos). Tudo decidido no backend por config (Vitrine:*):
 // a whitelist ordenada das ligas principais, as Odds Turbinadas (combo same-game de um jogo, pelo modelo de gols; riscado
 // = o preco do Criar aposta das mesmas pernas, ofertada = boost real com teto de generosidade) e a aposta sugerida do
 // jogo (o mesmo tipo de combo, no preco normal do Criar aposta). O zod valida.
@@ -44,13 +44,95 @@ export type OfertaTurbinada = z.infer<typeof ofertaTurbinadaSchema>;
 
 export const chaveVitrine = ["vitrine"] as const;
 
-export function useVitrine() {
+// Catalogo da vitrine (publico; no backend, um retrato por ciclo do feed): menu de esportes, landing por esporte, ligas
+// e busca. Nada disso traz o book inteiro.
+export const esporteSchema = z.object({ esporte: z.string(), quantidade: z.number() });
+
+export const ligaSchema = z.object({
+  /** Vai em /liga/[id] e em /api/ingestao/precos?liga= (sport_key, ou "liga:{pais}|{liga}"). */
+  id: z.string(),
+  nome: z.string(),
+  pais: z.string().nullish(),
+  logoUrl: z.string().nullish(),
+  esporte: z.string(),
+  quantidade: z.number(),
+});
+
+export const landingSchema = z.object({
+  esporte: z.string(),
+  quantidade: z.number(),
+  ligasPopulares: z.array(ligaSchema),
+  turbinadas: z.array(ofertaTurbinadaSchema),
+  destaque: z.array(z.string()),
+  aoVivo: z.number(),
+});
+
+export const resultadoBuscaSchema = z.object({
+  /** "jogo" (id = jogo: abre /jogo/[id]) ou "liga" (id = liga: abre /liga/[id]). */
+  tipo: z.string(),
+  id: z.string(),
+  titulo: z.string(),
+  subtitulo: z.string().nullish(),
+  inicio: z.string().nullish(),
+  esporte: z.string(),
+});
+
+export type LigaDoCatalogo = z.infer<typeof ligaSchema>;
+export type Landing = z.infer<typeof landingSchema>;
+export type ResultadoBusca = z.infer<typeof resultadoBuscaSchema>;
+
+/** Jogos por esporte (menu lateral): 0 = "em breve". */
+export function useEsportes() {
   return useQuery({
-    queryKey: chaveVitrine,
-    queryFn: async () => vitrineSchema.parse(await api<unknown>("/api/vitrine")),
-    // As turbinadas seguem o book: um preco novo gera outra oferta (outro id). Revalida com frequencia.
+    queryKey: [...chaveVitrine, "esportes"],
+    queryFn: async () => {
+      const lista = z.array(esporteSchema).parse(await api<unknown>("/api/vitrine/esportes"));
+      return Object.fromEntries(lista.map((e) => [e.esporte, e.quantidade])) as Record<string, number>;
+    },
+    staleTime: 60_000,
+    refetchInterval: 120_000,
+  });
+}
+
+/**
+ * Landing do esporte: ligas populares, turbinadas (futebol) e os ids do destaque. As turbinadas seguem o book (preco
+ * novo = outra oferta, outro id): revalida com frequencia.
+ */
+export function useLanding(esporte: string) {
+  return useQuery({
+    queryKey: [...chaveVitrine, "esporte", esporte],
+    queryFn: async () => landingSchema.parse(await api<unknown>(`/api/vitrine/esporte/${encodeURIComponent(esporte)}`)),
     refetchInterval: 60_000,
   });
+}
+
+/** Todas as ligas do esporte (lista "Todas as ligas", carregada quando entra em vista). */
+export function useLigas(esporte: string, enabled = true) {
+  return useQuery({
+    queryKey: [...chaveVitrine, "ligas", esporte],
+    queryFn: async () => z.array(ligaSchema).parse(await api<unknown>(`/api/vitrine/ligas?esporte=${encodeURIComponent(esporte)}`)),
+    enabled,
+    staleTime: 60_000,
+  });
+}
+
+/** Termo minimo da busca (o backend tambem ignora menos de 2 letras). */
+export const MINIMO_BUSCA = 2;
+
+export function useBusca(termo: string) {
+  const q = termo.trim();
+  return useQuery({
+    queryKey: [...chaveVitrine, "busca", q.toLowerCase()],
+    queryFn: async () => z.array(resultadoBuscaSchema).parse(await api<unknown>(`/api/vitrine/busca?q=${encodeURIComponent(q)}&limite=12`)),
+    enabled: q.length >= MINIMO_BUSCA,
+    staleTime: 30_000,
+    placeholderData: (anterior) => anterior,
+  });
+}
+
+/** Rota da pagina de uma liga. */
+export function hrefLiga(id: string) {
+  return `/liga/${encodeURIComponent(id)}`;
 }
 
 export const chaveSugerida = (jogo: string) => ["vitrine", "sugerida", jogo] as const;
@@ -61,11 +143,12 @@ export async function buscarSugerida(jogo: string): Promise<OfertaTurbinada | nu
   return r == null || r === "" ? null : ofertaTurbinadaSchema.parse(r);
 }
 
-export function useSugerida(jogo: string | null) {
+/** `enabled` falso: nao busca ainda (a sugerida so carrega quando o card entra em vista). */
+export function useSugerida(jogo: string | null, enabled = true) {
   return useQuery({
     queryKey: chaveSugerida(jogo ?? ""),
     queryFn: () => buscarSugerida(jogo!),
-    enabled: jogo !== null,
+    enabled: jogo !== null && enabled,
     refetchInterval: 60_000,
   });
 }
