@@ -4,8 +4,9 @@ import { api } from "@/lib/api/client";
 import type { SelecaoBilhete } from "@/store/bilhete";
 
 // GET /api/vitrine e GET /api/vitrine/jogos/{jogo}/sugerida (publicos). Tudo decidido no backend por config (Vitrine:*):
-// a whitelist ordenada das ligas principais, as Odds Turbinadas (combo same-game de um jogo, pelo modelo de gols, com
-// boost limitado pelo hold minimo da casa) e a aposta sugerida do jogo (o mesmo combo, sem boost). O zod valida.
+// a whitelist ordenada das ligas principais, as Odds Turbinadas (combo same-game de um jogo, pelo modelo de gols; riscado
+// = o preco do Criar aposta das mesmas pernas, ofertada = boost real com teto de generosidade) e a aposta sugerida do
+// jogo (o mesmo tipo de combo, no preco normal do Criar aposta). O zod valida.
 const pernaTurbinadaSchema = z.object({
   jogo: z.string(),
   mercado: z.string(),
@@ -70,11 +71,12 @@ export function useSugerida(jogo: string | null) {
 }
 
 /**
- * Pernas da oferta como o BLOCO same-game do bilhete (odd de cada perna = a do book), com a odd combinada da oferta:
- * turbinada (fator > 1) ou sugerida (fator 1, sem riscado).
+ * Pernas da oferta como o BLOCO same-game do bilhete (odd de cada perna = a do book). Turbinada (odd acima do Criar
+ * aposta): leva o id e a odd da oferta, honrada no aceite. Sugerida (preco normal): um Criar aposta comum, sem id,
+ * que o bilhete cota como qualquer bloco (da a mesma odd).
  */
 export function pernasDaTurbinada(oferta: OfertaTurbinada): SelecaoBilhete[] {
-  const tipo = oferta.fator > 1 ? "turbinada" : "sugerida";
+  const turbinada = oferta.oddTurbinada > oferta.oddOriginal;
   return oferta.pernas.map((p) => ({
     jogo: p.jogo,
     mercado: p.mercado,
@@ -85,6 +87,6 @@ export function pernasDaTurbinada(oferta: OfertaTurbinada): SelecaoBilhete[] {
     nomeMercado: p.nomeMercado,
     rotulo: p.rotulo,
     sameGame: true,
-    turbinada: { id: oferta.id, oddBloco: oferta.oddTurbinada, oddBlocoOriginal: oferta.oddOriginal, tipo },
+    ...(turbinada ? { turbinada: { id: oferta.id, oddBloco: oferta.oddTurbinada, oddBlocoOriginal: oferta.oddOriginal } } : {}),
   }));
 }

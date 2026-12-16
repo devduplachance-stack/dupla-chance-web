@@ -31,13 +31,14 @@ describe("ofertas same-game da vitrine (turbinada e sugerida)", () => {
     const pernas = pernasDaTurbinada(oferta(1.15));
     expect(pernas.every((p) => p.sameGame && p.jogo === "ars-che")).toBe(true);
     expect(pernas.map((p) => p.odd)).toEqual([2.05, 1.85]);
-    expect(pernas[0].turbinada).toEqual({ id: "tb-1", oddBloco: 6.5, oddBlocoOriginal: 5.65, tipo: "turbinada" });
+    expect(pernas[0].turbinada).toEqual({ id: "tb-1", oddBloco: 6.5, oddBlocoOriginal: 5.65 });
     expect(pernasDoBilhete(pernas)).toHaveLength(1);
   });
 
-  it("a aposta sugerida (fator 1) entra como sugerida, sem boost", () => {
+  it("a aposta sugerida (preco normal do Criar aposta) entra como bloco comum, sem id de oferta", () => {
     const pernas = pernasDaTurbinada(oferta(1));
-    expect(pernas[0].turbinada).toMatchObject({ id: "sg-1", tipo: "sugerida", oddBloco: 5.65, oddBlocoOriginal: 5.65 });
+    expect(pernas.every((p) => p.sameGame && p.turbinada === undefined)).toBe(true);
+    expect(pernasDoBilhete(pernas)).toHaveLength(1);
   });
 
   it("valida a resposta de GET /api/vitrine", () => {

@@ -47,7 +47,7 @@ describe("montarAposta", () => {
   });
 
   it("Oferta da casa (turbinada): o bloco same-game vai com o id e a odd combinada da oferta", () => {
-    const oferta = { id: "tb-1", oddBloco: 6.52, oddBlocoOriginal: 5.67, tipo: "turbinada" as const };
+    const oferta = { id: "tb-1", oddBloco: 6.52, oddBlocoOriginal: 5.67 };
     const btts: SelecaoBilhete = { ...flaCasa, mercado: "fla-cor:ambas_marcam", selecao: "fla-cor:ambas_marcam:sim", odd: 1.9 };
     const selecoes = [flaCasa, btts].map((s) => ({ ...s, sameGame: true, turbinada: oferta }));
     const req = montarAposta({ clienteId: "c-1", selecoes, valor: 10, requestId: "r-t", oddsBlocos: new Map([["fla-cor", 6.52]]) });
@@ -57,7 +57,7 @@ describe("montarAposta", () => {
   });
 
   it("Oferta misturada com outra selecao: nao envia o id", () => {
-    const oferta = { id: "tb-1", oddBloco: 6.52, oddBlocoOriginal: 5.67, tipo: "turbinada" as const };
+    const oferta = { id: "tb-1", oddBloco: 6.52, oddBlocoOriginal: 5.67 };
     const turbo = { ...flaCasa, sameGame: true, turbinada: oferta };
     const outra: SelecaoBilhete = { ...flaCasa, jogo: "pal-sao", mercado: "pal-sao:1x2", selecao: "pal-sao:1x2:fora", odd: 3.2 };
     expect("turbinada" in montarAposta({ clienteId: "c-1", selecoes: [turbo, outra], valor: 10, requestId: "r-m" })).toBe(false);

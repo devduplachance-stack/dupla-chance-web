@@ -3,17 +3,20 @@
 import { Check, Sparkles } from "lucide-react";
 import { TRACO_ICONE } from "@/components/icones";
 import { formatoOdd } from "@/lib/formatos";
-import { turbinadaDoBilhete, useBilhete } from "@/store/bilhete";
+import { useBilhete } from "@/store/bilhete";
 import { pernasDaTurbinada, useSugerida } from "./api";
 
 /**
- * Aposta sugerida do jogo (GET /api/vitrine/jogos/{jogo}/sugerida): combo same-game daquele jogo montado pelo modelo
- * da casa (sem boost). "Adicionar" troca o bilhete pelas pernas da sugestao, como um bloco same-game na odd dela;
- * o aceite honra essa odd enquanto o bilhete for exatamente a sugestao. Sem sugestao (204): nada aparece.
+ * Aposta sugerida do jogo (GET /api/vitrine/jogos/{jogo}/sugerida): combo same-game long-shot daquele jogo, montado
+ * pelo modelo, no preco NORMAL do Criar aposta (sem boost, sem riscado). "Adicionar" troca o bilhete pelas pernas como
+ * um bloco same-game comum (a casa cota de novo e da a mesma odd). Sem sugestao (204): nada aparece.
  */
 export function ApostaSugerida({ jogo, bloqueada }: { jogo: string; bloqueada: boolean }) {
   const { data: oferta } = useSugerida(jogo);
-  const noBilhete = useBilhete((s) => oferta != null && turbinadaDoBilhete(s.selecoes) === oferta.id);
+  // No bilhete = o bilhete e exatamente as pernas da sugestao.
+  const noBilhete = useBilhete(
+    (s) => oferta != null && s.selecoes.length === oferta.pernas.length && oferta.pernas.every((p) => s.selecoes.some((x) => x.selecao === p.selecao)),
+  );
   const adicionarTurbinada = useBilhete((s) => s.adicionarTurbinada);
   if (!oferta) return null;
 

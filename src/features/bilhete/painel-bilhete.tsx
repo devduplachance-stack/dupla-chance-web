@@ -63,7 +63,7 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; /** Se
   // Cada bloco same-game e cotado pela casa (odd combinada por correlacao); refaz quando os precos do jogo mudam.
   const jogos = useJogos().data;
   const blocos = pernas.filter((p): p is Extract<Perna, { tipo: "sameGame" }> => p.tipo === "sameGame");
-  // Oferta da casa (turbinada/sugerida): o bilhete e exatamente o bloco dela e a odd e a da oferta (sem re-cotar).
+  // Odd Turbinada: o bilhete e exatamente o bloco dela e a odd e a da oferta (sem re-cotar).
   const oferta = turbinadaDoBilhete(selecoes) !== null ? (selecoes[0]?.turbinada ?? null) : null;
   const cotacoes = useQueries({
     queries: blocos.map((b) => {
@@ -323,7 +323,7 @@ function PernaSameGame({
   onRemover,
 }: {
   perna: Extract<Perna, { tipo: "sameGame" }>;
-  /** Oferta da casa no bilhete: rotulo dela e, na turbinada, a odd original riscada (no lugar do produto ingenuo). */
+  /** Odd Turbinada no bilhete: o rotulo e, riscado, o preco do Criar aposta (no lugar do produto ingenuo). */
   oferta: SelecaoBilhete["turbinada"] | null;
   odd: number | null;
   motivo: string | null;
@@ -335,7 +335,7 @@ function PernaSameGame({
   return (
     <div className="mt-1.5 rounded-[10px] border border-line-soft bg-surface-2 px-2.5 py-2">
       <p className="text-[11px] font-bold tracking-[0.05em] text-amber-ink uppercase">
-        {oferta ? (oferta.tipo === "turbinada" ? "Odd turbinada" : "Aposta sugerida") : "Criar aposta"}
+        {oferta ? "Odd turbinada" : "Criar aposta"}
       </p>
       <ul className="mt-1 space-y-1">
         {perna.selecoes.map((s) => (
@@ -354,7 +354,7 @@ function PernaSameGame({
           <>
             {oferta ? (
               oferta.oddBlocoOriginal < odd && (
-                <span className="text-xs text-text-faint line-through tabular-nums" title="Odd sem o boost">
+                <span className="text-xs text-text-faint line-through tabular-nums" title="Preço do Criar aposta (sem o boost)">
                   {formatoOdd.format(oferta.oddBlocoOriginal)}
                 </span>
               )

@@ -246,7 +246,7 @@ describe("bilhete de pernas (simples + blocos same-game)", () => {
   });
 
   describe("Oferta da casa (Odd Turbinada / aposta sugerida)", () => {
-    const oferta = { id: "tb-1", oddBloco: 6.5, oddBlocoOriginal: 5.65, tipo: "turbinada" as const };
+    const oferta = { id: "tb-1", oddBloco: 6.5, oddBlocoOriginal: 5.65 };
     const pernas = () => [flaCasa, flaAmbasSim].map((s) => ({ ...s, sameGame: true, turbinada: oferta }));
 
     it("adicionarTurbinada troca o bilhete pelo bloco same-game da oferta, com o Criar aposta ligado no jogo", () => {

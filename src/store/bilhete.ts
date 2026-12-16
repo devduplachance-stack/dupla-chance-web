@@ -22,12 +22,12 @@ export type SelecaoBilhete = {
    */
   sameGame?: boolean;
   /**
-   * Perna de uma OFERTA DA CASA (Odd Turbinada da vitrine ou aposta sugerida do jogo): combo same-game de um jogo, com
-   * a odd combinada da oferta (oddBloco) e, na turbinada, a original riscada. `odd` da perna segue a do book. O aceite
+   * Perna de uma Odd Turbinada da vitrine: combo same-game de um jogo, com a odd combinada da oferta (oddBloco) e, riscado,
+   * o preco do Criar aposta das mesmas pernas (oddBlocoOriginal). `odd` da perna segue a do book. O aceite
    * so honra a oferta com o bilhete EXATAMENTE igual a ela; qualquer outra mudanca no bilhete (adicionar, remover,
    * Criar aposta, preco novo) desfaz a oferta: o bloco vira um Criar aposta comum, cotado pela casa.
    */
-  turbinada?: { id: string; oddBloco: number; oddBlocoOriginal: number; tipo: "turbinada" | "sugerida" };
+  turbinada?: { id: string; oddBloco: number; oddBlocoOriginal: number };
 };
 
 /** Desfaz a oferta: a selecao segue no bloco same-game, que volta a ser cotado pela casa. */
@@ -38,7 +38,7 @@ export function semTurbinada(s: SelecaoBilhete): SelecaoBilhete {
   return r;
 }
 
-/** Oferta (turbinada/sugerida) do bilhete, se TODAS as selecoes sao pernas da mesma oferta (null caso contrario). */
+/** Odd Turbinada do bilhete, se TODAS as selecoes sao pernas da mesma oferta (null caso contrario). */
 export function turbinadaDoBilhete(selecoes: readonly SelecaoBilhete[]): string | null {
   const id = selecoes[0]?.turbinada?.id;
   return id && selecoes.every((s) => s.turbinada?.id === id) ? id : null;
@@ -113,7 +113,10 @@ export type BilheteState = {
   definirCriarAposta: (jogo: string, ligado: boolean) => void;
   /** Adiciona; se ja ha uma selecao do mesmo mercado, ela e trocada pela nova. */
   adicionar: (selecao: SelecaoBilhete) => void;
-  /** Oferta da casa (turbinada/sugerida): o bilhete passa a ser EXATAMENTE o bloco same-game da oferta (substitui o que havia). */
+  /**
+   * Bloco same-game pronto (Odd Turbinada ou aposta sugerida): o bilhete passa a ser EXATAMENTE essas pernas, com o
+   * Criar aposta ligado no jogo (substitui o que havia).
+   */
   adicionarTurbinada: (pernas: SelecaoBilhete[]) => void;
   remover: (selecao: string) => void;
   /** Adiciona se nao esta no bilhete; remove se esta. */
