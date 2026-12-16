@@ -1,7 +1,7 @@
 "use client";
 
+import { LinkLeve } from "@/components/link-leve";
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { ChevronRight, Clock } from "lucide-react";
 import { Bandeira } from "@/components/bandeira";
 import { EstrelaFavorito } from "@/features/favoritos/estrela";
@@ -163,14 +163,14 @@ function CartaoJogo({ jogo, bloqueada }: { jogo: Jogo; bloqueada: boolean }) {
         </p>
       )}
 
-      <Link
+      <LinkLeve
         href={hrefJogo(jogo.jogo)}
         aria-label={`${descricao}: ver todos os mercados`}
         className="flex min-w-0 flex-col gap-1 rounded-md after:absolute after:inset-0 after:content-['']"
       >
         <TimeNoCartao nome={jogo.mandante} logoUrl={jogo.mandanteLogoUrl} competicao={jogo.competicao} comEscudo={comEscudo} />
         <TimeNoCartao nome={jogo.visitante} logoUrl={jogo.visitanteLogoUrl} competicao={jogo.competicao} comEscudo={comEscudo} />
-      </Link>
+      </LinkLeve>
 
       {principal && (
         <div className="relative z-10 flex items-stretch gap-[7px]">

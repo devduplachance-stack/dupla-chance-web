@@ -1,7 +1,7 @@
 "use client";
 
+import { LinkLeve } from "@/components/link-leve";
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { Check, ChevronRight, Flame, LayoutList, Pin, Trophy, Zap, type LucideIcon } from "lucide-react";
 import { TAMANHO_ICONE, TRACO_ICONE } from "@/components/icones";
 import { QuandoVisivel } from "@/components/quando-visivel";
@@ -183,7 +183,7 @@ function TodasAsLigas({ esporte }: { esporte: Esporte }) {
     <ul aria-label="Todas as ligas" className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
       {data.map((l) => (
         <li key={l.id}>
-          <Link
+          <LinkLeve
             href={hrefLiga(l.id)}
             className="flex min-h-12 items-center gap-3 rounded-(--radius) border border-line-soft bg-card px-3 py-2 transition-colors hover:border-text-faint hover:bg-surface-2"
           >
@@ -198,7 +198,7 @@ function TodasAsLigas({ esporte }: { esporte: Esporte }) {
             </span>
             <span className="rounded-full bg-surface-2 px-[7px] py-px text-[10.5px] font-semibold text-text-faint tabular-nums">{l.quantidade}</span>
             <ChevronRight aria-hidden size={16} className="shrink-0 text-text-faint" />
-          </Link>
+          </LinkLeve>
         </li>
       ))}
     </ul>
@@ -221,7 +221,7 @@ function TituloSecao({ id, icone: Icone, children }: { id?: string; icone: Lucid
 /** Liga em "Ligas populares": badge num circulo claro + nome, numa caixa fixa. Abre a pagina da liga. */
 function CartaoLiga({ liga }: { liga: LigaDoCatalogo }) {
   return (
-    <Link
+    <LinkLeve
       href={hrefLiga(liga.id)}
       title={`Ver os jogos de ${liga.nome}`}
       // Caixa FIXA (largura e altura): nome longo quebra em ate 2 linhas e trunca dentro dela; nenhum card mais largo.
@@ -229,7 +229,7 @@ function CartaoLiga({ liga }: { liga: LigaDoCatalogo }) {
     >
       <EscudoLiga nome={liga.nome} logoUrl={liga.logoUrl} esporte={esporteDoJogo({ esporte: liga.esporte })} />
       <span className="line-clamp-2 w-full min-w-0 text-center text-[12px] leading-tight font-semibold break-words">{liga.nome}</span>
-    </Link>
+    </LinkLeve>
   );
 }
 

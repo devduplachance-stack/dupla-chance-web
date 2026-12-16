@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { LinkLeve } from "@/components/link-leve";
 import { Bandeira } from "@/components/bandeira";
 import { EstrelaFavorito } from "@/features/favoritos/estrela";
 import { jogoAoVivo, SeloAoVivo } from "./ao-vivo";
@@ -37,13 +37,13 @@ export function CartaoJogoRespiro({ jogo, bloqueada }: { jogo: Jogo; bloqueada: 
             {formatoData.format(new Date(jogo.inicio))}
           </span>
         )}
-        <Link
+        <LinkLeve
           href={hrefJogo(jogo.jogo)}
           aria-label={`${descricao}: ver todos os mercados`}
           className="min-w-0 truncate rounded-md text-[13.5px] font-semibold after:absolute after:inset-0 after:content-['']"
         >
           {jogo.mandante} <span className="mx-1 font-medium text-text-faint">x</span> {jogo.visitante}
-        </Link>
+        </LinkLeve>
         <EstrelaFavorito tipo="jogo" id={jogo.jogo} rotulo={descricao} className="relative z-10 ml-auto" />
       </div>
       {principal && (
