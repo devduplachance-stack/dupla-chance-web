@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { useBilhete, type PrecoVigente, type SelecaoBilhete } from "./bilhete";
+import { jogosRepetidos, mensagemJogoRepetido, useBilhete, type PrecoVigente, type SelecaoBilhete } from "./bilhete";
 
 const bilhete = () => useBilhete.getState();
 
@@ -172,5 +172,21 @@ describe("aplicarPreco (tempo real)", () => {
     useBilhete.getState().aplicarPreco("j1:1x2:casa", null, 8);
 
     expect(useBilhete.getState().selecoes).toBe(antes);
+  });
+});
+
+describe("regra uma selecao por jogo (multipla padrao)", () => {
+  it("aponta o jogo com 2+ selecoes e quantas", () => {
+    expect(jogosRepetidos([flaCasa, flaAmbasSim, palFora])).toEqual([{ jogo: "fla-cor", descricaoJogo: "fla-cor", quantidade: 2 }]);
+  });
+
+  it("jogos diferentes nao repetem", () => {
+    expect(jogosRepetidos([flaCasa, palFora])).toEqual([]);
+  });
+
+  it("mensagem clara, no mesmo texto do motivo da casa", () => {
+    expect(mensagemJogoRepetido({ jogo: "fla-cor", descricaoJogo: "Flamengo x Corinthians", quantidade: 2 })).toBe(
+      "Múltipla aceita uma seleção por jogo: Flamengo x Corinthians tem 2 seleções no bilhete. Remova uma ou aposte em simples (combinar seleções do mesmo jogo será o Criar Aposta).",
+    );
   });
 });

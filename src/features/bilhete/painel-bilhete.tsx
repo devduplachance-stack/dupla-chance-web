@@ -13,7 +13,7 @@ import { loginComRetorno } from "@/features/identidade/proximo";
 import { buscarJogos, chaveJogos, precosPorSelecao } from "@/features/jogos/api";
 import { classeRealce, classeRealceTexto, useRealceOdd } from "@/features/jogos/realce-odd";
 import { formatoOdd, formatoReais } from "@/lib/formatos";
-import { useBilhete, type OddAlterada } from "@/store/bilhete";
+import { jogosRepetidos, mensagemJogoRepetido, useBilhete, type OddAlterada } from "@/store/bilhete";
 import { useAuth } from "@/store/auth";
 import { montarAposta, useApostar, type ResultadoAposta } from "./api";
 
@@ -45,7 +45,10 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; onFech
   const oddTotal = selecoes.reduce((produto, s) => produto * s.odd, 1);
   const valorNumero = Number(valor.replace(",", "."));
   const valorValido = Number.isFinite(valorNumero) && valorNumero > 0;
-  const quantidadeOk = tipo === "Simples" ? selecoes.length === 1 : selecoes.length >= 2;
+  // Multipla padrao: UMA selecao por jogo (a casa recusa; aqui o bilhete ja avisa e trava o botao).
+  const repetidos = tipo === "Multipla" ? jogosRepetidos(selecoes) : [];
+  const jogosComRepeticao = new Set(repetidos.map((r) => r.jogo));
+  const quantidadeOk = (tipo === "Simples" ? selecoes.length === 1 : selecoes.length >= 2) && repetidos.length === 0;
   const podeApostar = clienteId !== null && selecoes.length > 0 && quantidadeOk && valorValido && !apostar.isPending;
 
   async function enviar() {
@@ -165,6 +168,9 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; onFech
                 </button>
               </div>
               <p className="mt-0.5 truncate text-[11.5px] text-text-faint">{s.descricaoJogo}</p>
+              {jogosComRepeticao.has(s.jogo) && (
+                <p className="mt-0.5 text-[11px] font-semibold text-destructive">Mesmo jogo de outra seleção do bilhete</p>
+              )}
               <div className="mt-1.5 flex items-center gap-2">
                 <span className="min-w-0 truncate text-[11.5px] text-text-dim">{s.nomeMercado}</span>
                 <OddDoBilhete odd={s.odd} />
@@ -200,7 +206,12 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; onFech
           {logado && clienteId === null && (
             <p className="text-[11px] text-text-faint">Só clientes apostam: entre com uma conta de cliente.</p>
           )}
-          {!quantidadeOk && (
+          {repetidos.map((r) => (
+            <p key={r.jogo} role="alert" className="text-[11.5px] font-semibold text-destructive">
+              {mensagemJogoRepetido(r)}
+            </p>
+          ))}
+          {!quantidadeOk && repetidos.length === 0 && (
             <p className="text-[11px] text-text-faint">
               {tipo === "Simples"
                 ? "Simples aceita uma seleção só: remova as outras ou troque para Múltipla."

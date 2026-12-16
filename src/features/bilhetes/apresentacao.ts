@@ -21,9 +21,11 @@ export function corDoStatus(status: string): string {
   return CORES_STATUS[status] ?? "pill-neutral";
 }
 
-/** "Multipla" da API vira "Múltipla" na tela. */
+/** "Multipla" da API vira "Múltipla" e "CriarAposta" vira "Criar aposta" na tela. */
 export function rotuloDoTipo(tipo: string): string {
-  return tipo === "Multipla" ? "Múltipla" : tipo;
+  if (tipo === "Multipla") return "Múltipla";
+  if (tipo === "CriarAposta") return "Criar aposta";
+  return tipo;
 }
 
 /**

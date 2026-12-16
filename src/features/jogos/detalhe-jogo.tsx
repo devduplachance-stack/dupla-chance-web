@@ -1,10 +1,12 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, CalendarDays, ChevronDown, MapPin, Trophy, Whistle, type LucideIcon } from "lucide-react";
 import { Bandeira } from "@/components/bandeira";
 import { BilheteFlutuante } from "@/features/bilhete/bilhete-flutuante";
+import { CriarAposta } from "@/features/criar-aposta/criar-aposta";
+import { podeCriarAposta } from "@/features/criar-aposta/regras";
 import { useConta } from "@/features/conta/api";
 import { contaBloqueada } from "@/features/conta/estado";
 import { EstrelaFavorito } from "@/features/favoritos/estrela";
@@ -27,6 +29,9 @@ export function DetalheJogo({ id }: { id: string }) {
   const bloqueada = contaBloqueada(useConta(clienteId).data);
   const { data, isPending, isError, refetch } = useJogos();
   const jogo = data?.find((j) => j.jogo === id);
+  const [modo, setModo] = useState<"mercados" | "criar">("mercados");
+  // Criar aposta: futebol, pre-jogo (ao vivo fica para depois). Se o jogo comecar, volta aos mercados.
+  const criar = !!jogo && podeCriarAposta(jogo) && modo === "criar";
 
   return (
     <main className="w-full flex-1">
@@ -53,16 +58,51 @@ export function DetalheJogo({ id }: { id: string }) {
         ) : (
           <>
             <CabecalhoJogo jogo={jogo} />
-            <h2 className="sr-only">Mercados</h2>
-            {jogo.mercados.map((m) => (
-              <GrupoMercado key={m.mercado} jogo={jogo} mercado={m} bloqueada={bloqueada} />
-            ))}
+            {podeCriarAposta(jogo) && <SeletorModo modo={criar ? "criar" : "mercados"} onModo={setModo} />}
+            {criar ? (
+              <>
+                <h2 className="sr-only">Criar aposta</h2>
+                <CriarAposta jogo={jogo} bloqueada={bloqueada} />
+              </>
+            ) : (
+              <>
+                <h2 className="sr-only">Mercados</h2>
+                {jogo.mercados.map((m) => (
+                  <GrupoMercado key={m.mercado} jogo={jogo} mercado={m} bloqueada={bloqueada} />
+                ))}
+              </>
+            )}
           </>
         )}
       </div>
 
       <BilheteFlutuante />
     </main>
+  );
+}
+
+/** Alterna entre os mercados (bilhete simples/multipla) e o Criar aposta (combo do mesmo jogo). */
+function SeletorModo({ modo, onModo }: { modo: "mercados" | "criar"; onModo: (m: "mercados" | "criar") => void }) {
+  const opcoes = [
+    ["mercados", "Mercados"],
+    ["criar", "Criar aposta"],
+  ] as const;
+  return (
+    <div role="group" aria-label="Modo" className="mb-3 grid grid-cols-2 gap-1 rounded-[11px] bg-surface-2 p-1">
+      {opcoes.map(([valor, rotulo]) => (
+        <button
+          key={valor}
+          type="button"
+          aria-pressed={modo === valor}
+          onClick={() => onModo(valor)}
+          className={`rounded-lg py-2 text-[13.5px] font-bold transition-colors ${
+            modo === valor ? "bg-primary text-primary-foreground" : "text-text-dim hover:text-foreground"
+          }`}
+        >
+          {rotulo}
+        </button>
+      ))}
+    </div>
   );
 }
 

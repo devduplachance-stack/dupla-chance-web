@@ -29,6 +29,10 @@ describe("rotuloDoTipo", () => {
     expect(rotuloDoTipo("Multipla")).toBe("Múltipla");
     expect(rotuloDoTipo("Simples")).toBe("Simples");
   });
+
+  it("mostra o Criar Aposta (combo do mesmo jogo) por extenso", () => {
+    expect(rotuloDoTipo("CriarAposta")).toBe("Criar aposta");
+  });
 });
 
 describe("premioDoBilhete", () => {

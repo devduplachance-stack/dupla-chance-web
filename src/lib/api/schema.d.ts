@@ -1946,6 +1946,8 @@ export interface components {
             /** Format: double */
             valor: number;
             selecoes?: components["schemas"]["ApostaSelecaoRequest"][] | null;
+            /** Format: double */
+            oddCombinada?: number | null;
         };
         ApostaResposta: {
             status: string;
