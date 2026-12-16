@@ -37,11 +37,12 @@ describe("placar exato em grade", () => {
     expect(blocos[0].tipo).toBe("placar");
   });
 
-  it("entra no Criar aposta (placar definido), mas o outro placar nao", () => {
-    expect(selecaoCoberta("j", "j:placar_exato", "j:placar_exato:2-1")).toBe(true);
-    expect(selecaoCoberta("j", "j:placar_exato", "j:placar_exato:outro")).toBe(false);
-    expect(selecaoCoberta("j", "j:gols_exatos", "j:gols_exatos:2")).toBe(false);
-    expect(selecaoCoberta("j", "j:1x2", "j:1x2:casa")).toBe(true);
+  it("placar exato (inclusive o outro placar) entra no Criar aposta; escanteios nao", () => {
+    expect(selecaoCoberta("j", "j:placar_exato")).toBe(true);
+    expect(selecaoCoberta("j", "j:placar_exato")).toBe(true);
+    expect(selecaoCoberta("j", "j:gols_exatos")).toBe(true);
+    expect(selecaoCoberta("j", "j:escanteios_total_9.5")).toBe(false);
+    expect(selecaoCoberta("j", "j:1x2")).toBe(true);
   });
 });
 

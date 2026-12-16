@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Ticket } from "lucide-react";
 import { TAMANHO_ICONE, TRACO_ICONE } from "@/components/icones";
 import { formatoOdd } from "@/lib/formatos";
-import { useBilhete } from "@/store/bilhete";
+import { turbinadaDoBilhete, useBilhete } from "@/store/bilhete";
 import { PainelBilhete } from "./painel-bilhete";
 
 /**
@@ -17,7 +17,10 @@ import { PainelBilhete } from "./painel-bilhete";
  */
 export function BilheteFlutuante() {
   const quantidade = useBilhete((s) => s.selecoes.length);
-  const oddTotal = useBilhete((s) => s.selecoes.reduce((produto, x) => produto * x.odd, 1));
+  // Oferta da casa (turbinada/sugerida): a odd do combo; senao, o produto das selecoes (so o resumo do pill).
+  const oddTotal = useBilhete((s) =>
+    turbinadaDoBilhete(s.selecoes) !== null ? s.selecoes[0].turbinada!.oddBloco : s.selecoes.reduce((produto, x) => produto * x.odd, 1),
+  );
   const [aberto, setAberto] = useState(false);
   const idTitulo = useId();
   const pill = useRef<HTMLButtonElement>(null);

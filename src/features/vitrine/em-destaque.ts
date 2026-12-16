@@ -1,9 +1,6 @@
 import { chaveLiga, mercadoPrincipal } from "@/features/jogos/agrupamento";
 import { oddClicavel, type Jogo } from "@/features/jogos/api";
 
-/** Texto do criterio, mostrado ao lado do titulo da secao (honesto: so horario e liga). */
-export const CRITERIO_EM_DESTAQUE = "Próximo jogo de cada liga e os que começam mais cedo";
-
 /**
  * Jogos em destaque na vitrine, por regra fixa e verificavel (nada de "mais apostados"): primeiro o
  * proximo jogo de cada liga, depois os proximos a comecar, ate `max`. So jogos agendados com o

@@ -1,7 +1,7 @@
 "use client";
 
 import { formatoOdd } from "@/lib/formatos";
-import { selecaoCoberta } from "@/features/criar-aposta/regras";
+import { dicaForaDoBloco } from "@/features/criar-aposta/regras";
 import { useBilhete } from "@/store/bilhete";
 import { oddClicavel, type Jogo, type Mercado, type Selecao } from "./api";
 import { classeRealce, classeRealceTexto, useRealceOdd } from "./realce-odd";
@@ -40,7 +40,7 @@ export function BotaoOdd({
   // "Criar aposta" ligado no jogo: so os mercados cobertos pelo bloco same-game (escanteios, cartoes, props etc.
   // seguem como simples: desligue o Criar aposta para aposta-los).
   const criarAposta = useBilhete((st) => st.criarAposta[jogo.jogo] === true);
-  const foraDoBloco = criarAposta && !selecaoCoberta(jogo.jogo, mercado.mercado, s.selecao);
+  const foraDoBloco = dicaForaDoBloco(criarAposta, jogo.jogo, mercado.mercado);
   const disponivel = oddClicavel(s, mercado.aberto, bloqueada) && !foraDoBloco && !acimaDoLimite;
   // Tempo real: a odd mudou (SSE) -> realce verde/vermelho por ~1s. Mercado suspenso: desabilita na hora.
   const realce = useRealceOdd(s.odd);
@@ -55,7 +55,7 @@ export function BotaoOdd({
           : acimaDoLimite
             ? "acima do limite da casa"
             : foraDoBloco
-            ? "Este mercado não entra no Criar aposta: desligue-o para apostar como simples"
+            ? foraDoBloco
             : `${s.rotulo} · ${mercado.nome}`
       }
       aria-pressed={selecionada}

@@ -4,6 +4,8 @@ import {
   alternarPerna,
   assinaturaPrecos,
   idPlacarExato,
+  DICA_FORA_DO_BLOCO,
+  dicaForaDoBloco,
   mercadoCoberto,
   mercadosCobertos,
   podeCriarAposta,
@@ -51,12 +53,20 @@ describe("mercadoCoberto", () => {
     expect(mercadoCoberto("fla-cor", "fla-cor:ambas_marcam")).toBe(true);
   });
 
-  it("recusa linhas de quarto, escanteios, cartoes e dupla chance", () => {
+  it("aceita os mercados que o modelo precifica junto (dupla chance, empate anula, total por time, par/impar, faixa...)", () => {
+    for (const tipo of ["dupla_chance", "empate_anula", "par_impar", "faixa_gols", "gols_exatos", "margem_vitoria", "times_marcam",
+      "sem_sofrer_casa", "placar_exato", "total_casa_1.5", "total_fora_0.5", "hcp_europeu_-1"])
+      expect(mercadoCoberto("fla-cor", `fla-cor:${tipo}`), tipo).toBe(true);
+  });
+
+  it("recusa linhas de quarto, escanteios, cartoes, jogadores e 1o a marcar", () => {
     expect(mercadoCoberto("fla-cor", "fla-cor:handicap_-0.75")).toBe(false);
     expect(mercadoCoberto("fla-cor", "fla-cor:total_gols_2.25")).toBe(false);
+    expect(mercadoCoberto("fla-cor", "fla-cor:hcp_europeu_-1.5")).toBe(false);
     expect(mercadoCoberto("fla-cor", "fla-cor:escanteios_9.5")).toBe(false);
+    expect(mercadoCoberto("fla-cor", "fla-cor:escanteios_total_9.5")).toBe(false);
     expect(mercadoCoberto("fla-cor", "fla-cor:cartoes_4.5")).toBe(false);
-    expect(mercadoCoberto("fla-cor", "fla-cor:dupla_chance")).toBe(false);
+    expect(mercadoCoberto("fla-cor", "fla-cor:primeiro_marcar")).toBe(false);
   });
 });
 
@@ -106,5 +116,15 @@ describe("assinaturaPrecos", () => {
     const j = jogo();
     j.mercados[0].selecoes[0].odd = 1.85;
     expect(assinaturaPrecos(j, pernas)).not.toBe(antes);
+  });
+});
+
+describe("dicaForaDoBloco (botao de odd com o Criar aposta ligado)", () => {
+  it("Dupla Chance entra no bloco; escanteios ficam bloqueados com a dica", () => {
+    expect(dicaForaDoBloco(true, "fla-cor", "fla-cor:dupla_chance")).toBeNull();
+    expect(dicaForaDoBloco(true, "fla-cor", "fla-cor:escanteios_total_9.5")).toBe(DICA_FORA_DO_BLOCO);
+    expect(DICA_FORA_DO_BLOCO).toContain("escanteios");
+    // Criar aposta desligado: nada bloqueia (escanteio vai como simples).
+    expect(dicaForaDoBloco(false, "fla-cor", "fla-cor:escanteios_total_9.5")).toBeNull();
   });
 });

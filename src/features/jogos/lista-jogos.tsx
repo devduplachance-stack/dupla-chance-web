@@ -13,7 +13,7 @@ import { agruparPorLiga, esporteDoJogo, mercadoPrincipal, rotuloCurto, semEscudo
 import { jogoAoVivo, SeloAoVivo } from "./ao-vivo";
 import { useJogos, type Jogo } from "./api";
 import { BotaoOdd } from "./botao-odd";
-import { Escudo, EscudoLiga } from "./escudo";
+import { EscudoTime, EscudoLiga } from "./escudo";
 
 export const formatoData = new Intl.DateTimeFormat("pt-BR", {
   weekday: "short",
@@ -119,17 +119,17 @@ function GrupoDeLiga({ grupo, bloqueada }: { grupo: GrupoLiga; bloqueada: boolea
 function TimeNoCartao({
   nome,
   logoUrl,
+  competicao,
   comEscudo,
 }: {
   nome: string;
   logoUrl: string | null | undefined;
+  competicao: string | null | undefined;
   comEscudo: boolean;
 }) {
   return (
     <span className="flex min-w-0 items-center gap-2 py-px">
-      {comEscudo && (
-        <Escudo nome={nome} logoUrl={logoUrl} className="size-[22px] rounded-md text-[9px] text-text-dim" />
-      )}
+      {comEscudo && <EscudoTime nome={nome} logoUrl={logoUrl} competicao={competicao} className="size-[22px] rounded-md text-[9px]" />}
       <span className="truncate text-sm font-semibold">{nome}</span>
     </span>
   );
@@ -163,8 +163,8 @@ function CartaoJogo({ jogo, bloqueada }: { jogo: Jogo; bloqueada: boolean }) {
         aria-label={`${descricao}: ver todos os mercados`}
         className="flex min-w-0 flex-col gap-1 rounded-md after:absolute after:inset-0 after:content-['']"
       >
-        <TimeNoCartao nome={jogo.mandante} logoUrl={jogo.mandanteLogoUrl} comEscudo={comEscudo} />
-        <TimeNoCartao nome={jogo.visitante} logoUrl={jogo.visitanteLogoUrl} comEscudo={comEscudo} />
+        <TimeNoCartao nome={jogo.mandante} logoUrl={jogo.mandanteLogoUrl} competicao={jogo.competicao} comEscudo={comEscudo} />
+        <TimeNoCartao nome={jogo.visitante} logoUrl={jogo.visitanteLogoUrl} competicao={jogo.competicao} comEscudo={comEscudo} />
       </Link>
 
       {principal && (

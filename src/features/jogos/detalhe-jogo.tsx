@@ -1,10 +1,12 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, CalendarDays, ChevronDown, MapPin, Trophy, Whistle, type LucideIcon } from "lucide-react";
 import { Bandeira } from "@/components/bandeira";
 import { BilheteFlutuante } from "@/features/bilhete/bilhete-flutuante";
+import { PainelBilhete } from "@/features/bilhete/painel-bilhete";
+import { ApostaSugerida } from "@/features/vitrine/aposta-sugerida";
 import { podeCriarAposta } from "@/features/criar-aposta/regras";
 import { useConta } from "@/features/conta/api";
 import { contaBloqueada } from "@/features/conta/estado";
@@ -14,7 +16,7 @@ import { useBilhete } from "@/store/bilhete";
 import { acimaDoLimite, useJogos, useLimitesCasa, type Jogo, type Mercado, type Selecao } from "./api";
 import { BotaoOdd } from "./botao-odd";
 import { esporteDoJogo, semEscudo } from "./agrupamento";
-import { Escudo, IconeEsporte } from "./escudo";
+import { Escudo, EscudoTime, IconeEsporte } from "./escudo";
 import { jogoAoVivo, SeloAoVivo } from "./ao-vivo";
 import { itensMatchInfo, type ItemMatchInfo } from "./match-info";
 import {
@@ -30,9 +32,10 @@ import {
 } from "./blocos-mercado";
 
 /**
- * Detalhe do jogo (/jogo/[id], view "Detalhe do jogo" do redesign): cabecalho com liga e times, faixa
- * de match info e todos os mercados em grupos colapsaveis. Le do mesmo book da vitrine (sem chamada
- * nova). O bilhete flutua no canto.
+ * Detalhe do jogo (/jogo/[id]): layout CONTIDO. Desktop (>= lg): cabecalho compacto do jogo, mercados ao centro com
+ * largura maxima confortavel e o trilho direito fixo (sticky) com o bilhete ancorado, sempre visivel, e a aposta
+ * sugerida do jogo. Celular: coluna unica (sugerida acima dos mercados) e o bilhete flutuante. Le do mesmo book da
+ * vitrine.
  */
 export function DetalheJogo({ id }: { id: string }) {
   const usuario = useAuth((s) => (s.hidratado ? s.usuario : null));
@@ -45,10 +48,11 @@ export function DetalheJogo({ id }: { id: string }) {
   // No bilhete (store), por jogo: ligado, os cliques neste jogo montam o bloco same-game.
   const criarAposta = useBilhete((s) => (jogo ? s.criarAposta[jogo.jogo] === true : false));
   const definirCriarAposta = useBilhete((s) => s.definirCriarAposta);
+  const idTituloBilhete = useId();
 
   return (
     <main className="w-full flex-1">
-      <div className="mx-auto w-full max-w-[1400px] min-w-0 px-4 pt-[14px] pb-28 lg:px-[18px]">
+      <div className="mx-auto w-full max-w-[1280px] min-w-0 px-4 pt-[14px] pb-28 lg:px-[18px] lg:pb-10">
         <Link href="/" className="mb-1 inline-flex min-h-10 items-center gap-[7px] text-[13px] font-semibold text-text-dim hover:text-foreground">
           <ArrowLeft aria-hidden size={16} strokeWidth={2} />
           Voltar aos jogos
@@ -69,21 +73,37 @@ export function DetalheJogo({ id }: { id: string }) {
             <p className="text-sm text-text-dim">Ele pode ter saído da lista. Volte aos jogos para ver os disponíveis.</p>
           </div>
         ) : (
-          <>
-            <CabecalhoJogo jogo={jogo} />
-            <MercadosDoJogo
-              jogo={jogo}
-              bloqueada={bloqueada}
-              categoria={categoria}
-              onCategoria={setCategoria}
-              criarAposta={criarAposta && podeCriarAposta(jogo) && !jogoAoVivo(jogo)}
-              onCriarAposta={podeCriarAposta(jogo) && !jogoAoVivo(jogo) ? (ligado) => definirCriarAposta(jogo.jogo, ligado) : null}
-            />
-          </>
+          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+            <div className="min-w-0">
+              <CabecalhoJogo jogo={jogo} />
+              {/* Celular: a sugerida aparece antes dos mercados (no desktop, no trilho direito). */}
+              <div className="mb-4 lg:hidden">
+                <ApostaSugerida jogo={jogo.jogo} bloqueada={bloqueada} />
+              </div>
+              <MercadosDoJogo
+                jogo={jogo}
+                bloqueada={bloqueada}
+                categoria={categoria}
+                onCategoria={setCategoria}
+                criarAposta={criarAposta && podeCriarAposta(jogo) && !jogoAoVivo(jogo)}
+                onCriarAposta={podeCriarAposta(jogo) && !jogoAoVivo(jogo) ? (ligado) => definirCriarAposta(jogo.jogo, ligado) : null}
+              />
+            </div>
+            {/* Trilho direito (desktop): bilhete ancorado + aposta sugerida, fixos abaixo da barra do topo. */}
+            <aside aria-label="Bilhete" className="sticky top-[74px] hidden max-h-[calc(100dvh-90px)] flex-col gap-3 lg:flex">
+              <div className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-(--sombra-painel)">
+                <PainelBilhete idTitulo={idTituloBilhete} />
+              </div>
+              <ApostaSugerida jogo={jogo.jogo} bloqueada={bloqueada} />
+            </aside>
+          </div>
         )}
       </div>
 
-      <BilheteFlutuante />
+      {/* Celular/tablet: o bilhete flutua; no desktop ele esta ancorado no trilho. */}
+      <div className="lg:hidden">
+        <BilheteFlutuante />
+      </div>
     </main>
   );
 }
@@ -156,7 +176,7 @@ function MercadosDoJogo({
       </div>
 
       <h2 className="sr-only">{CATEGORIAS.find((c) => c.id === ativa)?.rotulo}</h2>
-      <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2 2xl:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
         {blocos.map((b) => (
           <BlocoMercado key={b.chave} jogo={jogo} bloco={b} bloqueada={bloqueada} />
         ))}
@@ -309,20 +329,20 @@ function CabecalhoJogo({ jogo }: { jogo: Jogo }) {
         </div>
       )}
 
-      <div className="flex items-center gap-4 border-b border-line-soft p-[18px]">
+      <div className="flex items-center gap-4 border-b border-line-soft px-[18px] py-3">
         <h1 className="flex flex-1 items-center justify-center gap-[18px] text-center">
-          <Time nome={jogo.mandante} logoUrl={jogo.mandanteLogoUrl} comEscudo={comEscudo} />
+          <Time nome={jogo.mandante} logoUrl={jogo.mandanteLogoUrl} competicao={jogo.competicao} comEscudo={comEscudo} />
           <span className="font-heading text-xl font-extrabold text-text-faint italic">
             <span aria-hidden>x</span>
             <span className="sr-only"> contra </span>
           </span>
-          <Time nome={jogo.visitante} logoUrl={jogo.visitanteLogoUrl} comEscudo={comEscudo} />
+          <Time nome={jogo.visitante} logoUrl={jogo.visitanteLogoUrl} competicao={jogo.competicao} comEscudo={comEscudo} />
         </h1>
         <EstrelaFavorito tipo="jogo" id={jogo.jogo} rotulo={descricao} tamanho={22} />
       </div>
 
       {info.length > 0 && (
-        <ul className="flex flex-wrap gap-x-[22px] gap-y-2 bg-surface-2 px-[18px] py-[13px]">
+        <ul className="flex flex-wrap gap-x-[22px] gap-y-2 bg-surface-2 px-[18px] py-2.5">
           {info.map((i) => (
             <ItemInfo key={i.tipo} item={i} />
           ))}
@@ -332,10 +352,20 @@ function CabecalhoJogo({ jogo }: { jogo: Jogo }) {
   );
 }
 
-function Time({ nome, logoUrl, comEscudo }: { nome: string; logoUrl: string | null | undefined; comEscudo: boolean }) {
+function Time({
+  nome,
+  logoUrl,
+  competicao,
+  comEscudo,
+}: {
+  nome: string;
+  logoUrl: string | null | undefined;
+  competicao: string | null | undefined;
+  comEscudo: boolean;
+}) {
   return (
     <span className="flex min-w-0 flex-1 flex-col items-center gap-2">
-      {comEscudo && <Escudo nome={nome} logoUrl={logoUrl} className="size-[46px] rounded-xl text-[15px] text-text-dim" />}
+      {comEscudo && <EscudoTime nome={nome} logoUrl={logoUrl} competicao={competicao} className="size-[46px] rounded-xl text-[15px]" />}
       <span className="max-w-full text-[15px] font-bold break-words">{nome}</span>
     </span>
   );

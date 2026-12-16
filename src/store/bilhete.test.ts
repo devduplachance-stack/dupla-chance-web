@@ -235,51 +235,64 @@ describe("bilhete de pernas (simples + blocos same-game)", () => {
     expect(produtoIngenuo([flaCasa, flaAmbasSim])).toBeCloseTo(flaCasa.odd * flaAmbasSim.odd, 10);
   });
 
-  describe("Odd Turbinada", () => {
-    const turbo = (s: SelecaoBilhete, odd: number): SelecaoBilhete => ({ ...s, odd, turbinada: { id: "tb-1", oddOriginal: s.odd } });
-    const pernas = () => [turbo(flaCasa, 2.0), turbo(palFora, 3.9)];
+  it("com o Criar aposta ligado, a Dupla chance entra no bloco same-game do jogo", () => {
+    const dc = selecao("fla-cor:dupla_chance:1x", "fla-cor:dupla_chance", 1.3);
+    bilhete().definirCriarAposta("fla-cor", true);
+    bilhete().alternarSelecao(flaAmbasSim);
+    bilhete().alternarSelecao(dc);
+    const pernas = pernasDoBilhete(bilhete().selecoes);
+    expect(pernas).toHaveLength(1);
+    expect(pernas[0].tipo).toBe("sameGame");
+  });
 
-    it("adicionarTurbinada troca o bilhete pelas pernas da oferta, na odd turbinada", () => {
-      bilhete().adicionar(flaAmbasSim);
+  describe("Oferta da casa (Odd Turbinada / aposta sugerida)", () => {
+    const oferta = { id: "tb-1", oddBloco: 6.5, oddBlocoOriginal: 5.65, tipo: "turbinada" as const };
+    const pernas = () => [flaCasa, flaAmbasSim].map((s) => ({ ...s, sameGame: true, turbinada: oferta }));
+
+    it("adicionarTurbinada troca o bilhete pelo bloco same-game da oferta, com o Criar aposta ligado no jogo", () => {
+      bilhete().adicionar(palFora);
       bilhete().adicionarTurbinada(pernas());
-      expect(bilhete().selecoes.map((s) => [s.selecao, s.odd])).toEqual([
-        [flaCasa.selecao, 2.0],
-        [palFora.selecao, 3.9],
+      expect(bilhete().selecoes.map((s) => [s.selecao, s.odd, s.sameGame])).toEqual([
+        [flaCasa.selecao, 1.85, true],
+        [flaAmbasSim.selecao, 1.9, true],
       ]);
+      expect(bilhete().criarAposta).toEqual({ "fla-cor": true });
       expect(turbinadaDoBilhete(bilhete().selecoes)).toBe("tb-1");
+      expect(pernasDoBilhete(bilhete().selecoes)).toHaveLength(1);
     });
 
-    it("adicionar outra selecao ou remover uma perna desfaz o boost de todas (voltam a odd original)", () => {
+    it("adicionar outra selecao ou remover uma perna desfaz a oferta (o bloco volta a ser cotado pela casa)", () => {
       bilhete().adicionarTurbinada(pernas());
-      bilhete().remover(palFora.selecao);
-      expect(bilhete().selecoes).toEqual([flaCasa]);
-
-      bilhete().adicionarTurbinada(pernas());
-      bilhete().adicionar(flaAmbasSim);
-      expect(bilhete().selecoes.map((s) => s.odd)).toEqual([1.85, 3.6, 1.9]);
+      bilhete().adicionar(palFora);
       expect(turbinadaDoBilhete(bilhete().selecoes)).toBeNull();
+      expect(bilhete().selecoes.some((s) => s.turbinada)).toBe(false);
+
+      bilhete().adicionarTurbinada(pernas());
+      bilhete().remover(flaAmbasSim.selecao);
+      expect(bilhete().selecoes).toEqual([{ ...flaCasa, sameGame: true }]);
     });
 
-    it("preco do book igual a odd original nao desfaz; preco novo desfaz o boost", () => {
+    it("preco do book igual nao desfaz; preco novo desfaz a oferta", () => {
       bilhete().adicionarTurbinada(pernas());
       bilhete().aplicarPreco(flaCasa.selecao, 1.85, 1);
-      expect(bilhete().selecoes[0].odd).toBe(2.0);
+      expect(turbinadaDoBilhete(bilhete().selecoes)).toBe("tb-1");
 
       bilhete().aplicarPreco(flaCasa.selecao, 1.8, 2);
       expect(bilhete().selecoes.map((s) => [s.odd, s.turbinada])).toEqual([
         [1.8, undefined],
-        [3.6, undefined],
+        [1.9, undefined],
       ]);
     });
 
-    it("atualizarOdds (depois de odd mudou) volta tudo ao preco do book", () => {
+    it("atualizarOdds (depois de odd mudou) desfaz a oferta", () => {
       bilhete().adicionarTurbinada(pernas());
       const precos = new Map<string, PrecoVigente>([
         [flaCasa.selecao, { odd: 1.85, versao: 1 }],
-        [palFora.selecao, { odd: 3.6, versao: 1 }],
+        [flaAmbasSim.selecao, { odd: 1.9, versao: 1 }],
       ]);
       bilhete().atualizarOdds(precos);
-      expect(bilhete().selecoes).toEqual([flaCasa, palFora]);
+      expect(turbinadaDoBilhete(bilhete().selecoes)).toBeNull();
+      expect(bilhete().selecoes.every((s) => s.sameGame)).toBe(true);
     });
   });
 });

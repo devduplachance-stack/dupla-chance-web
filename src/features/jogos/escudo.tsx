@@ -4,6 +4,7 @@ import { useState } from "react";
 import { IconeTenis } from "@/components/icones";
 import { urlDaApi } from "@/lib/api/url";
 import { type Esporte, monograma, semEscudo, slugDaLigaPorLogo } from "./agrupamento";
+import { brasaoGerado, fontesEscudoTime } from "./brasao";
 
 /**
  * Escudo de liga ou time (.crest / .lg do redesign): a imagem servida pela API (/api/escudos/{slug},
@@ -51,6 +52,59 @@ export function Escudo({
   return (
     <span aria-hidden className={`${base} font-heading font-extrabold italic`}>
       {monograma(nome)}
+    </span>
+  );
+}
+
+/**
+ * Escudo de TIME, sem buraco: tenta as fontes em ordem (logo do feed, depois o pacote local da liga) e, se nenhuma
+ * existir ou carregar, desenha o brasao gerado (iniciais + cor deterministica do nome). Decorativo.
+ */
+export function EscudoTime({
+  nome,
+  logoUrl,
+  competicao,
+  className,
+}: {
+  nome: string | null;
+  logoUrl: string | null | undefined;
+  /** sport_key da competicao: escolhe o pacote local de logos (logos-locais.ts). */
+  competicao?: string | null;
+  /** Tamanho, raio e tamanho do texto das iniciais. */
+  className: string;
+}) {
+  const fontes = fontesEscudoTime(nome, logoUrl, competicao);
+  // Guarda QUAIS urls falharam: com fontes novas (outro time/logo), tenta de novo sem efeito para resetar.
+  const [falharam, setFalharam] = useState<readonly string[]>([]);
+  const src = fontes.find((f) => !falharam.includes(f));
+  const falhou = (url: string) => setFalharam((f) => (f.includes(url) ? f : [...f, url]));
+
+  if (src) {
+    return (
+      <span aria-hidden className={`grid shrink-0 place-items-center overflow-hidden border border-border bg-surface-3 ${className}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          key={src}
+          src={src}
+          alt=""
+          className="size-[78%] object-contain"
+          onError={() => falhou(src)}
+          ref={(img) => {
+            if (img?.complete && img.naturalWidth === 0) falhou(src);
+          }}
+        />
+      </span>
+    );
+  }
+  const b = brasaoGerado(nome);
+  return (
+    <span
+      aria-hidden
+      data-brasao-gerado=""
+      style={{ backgroundColor: b.fundo, borderColor: b.borda }}
+      className={`grid shrink-0 place-items-center overflow-hidden border font-heading font-extrabold text-white italic ${className}`}
+    >
+      {b.iniciais}
     </span>
   );
 }

@@ -22,6 +22,7 @@ import {
   pernasDoBilhete,
   produtoIngenuo,
   tipoAutomatico,
+  turbinadaDoBilhete,
   useBilhete,
   type OddAlterada,
   type Perna,
@@ -42,7 +43,7 @@ type Aviso =
  * automatico (1 perna = Simples, 2+ = Multipla), um valor, odd total (produto das pernas) e retorno. A odd
  * total aqui e so exibicao: a casa re-cota tudo no aceite. Quem posiciona, abre e fecha e o BilheteFlutuante.
  */
-export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; onFechar: () => void }) {
+export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; /** Sem: bilhete ancorado (sem fechar). */ onFechar?: () => void }) {
   const { selecoes, remover, limpar, atualizarOdds } = useBilhete();
   // O cliente da aposta e o do token. O backend ainda le clienteId do corpo, entao vai la tambem.
   const clienteId = useAuth((s) => s.usuario?.clientId ?? null);
@@ -62,18 +63,23 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; onFech
   // Cada bloco same-game e cotado pela casa (odd combinada por correlacao); refaz quando os precos do jogo mudam.
   const jogos = useJogos().data;
   const blocos = pernas.filter((p): p is Extract<Perna, { tipo: "sameGame" }> => p.tipo === "sameGame");
+  // Oferta da casa (turbinada/sugerida): o bilhete e exatamente o bloco dela e a odd e a da oferta (sem re-cotar).
+  const oferta = turbinadaDoBilhete(selecoes) !== null ? (selecoes[0]?.turbinada ?? null) : null;
   const cotacoes = useQueries({
     queries: blocos.map((b) => {
       const jogo = jogos?.find((j) => j.jogo === b.jogo);
       const comoPernas = b.selecoes.map((s) => ({ selecao: s.selecao, mercado: s.mercado, descricao: s.rotulo }));
-      return opcoesCotacao(
+      const opcoes = opcoesCotacao(
         b.selecoes.map((s) => s.selecao),
         jogo ? assinaturaPrecos(jogo, comoPernas) : "",
       );
+      return oferta ? { ...opcoes, enabled: false } : opcoes;
     }),
   });
   const cotacaoPorJogo = new Map(blocos.map((b, i) => [b.jogo, cotacoes[i]] as const));
-  const oddsBlocos = new Map(blocos.map((b, i) => [b.jogo, cotacoes[i].data?.motivo ? null : (cotacoes[i].data?.odd ?? null)] as const));
+  const oddsBlocos = new Map(
+    blocos.map((b, i) => [b.jogo, oferta ? oferta.oddBloco : cotacoes[i].data?.motivo ? null : (cotacoes[i].data?.odd ?? null)] as const),
+  );
   const oddTotal = oddTotalDasPernas(pernas, oddsBlocos);
   const cotando = cotacoes.some((c) => c.isFetching);
 
@@ -142,14 +148,16 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; onFech
           Limpar
         </button>
       )}
-      <button
-        type="button"
-        onClick={onFechar}
-        aria-label="Fechar bilhete"
-        className={`${selecoes.length > 0 && !bloqueada ? "" : "ml-auto"} grid place-items-center rounded-md p-1 text-text-faint hover:text-foreground`}
-      >
-        <X aria-hidden size={18} strokeWidth={2} />
-      </button>
+      {onFechar && (
+        <button
+          type="button"
+          onClick={onFechar}
+          aria-label="Fechar bilhete"
+          className={`${selecoes.length > 0 && !bloqueada ? "" : "ml-auto"} grid place-items-center rounded-md p-1 text-text-faint hover:text-foreground`}
+        >
+          <X aria-hidden size={18} strokeWidth={2} />
+        </button>
+      )}
     </div>
   );
 
@@ -187,6 +195,7 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; onFech
                   <PernaSameGame
                     key={`sgm:${p.jogo}`}
                     perna={p}
+                    oferta={oferta}
                     odd={oddsBlocos.get(p.jogo) ?? null}
                     motivo={cotacaoPorJogo.get(p.jogo)?.data?.motivo ?? null}
                     cotando={cotacaoPorJogo.get(p.jogo)?.isFetching ?? false}
@@ -297,14 +306,7 @@ function PernaSimples({ s, onRemover }: { s: SelecaoBilhete; onRemover: (selecao
       </div>
       <div className="mt-0.5 flex items-center gap-2">
         <span className="min-w-0 truncate text-[11.5px] text-text-dim">{s.nomeMercado}</span>
-        <span className="ml-auto flex items-center gap-1.5">
-          {s.turbinada && (
-            <span className="text-xs text-text-faint line-through tabular-nums" title="Odd original (Odd Turbinada)">
-              {formatoOdd.format(s.turbinada.oddOriginal)}
-            </span>
-          )}
-          <OddDoBilhete odd={s.odd} />
-        </span>
+        <OddDoBilhete odd={s.odd} />
       </div>
     </div>
   );
@@ -313,6 +315,7 @@ function PernaSimples({ s, onRemover }: { s: SelecaoBilhete; onRemover: (selecao
 /** Bloco same-game: os mercados do jogo e a odd COMBINADA da casa, com o produto ingenuo riscado ao lado. */
 function PernaSameGame({
   perna,
+  oferta,
   odd,
   motivo,
   cotando,
@@ -320,6 +323,8 @@ function PernaSameGame({
   onRemover,
 }: {
   perna: Extract<Perna, { tipo: "sameGame" }>;
+  /** Oferta da casa no bilhete: rotulo dela e, na turbinada, a odd original riscada (no lugar do produto ingenuo). */
+  oferta: SelecaoBilhete["turbinada"] | null;
   odd: number | null;
   motivo: string | null;
   cotando: boolean;
@@ -329,7 +334,9 @@ function PernaSameGame({
   const ingenuo = produtoIngenuo(perna.selecoes);
   return (
     <div className="mt-1.5 rounded-[10px] border border-line-soft bg-surface-2 px-2.5 py-2">
-      <p className="text-[11px] font-bold tracking-[0.05em] text-amber-ink uppercase">Criar aposta</p>
+      <p className="text-[11px] font-bold tracking-[0.05em] text-amber-ink uppercase">
+        {oferta ? (oferta.tipo === "turbinada" ? "Odd turbinada" : "Aposta sugerida") : "Criar aposta"}
+      </p>
       <ul className="mt-1 space-y-1">
         {perna.selecoes.map((s) => (
           <li key={s.selecao} className="flex items-start gap-2">
@@ -345,10 +352,18 @@ function PernaSameGame({
           <span className="text-[11.5px] font-semibold text-destructive">{motivo}</span>
         ) : odd !== null ? (
           <>
-            {Math.abs(ingenuo - odd) >= 0.005 && (
-              <span className="text-xs text-text-faint line-through tabular-nums" title="Multiplicação simples das odds">
-                {formatoOdd.format(ingenuo)}
-              </span>
+            {oferta ? (
+              oferta.oddBlocoOriginal < odd && (
+                <span className="text-xs text-text-faint line-through tabular-nums" title="Odd sem o boost">
+                  {formatoOdd.format(oferta.oddBlocoOriginal)}
+                </span>
+              )
+            ) : (
+              Math.abs(ingenuo - odd) >= 0.005 && (
+                <span className="text-xs text-text-faint line-through tabular-nums" title="Multiplicação simples das odds">
+                  {formatoOdd.format(ingenuo)}
+                </span>
+              )
             )}
             <span className={cotando ? "opacity-60" : ""}>
               <OddDoBilhete odd={odd} />

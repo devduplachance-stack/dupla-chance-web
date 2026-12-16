@@ -2121,6 +2121,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/vitrine/jogos/{jogo}/sugerida": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    jogo: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OfertaTurbinadaResposta"];
+                    };
+                };
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2497,6 +2541,7 @@ export interface components {
             /** Format: double */
             valorMaximo: number;
             pernas: components["schemas"]["PernaTurbinadaResposta"][];
+            jogo?: string | null;
         };
         PendenciaResposta: {
             /** Format: int64 */
