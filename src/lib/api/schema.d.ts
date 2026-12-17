@@ -2174,6 +2174,7 @@ export interface paths {
                     destaque?: boolean;
                     limite?: number;
                     offset?: number;
+                    aoVivo?: boolean;
                 };
                 header?: never;
                 path?: never;
@@ -3051,6 +3052,8 @@ export interface components {
             esporte: string;
             /** Format: int32 */
             quantidade: number;
+            /** Format: int32 */
+            aoVivo?: number;
         };
         EsqueciSenhaRequest: {
             email?: string | null;
@@ -3348,6 +3351,7 @@ export interface components {
             nome: string;
             aberto: boolean;
             selecoes: components["schemas"]["PrecosSelecaoResposta"][];
+            aoVivo?: boolean;
         };
         PrecosSelecaoResposta: {
             selecao: string;

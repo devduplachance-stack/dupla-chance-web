@@ -20,7 +20,8 @@ import { acimaDoLimite, useJogos, useLimitesCasa, type Jogo, type Mercado, type 
 import { BotaoOdd } from "./botao-odd";
 import { esporteDoJogo, semEscudo } from "./agrupamento";
 import { Escudo, EscudoTime, IconeEsporte } from "./escudo";
-import { jogoAoVivo, SeloAoVivo } from "./ao-vivo";
+import { jogoAoVivo, mercadosVisiveis, PlacarAoVivo, SeloAoVivo, textoPlacar } from "./ao-vivo";
+import { ApostasNoJogo } from "./apostas-no-jogo";
 import { itensMatchInfo, type ItemMatchInfo } from "./match-info";
 import {
   CATEGORIAS,
@@ -85,6 +86,8 @@ export function DetalheJogo({ id }: { id: string }) {
           <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
             <div className="min-w-0">
               <CabecalhoJogo jogo={jogo} />
+              {/* Ao vivo: as apostas abertas do cliente neste jogo, com o cashout pela odd ao vivo. */}
+              {clienteId && jogoAoVivo(jogo) && <ApostasNoJogo jogo={jogo.jogo} />}
               {/* Celular: a sugerida aparece antes dos mercados (no desktop, no trilho direito). */}
               <div className="mb-4 lg:hidden">
                 <ApostaSugerida jogo={jogo.jogo} bloqueada={bloqueada} />
@@ -123,7 +126,7 @@ export function DetalheJogo({ id }: { id: string }) {
  * populares do topo; o resto mostra nome + chevron e abre no clique.
  */
 export function MercadosDoJogo({
-  jogo,
+  jogo: jogoDoBook,
   bloqueada,
   categoria,
   onCategoria,
@@ -138,6 +141,8 @@ export function MercadosDoJogo({
   /** null = sem Criar aposta neste jogo (ao vivo ou fora do futebol): o botao some. */
   onCriarAposta: ((ligado: boolean) => void) | null;
 }) {
+  // Ao vivo: os mercados so pre-jogo (fechados para sempre) somem; o ao vivo suspenso fica, com o selo "Suspenso".
+  const jogo = mercadosVisiveis(jogoDoBook);
   const disponiveis = categoriasDoJogo(jogo);
   // A categoria escolhida ficou vazia (o book mudou): volta para Todos.
   const ativa = disponiveis.includes(categoria) ? categoria : "todos";
@@ -190,6 +195,11 @@ export function MercadosDoJogo({
       </div>
 
       <h2 className="sr-only">{CATEGORIAS.find((c) => c.id === ativa)?.rotulo}</h2>
+      {blocos.length === 0 && jogoAoVivo(jogo) && (
+        <p className="rounded-lg border border-dashed border-line-soft px-4 py-6 text-center text-corpo text-text-faint">
+          Nenhum mercado ao vivo neste jogo agora.
+        </p>
+      )}
       <div data-lista-mercados className={CLASSE_LISTA_MERCADOS}>
         {blocos.map((b) => {
           const tipo = tipoDoBloco(jogo.jogo, b);
@@ -283,7 +293,7 @@ function BlocoPlacar({
     <details open={aberto} className="group cartao @container min-w-0 overflow-hidden">
       <summary {...cabecalho(onAlternar)}>
         <h3 className="titulo-secao text-base">{bloco.titulo}</h3>
-        {!mercado.aberto && <span className="pill pill-neutral">Fechado</span>}
+        {!mercado.aberto && <SeloFechado jogo={jogo} />}
         <ChevronDown aria-hidden size={18} strokeWidth={2} className="ml-auto shrink-0 text-text-faint transition-transform group-open:rotate-180" />
       </summary>
       <div className="overflow-x-auto px-4 pb-4">
@@ -347,6 +357,11 @@ function BlocoPlacar({
   );
 }
 
+/** Mercado fechado: "Suspenso" no ao vivo (volta a abrir com o proximo preco), "Fechado" no pre-jogo. */
+function SeloFechado({ jogo }: { jogo: Jogo }) {
+  return <span className="pill pill-neutral">{jogoAoVivo(jogo) ? "Suspenso" : "Fechado"}</span>;
+}
+
 /** .match: liga + pais, os dois times com escudo, estrela, e a faixa .info. */
 function CabecalhoJogo({ jogo }: { jogo: Jogo }) {
   const descricao = `${jogo.mandante} x ${jogo.visitante}`;
@@ -378,10 +393,14 @@ function CabecalhoJogo({ jogo }: { jogo: Jogo }) {
       <div className="flex items-center gap-4 border-b border-line-soft px-5 py-3">
         <h1 className="flex flex-1 items-center justify-center gap-5 text-center">
           <Time nome={jogo.mandante} logoUrl={jogo.mandanteLogoUrl} competicao={jogo.competicao} comEscudo={comEscudo} />
-          <span className="font-heading text-xl font-extrabold text-text-faint italic">
-            <span aria-hidden>x</span>
-            <span className="sr-only"> contra </span>
-          </span>
+          {jogoAoVivo(jogo) && (textoPlacar(jogo.aoVivo) || jogo.aoVivo?.segundosJogados != null) ? (
+            <PlacarAoVivo aoVivo={jogo.aoVivo} comRelogio={esporteDoJogo(jogo) === "futebol"} destaque />
+          ) : (
+            <span className="font-heading text-xl font-extrabold text-text-faint italic">
+              <span aria-hidden>x</span>
+              <span className="sr-only"> contra </span>
+            </span>
+          )}
           <Time nome={jogo.visitante} logoUrl={jogo.visitanteLogoUrl} competicao={jogo.competicao} comEscudo={comEscudo} />
         </h1>
         <EstrelaFavorito tipo="jogo" id={jogo.jogo} rotulo={descricao} tamanho={22} />
@@ -491,7 +510,7 @@ function GrupoMercado({
     <details open={aberto} className="group cartao @container min-w-0 overflow-hidden">
       <summary {...cabecalho(onAlternar)}>
         <h3 className="titulo-secao text-base">{titulo}</h3>
-        {!mercado.aberto && <span className="pill pill-neutral">Fechado</span>}
+        {!mercado.aberto && <SeloFechado jogo={jogo} />}
         <ChevronDown
           aria-hidden
           size={18}

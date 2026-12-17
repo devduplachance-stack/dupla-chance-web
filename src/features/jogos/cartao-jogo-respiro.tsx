@@ -3,8 +3,8 @@
 import { LinkLeve } from "@/components/link-leve";
 import { Bandeira } from "@/components/bandeira";
 import { EstrelaFavorito } from "@/features/favoritos/estrela";
-import { jogoAoVivo, SeloAoVivo } from "./ao-vivo";
-import { mercadoPrincipal, rotuloCurto } from "./agrupamento";
+import { jogoAoVivo, PlacarAoVivo, SeloAoVivo } from "./ao-vivo";
+import { esporteDoJogo, mercadoPrincipal, rotuloCurto } from "./agrupamento";
 import type { Jogo } from "./api";
 import { BotaoOdd } from "./botao-odd";
 import { formatoData, hrefJogo } from "./lista-jogos";
@@ -29,8 +29,9 @@ export function CartaoJogoRespiro({ jogo, bloqueada }: { jogo: Jogo; bloqueada: 
       )}
       <div className="mb-2 flex items-center gap-2.5">
         {jogoAoVivo(jogo) ? (
-          <span className="min-w-[78px] shrink-0">
+          <span className="flex min-w-[78px] shrink-0 items-center gap-2">
             <SeloAoVivo />
+            <PlacarAoVivo aoVivo={jogo.aoVivo} comRelogio={esporteDoJogo(jogo) === "futebol"} />
           </span>
         ) : (
           <span className="min-w-[78px] shrink-0 text-mini capitalize text-text-dim">

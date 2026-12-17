@@ -4,7 +4,7 @@ import { formatoOdd } from "@/lib/formatos";
 import { dicaForaDoBloco } from "@/features/criar-aposta/regras";
 import { useBilhete } from "@/store/bilhete";
 import { oddClicavel, type Jogo, type Mercado, type Selecao } from "./api";
-import { classeRealce, classeRealceTexto, useRealceOdd } from "./realce-odd";
+import { classeRealce, classeRealceTexto, classeSeta, setaRealce, useRealceOdd } from "./realce-odd";
 
 /**
  * Botao de odd (.odd do prototipo): rotulo pequeno em cima, odd em destaque embaixo. Clicar poe ou
@@ -103,6 +103,16 @@ export function BotaoOdd({
       >
         {s.odd !== null ? formatoOdd.format(s.odd) : "–"}
       </span>
+      {realce.direcao && (
+        <span
+          key={`seta-${realce.n}`}
+          aria-hidden
+          data-seta-odd={realce.direcao}
+          className={`pointer-events-none absolute top-0.5 right-1 text-[9px] leading-none ${classeSeta(realce.direcao)}`}
+        >
+          {setaRealce(realce.direcao)}
+        </span>
+      )}
       {realce.direcao && (
         <span
           key={`realce-${realce.n}`}

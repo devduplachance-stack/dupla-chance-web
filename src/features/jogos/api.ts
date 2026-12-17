@@ -20,6 +20,18 @@ const mercadoSchema = z.object({
   nome: z.string(),
   aberto: z.boolean(),
   selecoes: z.array(selecaoSchema),
+  // Precificado ao vivo (suspende e reabre). false/ausente = pre-jogo: num jogo ao vivo, fechado para sempre.
+  aoVivo: z.boolean().nullish(),
+});
+
+/** Placar/relogio do jogo ao vivo (odds-api.io); null/ausente fora do ao vivo. */
+const aoVivoSchema = z.object({
+  placarCasa: z.number().nullish(),
+  placarFora: z.number().nullish(),
+  minuto: z.number().nullish(),
+  segundosJogados: z.number().nullish(),
+  relogioRodando: z.boolean().nullish(),
+  suspenso: z.boolean(),
 });
 
 const jogoSchema = z.object({
@@ -44,6 +56,7 @@ const jogoSchema = z.object({
   esporte: z.string().nullish(),
   // sport_key da competicao ("soccer_epl", "tennis_atp_wimbledon"): casa com a whitelist da vitrine.
   competicao: z.string().nullish(),
+  aoVivo: aoVivoSchema.nullish(),
 });
 
 export const priceBookSchema = z.array(jogoSchema);
@@ -51,6 +64,7 @@ export const priceBookSchema = z.array(jogoSchema);
 export type Jogo = z.infer<typeof jogoSchema>;
 export type Mercado = z.infer<typeof mercadoSchema>;
 export type Selecao = z.infer<typeof selecaoSchema>;
+export type EstadoAoVivo = z.infer<typeof aoVivoSchema>;
 
 /**
  * Filtros de GET /api/ingestao/precos (todos opcionais; sem nenhum = o book inteiro). A home NAO busca o book inteiro:
@@ -65,6 +79,8 @@ export type FiltroJogos = {
   destaque?: boolean;
   limite?: number;
   offset?: number;
+  /** So os jogos em andamento (pagina "Ao vivo"). */
+  aoVivo?: boolean;
 };
 
 /** Query string do filtro (ordem fixa: a mesma consulta vira a mesma url e a mesma chave). */
@@ -77,6 +93,7 @@ export function queryDosJogos(f?: FiltroJogos): string {
   if (f.destaque) q.set("destaque", "true");
   if (f.limite != null) q.set("limite", String(f.limite));
   if (f.offset) q.set("offset", String(f.offset));
+  if (f.aoVivo) q.set("aoVivo", "true");
   const s = q.toString();
   return s ? `?${s}` : "";
 }

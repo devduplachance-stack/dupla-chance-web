@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Gamepad2, House, Star, Volleyball } from "lucide-react";
+import { CHAVE_AO_VIVO } from "./api";
 import { useFavoritos } from "@/features/favoritos/favoritos";
 import type { Esporte } from "@/features/jogos/agrupamento";
 import {
@@ -14,7 +15,8 @@ import {
 
 // Menu lateral da vitrine (.sidebar do prototipo): cada esporte e uma ROTA (/futebol, /basquete, /futebol-americano,
 // /tenis). Futebol sempre; os outros so ficam clicaveis quando o book tem jogos deles (contagem de
-// /api/vitrine/esportes), senao "em breve". Volei, E-sports e o "Ao vivo" seguem desabilitados, sem contagem.
+// /api/vitrine/esportes), senao "em breve". "Ao vivo" (/ao-vivo) sempre clicavel, com o total de jogos em andamento.
+// Volei e E-sports seguem desabilitados, sem contagem.
 
 type Item = { icone: ReactNode; rotulo: string };
 
@@ -43,13 +45,31 @@ const EM_BREVE: Item[] = [
 /** Contagem por esporte; null enquanto carrega (os esportes extras aparecem "em breve"). */
 export type ContagemEsportes = Partial<Record<string, number>> | null;
 
-const PONTO_AO_VIVO = <span className="inline-block size-[7px] rounded-full bg-text-faint" />;
+/** Ponto do "Ao vivo": vermelho pulsando com jogo em andamento, cinza sem. */
+function PontoAoVivo({ ativo }: { ativo: boolean }) {
+  return (
+    <span className={`inline-block size-[7px] rounded-full ${ativo ? "animate-pulse bg-bad-fg" : "bg-text-faint"}`} />
+  );
+}
+
+/** Rota da pagina "Ao vivo". */
+export const ROTA_AO_VIVO = "/ao-vivo";
 
 /**
  * Coluna da esquerda no desktop: completa a partir de xl (230px), so icones entre lg e xl (68px),
  * como o prototipo abaixo de 1200px. Abaixo de lg a coluna some (ver FaixaEsportes).
  */
-export function MenuEsportes({ contagens, atual }: { contagens: ContagemEsportes; atual: Esporte | null }) {
+export function MenuEsportes({
+  contagens,
+  atual,
+  aoVivo = false,
+}: {
+  contagens: ContagemEsportes;
+  atual: Esporte | null;
+  /** Na pagina "Ao vivo": o item fica marcado. */
+  aoVivo?: boolean;
+}) {
+  const totalAoVivo = contagens?.[CHAVE_AO_VIVO] ?? null;
   return (
     <aside
       aria-label="Menu de esportes"
@@ -57,7 +77,13 @@ export function MenuEsportes({ contagens, atual }: { contagens: ContagemEsportes
     >
       <Rotulo>Menu</Rotulo>
       <ItemLateral href="/" icone={<House {...ic} />} rotulo="Início" />
-      <ItemLateral icone={PONTO_AO_VIVO} rotulo="Ao vivo" />
+      <ItemLateral
+        href={ROTA_AO_VIVO}
+        ativo={aoVivo}
+        icone={<PontoAoVivo ativo={!!totalAoVivo} />}
+        rotulo="Ao vivo"
+        contagem={totalAoVivo || null}
+      />
       <ItemFavoritos />
 
       <Rotulo>Esportes</Rotulo>
@@ -166,7 +192,16 @@ function ItemLateral({
 }
 
 /** Abaixo de lg: os esportes numa faixa horizontal no topo do conteudo (o menu lateral recolhe). */
-export function FaixaEsportes({ contagens, atual }: { contagens: ContagemEsportes; atual: Esporte | null }) {
+export function FaixaEsportes({
+  contagens,
+  atual,
+  aoVivo = false,
+}: {
+  contagens: ContagemEsportes;
+  atual: Esporte | null;
+  aoVivo?: boolean;
+}) {
+  const totalAoVivo = contagens?.[CHAVE_AO_VIVO] ?? 0;
   const chip = "flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-corpo font-semibold";
   const ativo = "border-primary bg-primary text-primary-foreground";
   const normal = "border-border bg-card text-foreground hover:border-text-faint";
@@ -176,6 +211,15 @@ export function FaixaEsportes({ contagens, atual }: { contagens: ContagemEsporte
       aria-label="Esportes"
       className="-mt-0.5 mb-2 flex gap-2 overflow-x-auto pb-1.5 [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden"
     >
+      <Link
+        href={ROTA_AO_VIVO}
+        aria-current={aoVivo ? "page" : undefined}
+        className={`${chip} ${aoVivo ? ativo : normal}`}
+      >
+        <PontoAoVivo ativo={totalAoVivo > 0} />
+        Ao vivo
+        {totalAoVivo > 0 && <span className="text-mini opacity-70">{totalAoVivo}</span>}
+      </Link>
       <Link
         href={ROTA_ESPORTE.futebol}
         aria-current={atual === "futebol" ? "page" : undefined}

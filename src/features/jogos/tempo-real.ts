@@ -1,4 +1,4 @@
-import type { Jogo } from "./api";
+import type { EstadoAoVivo, Jogo } from "./api";
 
 // Deltas do SSE de precos (GET /api/ingestao/precos/stream) aplicados a lista de jogos do cache.
 // Funcoes puras: devolvem uma lista nova so com o jogo/mercado/selecao que mudou trocado (o resto
@@ -79,6 +79,75 @@ export function aplicarMercado(jogos: Jogo[], d: DeltaMercado): Jogo[] {
       return { ...m, aberto: d.aberto };
     });
     return mercados.some((m, i) => m !== j.mercados[i]) ? { ...j, mercados } : j;
+  });
+  return mudou ? r : jogos;
+}
+
+/**
+ * event: aovivo. Placar/relogio/status de um jogo ao vivo. segundosJogados e o relogio no momento do evento (com
+ * relogioRodando, a tela conta para frente). status: live | settled | cancelled (fim: o jogo sai do ao vivo).
+ */
+export type DeltaAoVivo = EstadoAoVivo & { jogo: string; status: string };
+
+function eDeltaAoVivo(v: unknown): v is DeltaAoVivo {
+  const d = v as DeltaAoVivo;
+  const numOuNulo = (x: unknown) => x === null || x === undefined || typeof x === "number";
+  return (
+    !!d &&
+    typeof d.jogo === "string" &&
+    typeof d.status === "string" &&
+    typeof d.suspenso === "boolean" &&
+    numOuNulo(d.placarCasa) &&
+    numOuNulo(d.placarFora) &&
+    numOuNulo(d.minuto) &&
+    numOuNulo(d.segundosJogados) &&
+    (d.relogioRodando === null || d.relogioRodando === undefined || typeof d.relogioRodando === "boolean")
+  );
+}
+
+/** JSON do "data:" de um evento aovivo, ou null se nao tiver o formato. */
+export function lerDeltaAoVivo(data: string): DeltaAoVivo | null {
+  try {
+    const v: unknown = JSON.parse(data);
+    return eDeltaAoVivo(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+/** O jogo acabou (settled/cancelled): a lista e recarregada (ele sai do book). */
+export function fimDeJogo(d: Pick<DeltaAoVivo, "status">): boolean {
+  return d.status !== "live";
+}
+
+/** Troca placar/relogio do jogo (e marca Live). Sem o jogo no cache ou sem mudanca: a mesma lista. */
+export function aplicarAoVivo(jogos: Jogo[], d: DeltaAoVivo): Jogo[] {
+  if (fimDeJogo(d)) return jogos;
+  const aoVivo: EstadoAoVivo = {
+    placarCasa: d.placarCasa ?? null,
+    placarFora: d.placarFora ?? null,
+    minuto: d.minuto ?? null,
+    segundosJogados: d.segundosJogados ?? null,
+    relogioRodando: d.relogioRodando ?? null,
+    suspenso: d.suspenso,
+  };
+  let mudou = false;
+  const r = jogos.map((j) => {
+    if (j.jogo !== d.jogo) return j;
+    const a = j.aoVivo;
+    if (
+      j.status === "Live" &&
+      a &&
+      a.placarCasa === aoVivo.placarCasa &&
+      a.placarFora === aoVivo.placarFora &&
+      a.minuto === aoVivo.minuto &&
+      a.segundosJogados === aoVivo.segundosJogados &&
+      a.relogioRodando === aoVivo.relogioRodando &&
+      a.suspenso === aoVivo.suspenso
+    )
+      return j;
+    mudou = true;
+    return { ...j, status: "Live", aoVivo };
   });
   return mudou ? r : jogos;
 }

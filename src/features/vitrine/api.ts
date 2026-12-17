@@ -47,7 +47,17 @@ export const chaveVitrine = ["vitrine"] as const;
 
 // Catalogo da vitrine (publico; no backend, um retrato por ciclo do feed): menu de esportes, landing por esporte, ligas
 // e busca. Nada disso traz o book inteiro.
-export const esporteSchema = z.object({ esporte: z.string(), quantidade: z.number() });
+export const esporteSchema = z.object({ esporte: z.string(), quantidade: z.number(), aoVivo: z.number().nullish() });
+
+/** Chave da contagem de jogos AO VIVO (todos os esportes) em useEsportes: o item "Ao vivo" do menu. */
+export const CHAVE_AO_VIVO = "ao-vivo";
+
+/** Lista de /api/vitrine/esportes -> contagem por esporte + o total ao vivo (CHAVE_AO_VIVO). */
+export function contagensDosEsportes(lista: z.infer<typeof esporteSchema>[]): Record<string, number> {
+  const r: Record<string, number> = Object.fromEntries(lista.map((e) => [e.esporte, e.quantidade]));
+  r[CHAVE_AO_VIVO] = lista.reduce((t, e) => t + (e.aoVivo ?? 0), 0);
+  return r;
+}
 
 export const ligaSchema = z.object({
   /** Vai em /liga/[id] e em /api/ingestao/precos?liga= (sport_key, ou "liga:{pais}|{liga}"). */
@@ -82,13 +92,13 @@ export type LigaDoCatalogo = z.infer<typeof ligaSchema>;
 export type Landing = z.infer<typeof landingSchema>;
 export type ResultadoBusca = z.infer<typeof resultadoBuscaSchema>;
 
-/** Jogos por esporte (menu lateral): 0 = "em breve". */
+/** Jogos por esporte (menu lateral): 0 = "em breve". Mais o total ao vivo, em CHAVE_AO_VIVO. */
 export function useEsportes() {
   return useQuery({
     queryKey: [...chaveVitrine, "esportes"],
     queryFn: async () => {
       const lista = z.array(esporteSchema).parse(await apiPublica<unknown>("/api/vitrine/esportes", api));
-      return Object.fromEntries(lista.map((e) => [e.esporte, e.quantidade])) as Record<string, number>;
+      return contagensDosEsportes(lista);
     },
     staleTime: 60_000,
     refetchInterval: 120_000,

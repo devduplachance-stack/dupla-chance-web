@@ -10,7 +10,7 @@ import { contaBloqueada } from "@/features/conta/estado";
 import { ApiError } from "@/lib/api/client";
 import { useAuth } from "@/store/auth";
 import { agruparPorLiga, esporteDoJogo, mercadoPrincipal, rotuloCurto, semEscudo, type GrupoLiga } from "./agrupamento";
-import { jogoAoVivo, SeloAoVivo } from "./ao-vivo";
+import { jogoAoVivo, PlacarAoVivo, SeloAoVivo } from "./ao-vivo";
 import { useJogos, type FiltroJogos, type Jogo } from "./api";
 import { BotaoOdd } from "./botao-odd";
 import { EscudoTime, EscudoLiga } from "./escudo";
@@ -153,9 +153,10 @@ function CartaoJogo({ jogo, bloqueada }: { jogo: Jogo; bloqueada: boolean }) {
   return (
     <li className="relative grid items-center gap-x-3.5 gap-y-2.5 border-b border-line-soft px-4 py-3 transition-colors last:border-b-0 hover:bg-surface-2 md:grid-cols-[150px_minmax(0,1fr)_auto]">
       {jogoAoVivo(jogo) ? (
-        <p className="flex items-center">
+        <div className="flex items-center gap-2.5">
           <SeloAoVivo />
-        </p>
+          <PlacarAoVivo aoVivo={jogo.aoVivo} comRelogio={esporteDoJogo(jogo) === "futebol"} />
+        </div>
       ) : (
         <p className="flex items-center gap-1.5 text-xs capitalize text-text-dim">
           <Clock aria-hidden size={13} strokeWidth={2} className="shrink-0" />

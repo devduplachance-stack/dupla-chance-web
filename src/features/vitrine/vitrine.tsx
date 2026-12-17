@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { LinkLeve } from "@/components/link-leve";
 import type { ReactNode } from "react";
 import { Check, ChevronRight, Flame, LayoutList, Pin, Trophy, Zap, type LucideIcon } from "lucide-react";
@@ -18,7 +19,7 @@ import { useAuth } from "@/store/auth";
 import { turbinadaDoBilhete, useBilhete } from "@/store/bilhete";
 import { hrefLiga, pernasDaTurbinada, useEsportes, useLanding, useLigas, type LigaDoCatalogo, type OfertaTurbinada } from "./api";
 import { Carrossel } from "./carrossel";
-import { FaixaEsportes, MenuEsportes } from "./menu-esportes";
+import { FaixaEsportes, MenuEsportes, ROTA_AO_VIVO } from "./menu-esportes";
 
 const ID_DESTAQUE = "em-destaque";
 
@@ -134,8 +135,10 @@ function AvisoAoVivo({ aoVivo }: { aoVivo: number }) {
         <>
           <span aria-hidden className="size-[7px] shrink-0 animate-pulse rounded-full bg-bad-fg" />
           <span>
-            <span className="font-semibold text-text-dim">{aoVivo === 1 ? "1 jogo ao vivo." : `${aoVivo} jogos ao vivo.`}</span> As odds
-            mudam em tempo real e os mercados suspendem a cada lance.
+            <Link href={ROTA_AO_VIVO} className="font-semibold text-text-dim underline-offset-4 hover:underline">
+              {aoVivo === 1 ? "1 jogo ao vivo." : `${aoVivo} jogos ao vivo.`}
+            </Link>{" "}
+            As odds mudam em tempo real e os mercados suspendem a cada lance.
           </span>
         </>
       ) : (

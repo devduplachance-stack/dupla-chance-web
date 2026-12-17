@@ -5,7 +5,16 @@ import { useEffect } from "react";
 import { useBilhete } from "@/store/bilhete";
 import { chaveJogos, type Jogo } from "./api";
 import { useTempoReal } from "./estado-tempo-real";
-import { aplicarMercado, aplicarSelecao, esperaReconexao, lerDelta, urlStream } from "./tempo-real";
+import {
+  aplicarAoVivo,
+  aplicarMercado,
+  aplicarSelecao,
+  esperaReconexao,
+  fimDeJogo,
+  lerDelta,
+  lerDeltaAoVivo,
+  urlStream,
+} from "./tempo-real";
 
 /**
  * Assina GET /api/ingestao/precos/stream e aplica os deltas em TODAS as consultas de jogos (book inteiro, destaque,
@@ -58,6 +67,20 @@ export function PrecosTempoReal() {
         lembrar(e);
         const d = lerDelta("mercado", e.data);
         if (d) queryClient.setQueriesData<Jogo[]>({ queryKey: chaveJogos }, (jogos) => (jogos ? aplicarMercado(jogos, d) : jogos));
+      });
+
+      // Placar/relogio do ao vivo. Fim de jogo: recarrega (o jogo sai da lista e do menu "Ao vivo").
+      fonte.addEventListener("aovivo", (e) => {
+        lembrar(e);
+        const d = lerDeltaAoVivo(e.data);
+        if (!d) return;
+        if (fimDeJogo(d)) {
+          recarregar();
+          return;
+        }
+        queryClient.setQueriesData<Jogo[]>({ queryKey: chaveJogos }, (jogos) =>
+          jogos ? aplicarAoVivo(jogos, d) : jogos,
+        );
       });
 
       for (const tipo of ["catalogo", "recarregar"]) {

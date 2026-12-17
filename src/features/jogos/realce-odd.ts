@@ -42,6 +42,16 @@ export function classeRealce(direcao: DirecaoOdd | null): string {
   return direcao ? `realce-${direcao}` : "";
 }
 
+/** Seta do realce (subiu/desceu), ao lado da odd enquanto o realce dura; "" sem mudanca. */
+export function setaRealce(direcao: DirecaoOdd | null): string {
+  return direcao === "sobe" ? "▲" : direcao === "desce" ? "▼" : "";
+}
+
+/** Cor da seta: verde subindo, vermelho descendo. */
+export function classeSeta(direcao: DirecaoOdd | null): string {
+  return direcao === "sobe" ? "text-ok-fg" : direcao === "desce" ? "text-bad-fg" : "";
+}
+
 /** Classe do realce do numero da odd (realce-texto-sobe / realce-texto-desce). */
 export function classeRealceTexto(direcao: DirecaoOdd | null): string {
   return direcao ? `realce-texto-${direcao}` : "";
