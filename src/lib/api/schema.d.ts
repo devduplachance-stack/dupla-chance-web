@@ -1249,6 +1249,100 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/identidade/esqueci-senha": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EsqueciSenhaRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MensagemResposta"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErroIdentidade"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/identidade/redefinir-senha": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RedefinirSenhaRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErroIdentidade"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/identidade/2fa/status": {
         parameters: {
             query?: never;
@@ -2879,6 +2973,8 @@ export interface components {
             dataNascimento: string;
             chavePix: string;
             aceiteRegulamento: boolean;
+            celular?: string | null;
+            endereco?: components["schemas"]["EnderecoCadastro"] | null;
         };
         DesativarDoisFatoresRequest: {
             senha: string;
@@ -2912,26 +3008,52 @@ export interface components {
             setsFora?: number | null;
             vencedorDesistencia?: string | null;
         };
+        EnderecoCadastro: {
+            cep?: string | null;
+            rua?: string | null;
+            numero?: string | null;
+            complemento?: string | null;
+            bairro?: string | null;
+            cidade?: string | null;
+            estado?: string | null;
+        };
+        EnderecoResposta: {
+            cep: string;
+            rua: string;
+            numero: string;
+            complemento?: string | null;
+            bairro: string;
+            cidade: string;
+            estado: string;
+        };
         ErroAuditoria: {
             motivo: string;
+            codigo: string;
         };
         ErroBackOffice: {
             motivo: string;
+            codigo: string;
         };
         ErroCarteira: {
             motivo: string;
+            codigo: string;
         };
         ErroIdentidade: {
             codigo: string;
             motivo: string;
+            campo?: string | null;
         };
         ErroOrquestrador: {
             motivo: string;
+            codigo: string;
         };
         EsporteResposta: {
             esporte: string;
             /** Format: int32 */
             quantidade: number;
+        };
+        EsqueciSenhaRequest: {
+            email?: string | null;
         };
         EventoAuditoriaResposta: {
             /** Format: int64 */
@@ -3131,6 +3253,9 @@ export interface components {
             senha: string;
             codigo?: string | null;
         };
+        MensagemResposta: {
+            mensagem: string;
+        };
         MotivoRequest: {
             motivo?: string | null;
         };
@@ -3171,6 +3296,8 @@ export interface components {
             dataNascimento: string;
             /** Format: date-time */
             cadastradoEm: string;
+            celular?: string | null;
+            endereco?: components["schemas"]["EnderecoResposta"] | null;
         };
         PernaCriarApostaResposta: {
             selecao: string;
@@ -3245,6 +3372,10 @@ export interface components {
         QuitarPendenciaRequest: {
             /** Format: date-time */
             agora?: string | null;
+        };
+        RedefinirSenhaRequest: {
+            token?: string | null;
+            novaSenha?: string | null;
         };
         RegenerarCodigosRequest: {
             codigo: string;

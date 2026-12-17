@@ -6,7 +6,7 @@ import { ApiError } from "@/lib/api/client";
  */
 export const CODIGO_DOIS_FATORES_OBRIGATORIO = "DoisFatoresObrigatorio";
 
-export const MENSAGEM_CREDENCIAIS_INVALIDAS = "e-mail ou senha inválidos";
+export const MENSAGEM_CREDENCIAIS_INVALIDAS = "E-mail ou senha inválidos.";
 
 /** O que fazer com uma falha do POST /api/identidade/login. */
 export type FalhaLogin =
@@ -45,7 +45,7 @@ export type ResultadoLogin =
  * Uma tentativa de login (com ou sem codigo). O envio e injetado para o fluxo ser testavel sem rede.
  * - 200: { tipo: "ok", token } (sem 2FA ativo, ja no primeiro passo; o 2FA e opcional)
  * - 401 DoisFatoresObrigatorio: { tipo: "pedir-codigo", mensagem } (1o passo, ou codigo invalido no 2o)
- * - 401 generico: lanca Error("e-mail ou senha inválidos")
+ * - 401 generico: lanca Error("E-mail ou senha inválidos.")
  * - outros erros: relancados como vieram
  */
 export async function tentarLogin(

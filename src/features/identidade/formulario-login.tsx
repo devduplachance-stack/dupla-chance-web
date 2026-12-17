@@ -120,6 +120,11 @@ export function FormularioLogin() {
           value={senha}
           onChange={(e) => setSenha(e.target.value)}
         />
+        <p className="text-right text-xs">
+          <Link href="/esqueci-senha" className="font-semibold text-text-dim hover:text-foreground hover:underline underline-offset-4">
+            Esqueci minha senha
+          </Link>
+        </p>
         {entrar.isError && <MensagemErro>{entrar.error.message}</MensagemErro>}
         <BotaoEnviar disabled={entrar.isPending}>{entrar.isPending ? "Entrando…" : "Entrar"}</BotaoEnviar>
       </form>

@@ -1,4 +1,4 @@
-import { ApiError } from "./client";
+import { ApiError, ErroDeRede, lerJson } from "./client";
 
 /**
  * Cache de borda (CDN da Vercel, perto do Brasil) dos dados PUBLICOS e iguais para todos: o front os busca pelo proxy
@@ -49,10 +49,17 @@ export function caminhoDaApi(segmentos: readonly string[]): string | null {
 export async function apiPublica<T>(caminhoApi: string, direto: (caminho: string) => Promise<T>): Promise<T> {
   const naBorda = BORDA_LIGADA ? caminhoNaBorda(caminhoApi) : null;
   if (!naBorda) return direto(caminhoApi);
-  const r = await fetch(naBorda, { headers: { Accept: "application/json" } });
+  let r: Response;
+  try {
+    r = await fetch(naBorda, { headers: { Accept: "application/json" } });
+  } catch (e) {
+    if (e instanceof DOMException && e.name === "AbortError") throw e;
+    throw new ErroDeRede(e);
+  }
   if (r.status === 204) return null as T;
   const texto = await r.text();
-  const corpo: unknown = texto ? JSON.parse(texto) : null;
-  if (!r.ok) throw new ApiError(r.status, corpo);
-  return corpo as T;
+  const corpo = lerJson(texto);
+  if (!r.ok) throw new ApiError(r.status, corpo ?? null);
+  if (texto && corpo === undefined) throw new ApiError(502, null);
+  return (corpo ?? null) as T;
 }

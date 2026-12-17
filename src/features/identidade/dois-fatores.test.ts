@@ -30,7 +30,7 @@ describe("classificarFalhaLogin", () => {
   it("401 generico: e-mail ou senha invalidos", () => {
     expect(classificarFalhaLogin(credenciaisErradas())).toEqual({
       tipo: "credenciais-invalidas",
-      mensagem: "e-mail ou senha inválidos",
+      mensagem: "E-mail ou senha inválidos.",
     });
   });
 
@@ -76,7 +76,7 @@ describe("tentarLogin (dois passos)", () => {
     const enviar = vi.fn().mockRejectedValue(credenciaisErradas());
 
     await expect(tentarLogin({ login: "admin@duplachance.dev", senha: "errada" }, enviar)).rejects.toThrow(
-      "e-mail ou senha inválidos",
+      "E-mail ou senha inválidos.",
     );
   });
 

@@ -16,6 +16,9 @@ export type ErroCarteira = Schemas["ErroCarteira"];
 
 export type LoginRequest = Schemas["LoginRequest"];
 export type TokenResposta = Schemas["TokenResposta"];
+export type EsqueciSenhaRequest = Schemas["EsqueciSenhaRequest"];
+export type RedefinirSenhaRequest = Schemas["RedefinirSenhaRequest"];
+export type MensagemResposta = Schemas["MensagemResposta"];
 export type DadosCadastroCliente = Schemas["DadosCadastroCliente"];
 export type UsuarioResposta = Schemas["UsuarioResposta"];
 export type ErroIdentidade = Schemas["ErroIdentidade"];
