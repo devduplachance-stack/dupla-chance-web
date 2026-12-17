@@ -40,11 +40,11 @@ export function PaginaLiga({ id }: { id: string }) {
     <main className="grid w-full flex-1 lg:grid-cols-[68px_minmax(0,1fr)] xl:grid-cols-[230px_minmax(0,1fr)]">
       <MenuEsportes contagens={contagens} atual={esporte} />
 
-      <div className="min-w-0 px-4 pt-[14px] pb-28 lg:px-[18px]">
+      <div className="min-w-0 px-4 pt-4 pb-28 lg:px-5">
         <FaixaEsportes contagens={contagens} atual={esporte} />
         <Link
           href={esporte ? ROTA_ESPORTE[esporte] : "/"}
-          className="mb-1 inline-flex min-h-10 items-center gap-[7px] text-[13px] font-semibold text-text-dim hover:text-foreground"
+          className="mb-1 inline-flex min-h-10 items-center gap-2 text-corpo font-semibold text-text-dim hover:text-foreground"
         >
           <ArrowLeft aria-hidden size={16} strokeWidth={2} />
           Voltar
@@ -56,7 +56,7 @@ export function PaginaLiga({ id }: { id: string }) {
             <div className="min-w-0">
               <h1 className="titulo-secao truncate">{nome}</h1>
               {primeiro.pais && (
-                <p className="mt-px flex items-center gap-[5px] text-[12px] text-text-faint">
+                <p className="mt-px flex items-center gap-1.5 text-xs text-text-faint">
                   <Bandeira pais={primeiro.pais} />
                   {primeiro.pais}
                 </p>
@@ -73,7 +73,7 @@ export function PaginaLiga({ id }: { id: string }) {
               type="button"
               disabled={isFetching}
               onClick={() => setMostrados((n) => n + POR_PAGINA)}
-              className="min-h-10 rounded-[10px] border border-border bg-surface-2 px-4 py-2 text-[13px] font-semibold hover:border-text-faint disabled:opacity-60"
+              className="min-h-10 rounded-md border border-border bg-surface-2 px-4 py-2 text-corpo font-semibold hover:border-text-faint disabled:opacity-60"
             >
               {isFetching ? "Carregando…" : "Mostrar mais"}
             </button>

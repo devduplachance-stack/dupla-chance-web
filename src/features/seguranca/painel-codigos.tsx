@@ -44,7 +44,7 @@ export function PainelCodigos({
         </p>
       </div>
 
-      <ol className="grid grid-cols-2 gap-x-6 gap-y-1 rounded-[10px] border border-line-soft bg-surface-2 px-4 py-3 font-mono text-sm tracking-wider">
+      <ol className="grid grid-cols-2 gap-x-6 gap-y-1 rounded-md border border-line-soft bg-surface-2 px-4 py-3 font-mono text-sm tracking-wider">
         {estado.codigos.map((c) => (
           <li key={c}>{c}</li>
         ))}
@@ -59,7 +59,7 @@ export function PainelCodigos({
         </button>
       </div>
 
-      <label className="flex cursor-pointer items-center gap-2.5 text-[13px] text-text-dim">
+      <label className="flex cursor-pointer items-center gap-2.5 text-corpo text-text-dim">
         <input
           type="checkbox"
           className="size-5 shrink-0 accent-primary"

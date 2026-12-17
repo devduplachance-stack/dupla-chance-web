@@ -27,7 +27,7 @@ export function PainelPrecificacao() {
               type="button"
               aria-pressed={dias === p}
               onClick={() => setDias(p)}
-              className={`min-h-9 rounded-full px-3.5 text-[13px] font-semibold ${dias === p ? "bg-primary text-primary-foreground" : "bg-surface-2 text-text-dim"}`}
+              className={`min-h-9 rounded-full px-3.5 text-corpo font-semibold ${dias === p ? "bg-primary text-primary-foreground" : "bg-surface-2 text-text-dim"}`}
             >
               {p} dias
             </button>
@@ -40,7 +40,7 @@ export function PainelPrecificacao() {
               type="button"
               aria-pressed={visao === v}
               onClick={() => setVisao(v)}
-              className={`min-h-9 rounded-full px-3.5 text-[13px] font-semibold ${visao === v ? "bg-foreground text-background" : "bg-surface-2 text-text-dim"}`}
+              className={`min-h-9 rounded-full px-3.5 text-corpo font-semibold ${visao === v ? "bg-foreground text-background" : "bg-surface-2 text-text-dim"}`}
             >
               Por {v}
             </button>
@@ -49,7 +49,7 @@ export function PainelPrecificacao() {
       </div>
 
       {textoCoberturaModelo(data?.modelo) && (
-        <p className="mb-3 text-[13px] text-text-dim" aria-label="Cobertura do modelo de gols">
+        <p className="mb-3 text-corpo text-text-dim" aria-label="Cobertura do modelo de gols">
           {textoCoberturaModelo(data?.modelo)}
           <span className="text-text-faint"> · último ciclo do feed</span>
         </p>
@@ -66,7 +66,7 @@ export function PainelPrecificacao() {
         </div>
       ) : (
         <div className="cartao overflow-x-auto">
-          <table className="w-full text-[13px] tabular-nums">
+          <table className="w-full text-corpo tabular-nums">
             <caption className="sr-only">Hold teórico, hold real e CLV por {visao}</caption>
             <thead className="text-left text-text-dim">
               <tr className="border-b border-line-soft">

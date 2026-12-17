@@ -9,7 +9,7 @@ import { TRACO_ICONE } from "@/components/icones";
 export function TituloPagina({
   icone: Icone,
   corIcone = "text-primary",
-  className = "mb-[14px]",
+  className = "mb-4",
   children,
 }: {
   icone: LucideIcon;

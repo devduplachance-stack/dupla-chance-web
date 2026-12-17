@@ -53,7 +53,7 @@ export function MenuEsportes({ contagens, atual }: { contagens: ContagemEsportes
   return (
     <aside
       aria-label="Menu de esportes"
-      className="sticky top-[58px] hidden h-[calc(100vh-58px)] self-start overflow-y-auto border-r border-border px-[9px] py-3 lg:block"
+      className="sticky top-[58px] hidden h-[calc(100vh-58px)] self-start overflow-y-auto border-r border-border px-2 py-3 lg:block"
     >
       <Rotulo>Menu</Rotulo>
       <ItemLateral href="/" icone={<House {...ic} />} rotulo="Início" />
@@ -96,7 +96,7 @@ function ItemFavoritos() {
 
 function Rotulo({ children }: { children: ReactNode }) {
   return (
-    <p className="px-0 pt-3 pb-1.5 text-center text-[10.5px] font-bold tracking-[0.09em] text-text-faint uppercase xl:px-[11px] xl:pt-[14px] xl:text-left">
+    <p className="px-0 pt-3 pb-1.5 text-center text-mini font-bold tracking-[0.09em] text-text-faint uppercase xl:px-3 xl:pt-4 xl:text-left">
       {children}
     </p>
   );
@@ -117,8 +117,8 @@ function ItemLateral({
   contagem?: number | null;
 }) {
   const base = [
-    "relative flex w-full items-center justify-center gap-[11px] rounded-[9px] px-0 py-[11px] text-left text-[13.5px] font-medium",
-    "xl:justify-start xl:px-[11px] xl:py-[9px]",
+    "relative flex w-full items-center justify-center gap-3 rounded-md px-0 py-3 text-left text-sm font-medium",
+    "xl:justify-start xl:px-3 xl:py-2",
   ].join(" ");
   const conteudo = (
     <>
@@ -127,12 +127,12 @@ function ItemLateral({
       </span>
       <span className="hidden truncate xl:inline">{rotulo}</span>
       {href && contagem != null && (
-        <span className="ml-auto hidden rounded-full bg-surface-2 px-[7px] py-px text-[10.5px] font-semibold text-text-faint xl:inline">
+        <span className="ml-auto hidden rounded-full bg-surface-2 px-2 py-px text-mini font-semibold text-text-faint xl:inline">
           {contagem}
         </span>
       )}
       {!href && (
-        <span className="ml-auto hidden rounded-full border border-line-soft px-[7px] py-px text-[10px] font-semibold text-text-faint xl:inline">
+        <span className="ml-auto hidden rounded-full border border-line-soft px-2 py-px text-micro font-semibold text-text-faint xl:inline">
           em breve
         </span>
       )}
@@ -157,7 +157,7 @@ function ItemLateral({
         // Ativo: fundo surface-2 + filete laranja a esquerda (.side-item.active::before).
         "aria-[current=page]:bg-surface-2 aria-[current=page]:text-foreground",
         "aria-[current=page]:before:absolute aria-[current=page]:before:left-0 aria-[current=page]:before:h-5 aria-[current=page]:before:w-[3px]",
-        "aria-[current=page]:before:rounded-r-[3px] aria-[current=page]:before:bg-primary",
+        "aria-[current=page]:before:rounded-r-xs aria-[current=page]:before:bg-primary",
       ].join(" ")}
     >
       {conteudo}
@@ -167,7 +167,7 @@ function ItemLateral({
 
 /** Abaixo de lg: os esportes numa faixa horizontal no topo do conteudo (o menu lateral recolhe). */
 export function FaixaEsportes({ contagens, atual }: { contagens: ContagemEsportes; atual: Esporte | null }) {
-  const chip = "flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-[15px] py-[9px] text-[13px] font-semibold";
+  const chip = "flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-corpo font-semibold";
   const ativo = "border-primary bg-primary text-primary-foreground";
   const normal = "border-border bg-card text-foreground hover:border-text-faint";
   const comJogos = ESPORTES_DO_BOOK.filter((e) => contagens?.[e.esporte]);
@@ -183,7 +183,7 @@ export function FaixaEsportes({ contagens, atual }: { contagens: ContagemEsporte
       >
         <IconeFutebol aria-hidden {...ic} />
         Futebol
-        {contagens?.futebol != null && <span className="text-[11px] opacity-70">{contagens.futebol}</span>}
+        {contagens?.futebol != null && <span className="text-mini opacity-70">{contagens.futebol}</span>}
       </Link>
       {comJogos.map((e) => (
         <Link
@@ -194,7 +194,7 @@ export function FaixaEsportes({ contagens, atual }: { contagens: ContagemEsporte
         >
           <span aria-hidden>{e.icone}</span>
           {e.rotulo}
-          <span className="text-[11px] opacity-70">{contagens?.[e.esporte]}</span>
+          <span className="text-mini opacity-70">{contagens?.[e.esporte]}</span>
         </Link>
       ))}
       {[...ESPORTES_DO_BOOK.filter((e) => !contagens?.[e.esporte]), ...EM_BREVE].map((e) => (
@@ -205,7 +205,7 @@ export function FaixaEsportes({ contagens, atual }: { contagens: ContagemEsporte
         >
           <span aria-hidden className="opacity-60">{e.icone}</span>
           {e.rotulo}
-          <span className="text-[10px] font-semibold">em breve</span>
+          <span className="text-micro font-semibold">em breve</span>
         </span>
       ))}
     </nav>

@@ -52,7 +52,7 @@ export function Bandeira({ pais }: { pais: string | null }) {
   const desenho = BANDEIRAS[SINONIMOS[nome] ?? nome];
   if (!desenho) return null;
   return (
-    <span aria-hidden className="inline-block h-[11px] w-4 shrink-0 overflow-hidden rounded-[2px] leading-none shadow-[0_0_0_1px_#0005]">
+    <span aria-hidden className="inline-block h-[11px] w-4 shrink-0 overflow-hidden rounded-xs leading-none shadow-contorno">
       <svg viewBox="0 0 28 20" preserveAspectRatio="none" className="block size-full">
         {desenho}
       </svg>

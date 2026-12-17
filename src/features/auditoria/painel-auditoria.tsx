@@ -32,9 +32,9 @@ export function PainelAuditoria() {
   const periodoInvalido = rascunho.de !== "" && rascunho.ate !== "" && rascunho.de > rascunho.ate;
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 space-y-3 px-4 pt-[14px] pb-16">
+    <main className="mx-auto w-full max-w-6xl flex-1 space-y-3 px-4 pt-4 pb-16">
       <form
-        className="cartao flex flex-wrap items-end gap-3 px-[15px] py-[14px] text-sm"
+        className="cartao flex flex-wrap items-end gap-3 px-4 py-4 text-sm"
         onSubmit={(e) => {
           e.preventDefault();
           if (!periodoInvalido) setAplicado(rascunho);
@@ -95,11 +95,11 @@ export function PainelAuditoria() {
           </button>
         </div>
         {periodoInvalido && <p className="w-full text-xs text-destructive">&quot;De&quot; deve ser anterior ou igual a &quot;Até&quot;.</p>}
-        <p className="w-full text-[11px] text-text-faint">Datas e horários no horário de Brasília.</p>
+        <p className="w-full text-mini text-text-faint">Datas e horários no horário de Brasília.</p>
       </form>
 
       <section className="cartao overflow-hidden">
-        <h2 className="titulo-secao flex items-baseline gap-2 px-[15px] pt-[14px] pb-2.5">
+        <h2 className="titulo-secao flex items-baseline gap-2 px-4 pt-4 pb-2.5">
           Trilha
           {trilha.data && (
             <span className="font-sans text-xs font-semibold normal-case not-italic text-text-faint">{trilha.data.length} evento(s)</span>
@@ -109,8 +109,8 @@ export function PainelAuditoria() {
           )}
         </h2>
 
-        {trilha.isPending && <p className="px-[15px] pb-[14px] text-sm text-text-dim">Carregando…</p>}
-        {trilha.isError && <p className="px-[15px] pb-[14px] text-sm text-destructive">{trilha.error.message}</p>}
+        {trilha.isPending && <p className="px-4 pb-4 text-sm text-text-dim">Carregando…</p>}
+        {trilha.isError && <p className="px-4 pb-4 text-sm text-destructive">{trilha.error.message}</p>}
         {trilha.data?.length === 0 && (
           <p className="px-4 py-11 text-center text-sm text-text-faint">Nenhum evento de auditoria para esses filtros.</p>
         )}
@@ -131,7 +131,7 @@ function Ator({ evento, eu }: { evento: EventoAuditoriaResposta; eu: string | un
   return <span className={ator.tipo === "id" ? "font-mono break-all" : "break-all"}>{ator.texto}</span>;
 }
 
-const estiloCampo = "campo w-full min-w-0 text-[13px]";
+const estiloCampo = "campo w-full min-w-0 text-corpo";
 
 function Filtro({ rotulo, children }: { rotulo: string; children: React.ReactNode }) {
   return (
@@ -178,7 +178,7 @@ function TabelaAuditoria({
               <td className="font-medium">{nomeDoCliente(e.clienteId, clientes)}</td>
               <td className="tabular-nums">
                 <span className="whitespace-pre-wrap">{detalhesLegiveis(e)}</span>
-                {e.bilheteId && <span className="block font-mono text-[11px] text-text-faint">bilhete {e.bilheteId}</span>}
+                {e.bilheteId && <span className="block font-mono text-mini text-text-faint">bilhete {e.bilheteId}</span>}
               </td>
             </tr>
           ))}

@@ -19,7 +19,7 @@ export function NavGerencia() {
   const admin = useAuth((s) => s.usuario?.perfil) === "Admin";
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pt-[14px]">
+    <div className="mx-auto w-full max-w-6xl px-4 pt-4">
       <TituloPagina icone={BriefcaseBusiness} className="">
         Gerência
       </TituloPagina>
@@ -32,7 +32,7 @@ export function NavGerencia() {
               href={a.href}
               aria-current={ativa ? "page" : undefined}
               className={[
-                "-mb-px flex min-h-10 shrink-0 items-center gap-[7px] border-b-[3px] px-3 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors",
+                "-mb-px flex min-h-10 shrink-0 items-center gap-2 border-b-[3px] px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors",
                 ativa ? "border-primary text-foreground" : "border-transparent text-text-dim hover:text-foreground",
               ].join(" ")}
             >

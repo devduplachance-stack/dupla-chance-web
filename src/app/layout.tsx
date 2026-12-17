@@ -54,11 +54,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <header className="sticky top-0 z-50 border-b border-border bg-card">
               {/* Celular: duas linhas (logo + conta + tema; embaixo, a nav rolavel na largura toda).
                   sm+: uma linha de 58px. */}
-              <div className="flex w-full flex-wrap items-center gap-x-3 px-4 sm:h-[58px] sm:flex-nowrap sm:gap-x-[18px]">
-                <Link href="/" aria-label="Dupla Chance" className="flex min-h-[58px] shrink-0 items-center gap-[9px] sm:min-h-0">
+              <div className="flex w-full flex-wrap items-center gap-x-3 px-4 sm:h-[58px] sm:flex-nowrap sm:gap-x-5">
+                <Link href="/" aria-label="Dupla Chance" className="flex min-h-[58px] shrink-0 items-center gap-2 sm:min-h-0">
                   <span
                     aria-hidden
-                    className="grid h-[27px] w-[38px] place-items-center rounded-[5px] bg-foreground font-heading text-[17px] font-extrabold italic tracking-[-0.04em] text-primary"
+                    className="grid h-[27px] w-[38px] place-items-center rounded-xs bg-foreground font-heading text-lg font-extrabold italic tracking-[-0.04em] text-primary"
                   >
                     DC
                   </span>

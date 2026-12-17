@@ -53,8 +53,8 @@ export function DetalheJogo({ id }: { id: string }) {
 
   return (
     <main className="w-full flex-1">
-      <div className="mx-auto w-full max-w-[1280px] min-w-0 px-4 pt-[14px] pb-28 lg:px-[18px] lg:pb-10">
-        <Link href="/" className="mb-1 inline-flex min-h-10 items-center gap-[7px] text-[13px] font-semibold text-text-dim hover:text-foreground">
+      <div className="mx-auto w-full max-w-[1280px] min-w-0 px-4 pt-4 pb-28 lg:px-5 lg:pb-10">
+        <Link href="/" className="mb-1 inline-flex min-h-10 items-center gap-2 text-corpo font-semibold text-text-dim hover:text-foreground">
           <ArrowLeft aria-hidden size={16} strokeWidth={2} />
           Voltar aos jogos
         </Link>
@@ -92,7 +92,7 @@ export function DetalheJogo({ id }: { id: string }) {
             </div>
             {/* Trilho direito (desktop): bilhete ancorado + aposta sugerida, fixos abaixo da barra do topo. */}
             <aside aria-label="Bilhete" className="sticky top-[74px] hidden max-h-[calc(100dvh-90px)] flex-col gap-3 lg:flex">
-              <div className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-(--sombra-painel)">
+              <div className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-painel">
                 <PainelBilhete idTitulo={idTituloBilhete} />
               </div>
               <ApostaSugerida jogo={jogo.jogo} bloqueada={bloqueada} />
@@ -147,7 +147,7 @@ function MercadosDoJogo({
               type="button"
               aria-pressed={ativa === c.id}
               onClick={() => onCategoria(c.id)}
-              className={`min-h-9 rounded-full px-3.5 text-[13px] font-semibold transition-colors ${
+              className={`min-h-9 rounded-full px-3.5 text-corpo font-semibold transition-colors ${
                 ativa === c.id ? "bg-primary text-primary-foreground" : "bg-surface-2 text-text-dim hover:text-foreground"
               }`}
             >
@@ -161,7 +161,7 @@ function MercadosDoJogo({
             role="switch"
             aria-checked={criarAposta}
             onClick={() => onCriarAposta(!criarAposta)}
-            className="flex min-h-9 shrink-0 items-center gap-2 rounded-full bg-surface-2 py-1 pr-1.5 pl-3.5 text-[13px] font-semibold text-foreground"
+            className="flex min-h-9 shrink-0 items-center gap-2 rounded-full bg-surface-2 py-1 pr-1.5 pl-3.5 text-corpo font-semibold text-foreground"
           >
             Criar aposta
             <span
@@ -203,7 +203,7 @@ function BlocoMercado({ jogo, bloco, bloqueada }: { jogo: Jogo; bloco: Bloco; bl
             type="button"
             aria-pressed={l.linha === atual.linha}
             onClick={() => setEscolhida(l.linha)}
-            className={`min-h-8 rounded-full px-3 text-[12.5px] font-semibold tabular-nums transition-colors ${
+            className={`min-h-8 rounded-full px-3 text-corpo font-semibold tabular-nums transition-colors ${
               l.linha === atual.linha ? "bg-foreground text-background" : "bg-surface-2 text-text-dim hover:text-foreground"
             }`}
           >
@@ -236,13 +236,13 @@ function BlocoPlacar({ jogo, bloco, bloqueada }: { jogo: Jogo; bloco: Extract<Bl
   const cap = useLimitesCasa().data?.oddMaximaPorSelecao;
   return (
     <details open className="group cartao @container min-w-0 overflow-hidden md:col-span-2">
-      <summary className="flex cursor-pointer list-none items-center gap-2.5 px-4 py-[13px] select-none [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-2.5 px-4 py-3 select-none [&::-webkit-details-marker]:hidden">
         <h3 className="titulo-secao text-base">{bloco.titulo}</h3>
         {!mercado.aberto && <span className="pill pill-neutral">Fechado</span>}
         <ChevronDown aria-hidden size={18} strokeWidth={2} className="ml-auto shrink-0 text-text-faint transition-transform group-open:rotate-180" />
       </summary>
       <div className="overflow-x-auto px-4 pb-4">
-        <table className="w-full border-separate border-spacing-1.5 text-[12px]">
+        <table className="w-full border-separate border-spacing-1.5 text-xs">
           <caption className="sr-only">{`Placar exato: linhas = gols de ${jogo.mandante}, colunas = gols de ${jogo.visitante}`}</caption>
           <thead>
             <tr>
@@ -311,16 +311,16 @@ function CabecalhoJogo({ jogo }: { jogo: Jogo }) {
   return (
     <section aria-label="Informações do jogo" className="cartao mb-4 overflow-hidden">
       {(jogo.liga || jogo.pais) && (
-        <div className="flex items-center gap-2.5 border-b border-line-soft px-[18px] py-2.5">
+        <div className="flex items-center gap-2.5 border-b border-line-soft px-5 py-2.5">
           {comEscudo ? (
-            <Escudo nome={jogo.liga ?? jogo.pais ?? null} logoUrl={jogo.ligaLogoUrl} className="size-[30px] rounded-lg text-[11px] text-amber-ink" />
+            <Escudo nome={jogo.liga ?? jogo.pais ?? null} logoUrl={jogo.ligaLogoUrl} className="size-[30px] rounded-lg text-mini text-amber-ink" />
           ) : (
             <IconeEsporte className="size-[30px] rounded-lg" tamanho={16} />
           )}
           <div className="min-w-0">
-            {jogo.liga && <p className="truncate text-[13px] leading-tight font-bold">{jogo.liga}</p>}
+            {jogo.liga && <p className="truncate text-corpo leading-tight font-bold">{jogo.liga}</p>}
             {jogo.pais && (
-              <p className="flex items-center gap-[5px] text-[11.5px] text-text-faint">
+              <p className="flex items-center gap-1.5 text-xs text-text-faint">
                 <Bandeira pais={jogo.pais} />
                 {jogo.pais}
               </p>
@@ -330,8 +330,8 @@ function CabecalhoJogo({ jogo }: { jogo: Jogo }) {
         </div>
       )}
 
-      <div className="flex items-center gap-4 border-b border-line-soft px-[18px] py-3">
-        <h1 className="flex flex-1 items-center justify-center gap-[18px] text-center">
+      <div className="flex items-center gap-4 border-b border-line-soft px-5 py-3">
+        <h1 className="flex flex-1 items-center justify-center gap-5 text-center">
           <Time nome={jogo.mandante} logoUrl={jogo.mandanteLogoUrl} competicao={jogo.competicao} comEscudo={comEscudo} />
           <span className="font-heading text-xl font-extrabold text-text-faint italic">
             <span aria-hidden>x</span>
@@ -343,7 +343,7 @@ function CabecalhoJogo({ jogo }: { jogo: Jogo }) {
       </div>
 
       {info.length > 0 && (
-        <ul className="flex flex-wrap gap-x-[22px] gap-y-2 bg-surface-2 px-[18px] py-2.5">
+        <ul className="flex flex-wrap gap-x-6 gap-y-2 bg-surface-2 px-5 py-2.5">
           {info.map((i) => (
             <ItemInfo key={i.tipo} item={i} />
           ))}
@@ -366,8 +366,8 @@ function Time({
 }) {
   return (
     <span className="flex min-w-0 flex-1 flex-col items-center gap-2">
-      {comEscudo && <EscudoTime nome={nome} logoUrl={logoUrl} competicao={competicao} className="size-[46px] rounded-xl text-[15px]" />}
-      <span className="max-w-full text-[15px] font-bold break-words">{nome}</span>
+      {comEscudo && <EscudoTime nome={nome} logoUrl={logoUrl} competicao={competicao} contexto="evento" />}
+      <span className="max-w-full text-destaque font-bold break-words">{nome}</span>
     </span>
   );
 }
@@ -398,7 +398,7 @@ function ItemInfo({ item }: { item: ItemMatchInfo }) {
     );
 
   return (
-    <li className="flex items-center gap-2 text-[12.5px] text-text-dim">
+    <li className="flex items-center gap-2 text-corpo text-text-dim">
       <Icone aria-hidden size={15} strokeWidth={2} className="shrink-0 text-text-faint" />
       <span>{conteudo}</span>
     </li>
@@ -427,7 +427,7 @@ function GrupoMercado({
   const colunas = mercado.selecoes.length === 2 ? "grid-cols-1 @xs:grid-cols-2" : "grid-cols-1 @md:grid-cols-3";
   return (
     <details open className="group cartao @container min-w-0 overflow-hidden">
-      <summary className="flex cursor-pointer list-none items-center gap-2.5 px-4 py-[13px] select-none [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-2.5 px-4 py-3 select-none [&::-webkit-details-marker]:hidden">
         <h3 className="titulo-secao text-base">{titulo}</h3>
         {!mercado.aberto && <span className="pill pill-neutral">Fechado</span>}
         <ChevronDown

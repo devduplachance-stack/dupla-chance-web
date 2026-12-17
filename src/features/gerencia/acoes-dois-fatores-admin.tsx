@@ -25,11 +25,11 @@ export function AcoesDoisFatoresAdmin({ usuarioId }: { usuarioId: string }) {
 
   return (
     <section className="cartao">
-      <h2 className="titulo-secao flex items-center gap-2 px-[15px] pt-[14px] pb-2">
+      <h2 className="titulo-secao flex items-center gap-2 px-4 pt-4 pb-2">
         2FA do cliente
         <span className="pill pill-live font-sans not-italic normal-case">admin</span>
       </h2>
-      <div className="space-y-3 px-[15px] pb-[14px] text-sm">
+      <div className="space-y-3 px-4 pb-4 text-sm">
         {confirmandoReset ? (
           <div className="aviso aviso-bad space-y-2.5">
             <p>

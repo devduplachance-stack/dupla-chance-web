@@ -25,7 +25,7 @@ export function SeloStatus({ status }: { status: string }) {
 export function ResumoBilhete({ bilhete }: { bilhete: BilheteResposta }) {
   const premio = premioDoBilhete(bilhete);
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-corpo">
       <SeloStatus status={bilhete.status} />
       <span className="font-semibold">{rotuloDoTipo(bilhete.tipo)}</span>
       <span>
@@ -41,7 +41,7 @@ export function ResumoBilhete({ bilhete }: { bilhete: BilheteResposta }) {
         <span className="font-bold tabular-nums text-amber-ink">{premio.valor === null ? "–" : formatoReais.format(premio.valor)}</span>
       </span>
       {bilhete.mesaDeRisco && <span className="pill pill-live">mesa de risco</span>}
-      <span className="ml-auto text-[11.5px] tabular-nums text-text-faint">
+      <span className="ml-auto text-xs tabular-nums text-text-faint">
         {formatarDataHora(bilhete.criadoEm)}
         {bilhete.liquidadoEm ? ` · liquidado ${formatarDataHora(bilhete.liquidadoEm)}` : ""}
       </span>
@@ -87,7 +87,7 @@ export function ListaSelecoes({ bilhete }: { bilhete: BilheteResposta }) {
         ) : (
           <li key={`bloco-${p.indice}`} className="py-0.5" data-bloco-same-game>
             <p className="flex flex-wrap items-center gap-x-1.5">
-              <span className="pill pill-info px-[7px] py-px text-[10.5px]">Criar aposta</span>
+              <span className="pill pill-info px-2 py-px text-mini">Criar aposta</span>
               {p.descricaoJogo && <span className="text-foreground">{p.descricaoJogo}</span>}
               {p.odd !== null && (
                 <>
@@ -122,9 +122,9 @@ function ItemSelecao({ s, noBloco = false }: { s: BilheteSelecaoResposta; noBloc
           · {rotuloDoPlacar(s)} <span className="font-semibold text-foreground">{placar}</span>
         </span>
       )}
-      {resultado && <span className={`pill ${resultado.cor} px-[7px] py-px text-[10.5px]`}>{resultado.rotulo}</span>}
+      {resultado && <span className={`pill ${resultado.cor} px-2 py-px text-mini`}>{resultado.rotulo}</span>}
       {desfecho && (
-        <span className="text-[11px] text-text-faint italic" data-desfecho>
+        <span className="text-mini text-text-faint italic" data-desfecho>
           {desfecho}
         </span>
       )}

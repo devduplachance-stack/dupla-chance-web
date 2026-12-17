@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Liga · Dupla Chance" };
 /** Publica: os jogos de uma liga (de "Ligas populares", "Todas as ligas" ou da busca), paginados. */
 export default function LigaPage({ params }: PageProps<"/liga/[id]">) {
   return (
-    <Suspense fallback={<p className="px-4 pt-[14px] text-sm text-text-dim">Carregando liga…</p>}>
+    <Suspense fallback={<p className="px-4 pt-4 text-sm text-text-dim">Carregando liga…</p>}>
       <Conteudo params={params} />
     </Suspense>
   );

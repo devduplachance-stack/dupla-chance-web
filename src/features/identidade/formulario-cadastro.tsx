@@ -29,7 +29,7 @@ export function FormularioCadastro() {
   return (
     <CartaoFormulario titulo="Criar conta">
       <form
-        className="space-y-[13px]"
+        className="space-y-3"
         onSubmit={(e) => {
           e.preventDefault();
           cadastrar.mutate(
@@ -72,7 +72,7 @@ export function FormularioCadastro() {
           onChange={(e) => campo("dataNascimento", e.target.value)}
         />
         <Campo rotulo="Chave Pix" required value={dados.chavePix} onChange={(e) => campo("chavePix", e.target.value)} />
-        <label className="flex cursor-pointer items-start gap-2.5 text-[13px] text-text-dim">
+        <label className="flex cursor-pointer items-start gap-2.5 text-corpo text-text-dim">
           <input
             type="checkbox"
             required
@@ -85,7 +85,7 @@ export function FormularioCadastro() {
         {cadastrar.isError && <MensagemErro>{cadastrar.error.message}</MensagemErro>}
         <BotaoEnviar disabled={cadastrar.isPending}>{cadastrar.isPending ? "Cadastrando…" : "Cadastrar"}</BotaoEnviar>
       </form>
-      <p className="mt-4 text-center text-[13px] text-text-dim">
+      <p className="mt-4 text-center text-corpo text-text-dim">
         Já tem conta?{" "}
         <Link href="/login" className="font-semibold text-amber-ink hover:underline underline-offset-4">
           Entrar

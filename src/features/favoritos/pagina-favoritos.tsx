@@ -18,11 +18,11 @@ export function PaginaFavoritos() {
   const filtro = (j: Jogo) => favoritos.jogos.includes(j.jogo) || favoritos.ligas.includes(chaveLiga(j));
 
   return (
-    <main className="mx-auto w-full max-w-[920px] flex-1 px-4 pt-[14px] pb-28">
+    <main className="mx-auto w-full max-w-[920px] flex-1 px-4 pt-4 pb-28">
       <TituloPagina icone={Star} corIcone="text-gold-ink" className="mb-1">
         Favoritos
       </TituloPagina>
-      <p className="mb-4 text-[13px] text-text-dim">Jogos e ligas que você marcou com a estrela, guardados só neste navegador.</p>
+      <p className="mb-4 text-corpo text-text-dim">Jogos e ligas que você marcou com a estrela, guardados só neste navegador.</p>
 
       {!carregado ? null : total === 0 ? (
         <Vazio titulo="Você ainda não favoritou jogos ou ligas">
@@ -49,10 +49,10 @@ function Vazio({ titulo, children }: { titulo: string; children: ReactNode }) {
         <Star size={24} strokeWidth={2} />
       </span>
       <h2 className="titulo-secao mb-1.5">{titulo}</h2>
-      <p className="mb-5 max-w-[42ch] text-[13.5px] text-text-dim">{children}</p>
+      <p className="mb-5 max-w-[42ch] text-sm text-text-dim">{children}</p>
       <Link
         href="/"
-        className="rounded-[11px] bg-primary px-5 py-3 text-sm font-bold text-primary-foreground transition-colors hover:bg-orange-deep"
+        className="rounded-md bg-primary px-5 py-3 text-sm font-bold text-primary-foreground transition-colors hover:bg-orange-deep"
       >
         Ver jogos
       </Link>

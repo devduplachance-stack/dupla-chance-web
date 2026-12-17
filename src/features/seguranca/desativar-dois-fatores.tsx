@@ -21,8 +21,8 @@ export function DesativarDoisFatores() {
 
   return (
     <section className="cartao">
-      <h2 className="titulo-secao px-[15px] pt-[14px] pb-2">Desativar 2FA</h2>
-      <div className="space-y-3 px-[15px] pb-[15px] text-sm">
+      <h2 className="titulo-secao px-4 pt-4 pb-2">Desativar 2FA</h2>
+      <div className="space-y-3 px-4 pb-4 text-sm">
         {!podeDesativarDoisFatores(perfil) ? (
           <p className="text-text-dim">
             O 2FA é obrigatório para Admin e não pode ser desativado pelo próprio admin.

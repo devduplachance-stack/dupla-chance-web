@@ -16,11 +16,11 @@ export function MinhaConta() {
   return (
     <div className="space-y-3">
       <section className="cartao">
-        <h2 className="titulo-secao px-[15px] pt-[14px] pb-2">Dados do cadastro</h2>
-        {perfil.isPending && <p className="px-[15px] pb-[14px] text-sm text-text-dim">Carregando…</p>}
-        {perfil.isError && <p className="px-[15px] pb-[14px] text-sm text-destructive">{perfil.error.message}</p>}
+        <h2 className="titulo-secao px-4 pt-4 pb-2">Dados do cadastro</h2>
+        {perfil.isPending && <p className="px-4 pb-4 text-sm text-text-dim">Carregando…</p>}
+        {perfil.isError && <p className="px-4 pb-4 text-sm text-destructive">{perfil.error.message}</p>}
         {perfil.data && (
-          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 px-[15px] pb-[14px] text-[13px] [&_dt]:text-text-dim [&_dd]:font-medium">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 px-4 pb-4 text-corpo [&_dt]:text-text-dim [&_dd]:font-medium">
             <dt>Nome</dt>
             <dd>{perfil.data.nome}</dd>
             <dt>E-mail</dt>
@@ -51,7 +51,7 @@ function Saldo({ clienteId }: { clienteId: string }) {
   const saldo = useSaldo(clienteId);
   const conta = useConta(clienteId);
   return (
-    <section className="cartao space-y-3 px-[15px] py-[14px]">
+    <section className="cartao space-y-3 px-4 py-4">
       {conta.data && (
         <p className="flex items-center gap-2 text-xs text-text-dim">
           Situação da conta <SeloEstadoConta estado={conta.data.estado} />
@@ -60,7 +60,7 @@ function Saldo({ clienteId }: { clienteId: string }) {
       {contaBloqueada(conta.data) && <AvisoContaBloqueada desde={conta.data?.bloqueio?.em} />}
       <div>
         <p className="text-xs text-text-dim">Saldo disponível</p>
-        <p className="mt-1.5 font-heading text-[25px] leading-none font-extrabold tabular-nums">
+        <p className="mt-1.5 font-heading text-2xl leading-none font-extrabold tabular-nums">
           {saldo.isPending ? "…" : saldo.isError ? "–" : formatoReais.format(saldo.data.saldo)}
         </p>
         {saldo.isError && <p className="mt-1 text-xs text-destructive">{saldo.error.message}</p>}
@@ -74,23 +74,23 @@ function Extrato({ clienteId }: { clienteId: string }) {
   const extrato = useExtrato(clienteId);
   return (
     <section className="cartao">
-      <h2 className="titulo-secao px-[15px] pt-[14px] pb-2">Extrato</h2>
-      {extrato.isPending && <p className="px-[15px] pb-[14px] text-sm text-text-dim">Carregando…</p>}
-      {extrato.isError && <p className="px-[15px] pb-[14px] text-sm text-destructive">{extrato.error.message}</p>}
+      <h2 className="titulo-secao px-4 pt-4 pb-2">Extrato</h2>
+      {extrato.isPending && <p className="px-4 pb-4 text-sm text-text-dim">Carregando…</p>}
+      {extrato.isError && <p className="px-4 pb-4 text-sm text-destructive">{extrato.error.message}</p>}
       {extrato.data && extrato.data.length === 0 && (
-        <p className="px-[15px] pb-[14px] text-sm text-text-faint">Nenhuma movimentação ainda.</p>
+        <p className="px-4 pb-4 text-sm text-text-faint">Nenhuma movimentação ainda.</p>
       )}
       {extrato.data && extrato.data.length > 0 && (
-        <ul className="divide-y divide-line-soft border-t border-line-soft text-[13px]">
+        <ul className="divide-y divide-line-soft border-t border-line-soft text-corpo">
           {extrato.data.map((l) => (
             <li
               key={l.id}
-              className="flex items-baseline justify-between gap-3 px-[15px] py-2"
+              className="flex items-baseline justify-between gap-3 px-4 py-2"
               data-lancamento={l.tipo}
             >
               <span>
                 <span className="font-medium">{rotuloLancamento(l.tipo)}</span>
-                <span className="ml-2 text-[11.5px] tabular-nums text-text-faint">{formatarDataHora(l.criadoEm)}</span>
+                <span className="ml-2 text-xs tabular-nums text-text-faint">{formatarDataHora(l.criadoEm)}</span>
               </span>
               <span
                 className={`font-semibold tabular-nums ${sentidoLancamento(l) === "saida" ? "text-text-dim" : "text-ok-fg"}`}

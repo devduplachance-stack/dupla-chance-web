@@ -1,4 +1,5 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, replaceEqualDeep, useQuery } from "@tanstack/react-query";
+import { apiPublica } from "@/lib/api/borda";
 import { z } from "zod";
 import { api } from "@/lib/api/client";
 import type { LimitesPublicosResposta } from "@/lib/api/tipos";
@@ -80,8 +81,33 @@ export function queryDosJogos(f?: FiltroJogos): string {
   return s ? `?${s}` : "";
 }
 
-export async function buscarJogos(filtro?: FiltroJogos): Promise<Jogo[]> {
-  return priceBookSchema.parse(await api<unknown>(`/api/ingestao/precos${queryDosJogos(filtro)}`));
+/**
+ * GET /api/ingestao/precos. Padrao: pela borda (CDN; a API so deixa guardar pre-jogo, por segundos). `direto`: na API,
+ * sempre fresco (o bilhete e o "odd mudou" precisam do preco vigente).
+ */
+export async function buscarJogos(filtro?: FiltroJogos, { direto = false }: { direto?: boolean } = {}): Promise<Jogo[]> {
+  const caminho = `/api/ingestao/precos${queryDosJogos(filtro)}`;
+  return priceBookSchema.parse(await (direto ? api<unknown>(caminho) : apiPublica<unknown>(caminho, api)));
+}
+
+/**
+ * Junta a lista nova (refetch, talvez da borda, alguns segundos velha) com a que esta na tela (talvez ja com deltas do
+ * SSE): por selecao, fica o preco de VERSAO maior. Uma copia velha da CDN nunca desfaz uma odd mais nova.
+ */
+export function manterPrecoMaisNovo(antigo: Jogo[] | undefined, novo: Jogo[]): Jogo[] {
+  if (!antigo) return novo;
+  const vigente = new Map<string, Selecao>();
+  for (const j of antigo) for (const m of j.mercados) for (const s of m.selecoes) vigente.set(s.selecao, s);
+  return novo.map((j) => ({
+    ...j,
+    mercados: j.mercados.map((m) => ({
+      ...m,
+      selecoes: m.selecoes.map((s) => {
+        const atual = vigente.get(s.selecao);
+        return atual && atual.versao != null && (s.versao == null || atual.versao > s.versao) ? atual : s;
+      }),
+    })),
+  }));
 }
 
 /** Prefixo de TODAS as consultas de jogos: o tempo real e as invalidacoes pegam todas (book inteiro e filtradas). */
@@ -97,11 +123,14 @@ export function chaveJogosDe(filtro?: FiltroJogos) {
 export const INTERVALO_FALLBACK_MS = 30_000;
 
 /** `manterAnterior`: ao trocar de pagina, segura a lista anterior ate a nova chegar (sem piscar "Carregando"). */
-export function useJogos(filtro?: FiltroJogos, opcoes: { enabled?: boolean; manterAnterior?: boolean } = {}) {
+/** `direto`: sem borda (dados frescos da API; o bilhete). */
+export function useJogos(filtro?: FiltroJogos, opcoes: { enabled?: boolean; manterAnterior?: boolean; direto?: boolean } = {}) {
   const conectado = useTempoReal((s) => s.conectado);
   return useQuery({
     queryKey: chaveJogosDe(filtro),
-    queryFn: () => buscarJogos(filtro),
+    queryFn: () => buscarJogos(filtro, { direto: opcoes.direto }),
+    // Refetch (talvez da borda) nao desfaz preco mais novo ja aplicado pelo SSE.
+    structuralSharing: (antigo, novo) => replaceEqualDeep(antigo, manterPrecoMaisNovo(antigo as Jogo[] | undefined, novo as Jogo[])),
     enabled: opcoes.enabled ?? true,
     placeholderData: opcoes.manterAnterior ? keepPreviousData : undefined,
     // Com o SSE no ar, os deltas atualizam o cache; sem ele, polling como fallback.

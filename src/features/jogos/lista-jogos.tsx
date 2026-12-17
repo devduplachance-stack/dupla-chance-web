@@ -54,12 +54,12 @@ export function ListaJogos({
   if (isError) {
     const detalhe = error instanceof ApiError ? `${error.status}: ${error.message}` : error.message;
     return (
-      <div className="rounded-(--radius) border border-bad-line bg-card p-[14px] text-sm">
+      <div className="rounded-lg border border-bad-line bg-card p-4 text-sm">
         <p className="font-semibold text-bad-text">Não foi possível carregar os jogos.</p>
         <p className="mt-1 text-xs text-text-dim">{detalhe}</p>
         <button
           onClick={() => refetch()}
-          className="mt-3 rounded-[10px] border border-border bg-surface-2 px-[11px] py-1.5 text-xs font-semibold hover:border-text-faint"
+          className="mt-3 rounded-md border border-border bg-surface-2 px-3 py-1.5 text-xs font-semibold hover:border-text-faint"
         >
           Tentar de novo
         </button>
@@ -92,14 +92,14 @@ function GrupoDeLiga({ grupo, bloqueada }: { grupo: GrupoLiga; bloqueada: boolea
       data-grupo-liga={grupo.chave}
       data-esporte={grupo.esporte}
       tabIndex={-1}
-      className="scroll-mt-[72px] overflow-hidden rounded-(--radius) border border-line-soft bg-card outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      className="scroll-mt-[72px] overflow-hidden rounded-lg border border-line-soft bg-card outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
-      <header className="flex items-center gap-3 border-b border-line-soft px-[15px] py-[13px]">
+      <header className="flex items-center gap-3 border-b border-line-soft px-4 py-3">
         <EscudoLiga nome={grupo.liga} logoUrl={grupo.logoUrl} esporte={grupo.esporte} />
         <div className="min-w-0">
-          <h3 className="truncate text-[14.5px] leading-tight font-bold">{nome}</h3>
+          <h3 className="truncate text-destaque leading-tight font-bold">{nome}</h3>
           {grupo.pais && (
-            <p className="mt-px flex items-center gap-[5px] text-[11.5px] text-text-faint">
+            <p className="mt-px flex items-center gap-1.5 text-xs text-text-faint">
               <Bandeira pais={grupo.pais} />
               {grupo.pais}
             </p>
@@ -134,7 +134,7 @@ function TimeNoCartao({
 }) {
   return (
     <span className="flex min-w-0 items-center gap-2 py-px">
-      {comEscudo && <EscudoTime nome={nome} logoUrl={logoUrl} competicao={competicao} className="size-[22px] rounded-md text-[9px]" />}
+      {comEscudo && <EscudoTime nome={nome} logoUrl={logoUrl} competicao={competicao} contexto="lista" />}
       <span className="truncate text-sm font-semibold">{nome}</span>
     </span>
   );
@@ -151,13 +151,13 @@ function CartaoJogo({ jogo, bloqueada }: { jogo: Jogo; bloqueada: boolean }) {
   const comEscudo = !semEscudo(esporteDoJogo(jogo));
 
   return (
-    <li className="relative grid items-center gap-x-3.5 gap-y-2.5 border-b border-line-soft px-[15px] py-3 transition-colors last:border-b-0 hover:bg-surface-2 md:grid-cols-[150px_minmax(0,1fr)_auto]">
+    <li className="relative grid items-center gap-x-3.5 gap-y-2.5 border-b border-line-soft px-4 py-3 transition-colors last:border-b-0 hover:bg-surface-2 md:grid-cols-[150px_minmax(0,1fr)_auto]">
       {jogoAoVivo(jogo) ? (
         <p className="flex items-center">
           <SeloAoVivo />
         </p>
       ) : (
-        <p className="flex items-center gap-1.5 text-[11.5px] capitalize text-text-dim">
+        <p className="flex items-center gap-1.5 text-xs capitalize text-text-dim">
           <Clock aria-hidden size={13} strokeWidth={2} className="shrink-0" />
           {formatoData.format(new Date(jogo.inicio))}
         </p>
@@ -173,8 +173,8 @@ function CartaoJogo({ jogo, bloqueada }: { jogo: Jogo; bloqueada: boolean }) {
       </LinkLeve>
 
       {principal && (
-        <div className="relative z-10 flex items-stretch gap-[7px]">
-          <span className="mr-1 hidden max-w-[66px] self-center text-[10px] tracking-[0.05em] text-text-faint uppercase lg:block">
+        <div className="relative z-10 flex items-stretch gap-2">
+          <span className="mr-1 hidden max-w-[66px] self-center text-micro tracking-[0.05em] text-text-faint uppercase lg:block">
             {principal.nome}
           </span>
           {principal.selecoes.map((s) => (
@@ -191,7 +191,7 @@ function CartaoJogo({ jogo, bloqueada }: { jogo: Jogo; bloqueada: boolean }) {
         </div>
       )}
 
-      <div className="flex items-center justify-end gap-1.5 text-[11.5px] text-text-faint md:col-start-3">
+      <div className="flex items-center justify-end gap-1.5 text-xs text-text-faint md:col-start-3">
         <EstrelaFavorito tipo="jogo" id={jogo.jogo} rotulo={descricao} className="relative z-10" />
         {outros > 0 && (
           <span aria-hidden className="flex items-center gap-1">

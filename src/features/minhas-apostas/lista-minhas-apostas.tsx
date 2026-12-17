@@ -14,7 +14,7 @@ export function ListaMinhasApostas() {
 
   if (bilhetes.data.length === 0) {
     return (
-      <div className="rounded-(--radius) border border-dashed border-border px-4 py-11 text-center text-sm text-text-faint">
+      <div className="rounded-lg border border-dashed border-border px-4 py-11 text-center text-sm text-text-faint">
         <p>Você ainda não fez apostas.</p>
         <Link href="/jogos" className="mt-1 inline-flex min-h-10 items-center font-semibold text-amber-ink hover:underline underline-offset-4">
           Ver jogos
@@ -24,9 +24,9 @@ export function ListaMinhasApostas() {
   }
 
   return (
-    <ul className="space-y-[9px]">
+    <ul className="space-y-2">
       {maisRecentesPrimeiro(bilhetes.data).map((b) => (
-        <li key={b.id} className="cartao space-y-2.5 px-[14px] py-3 transition-colors hover:border-border">
+        <li key={b.id} className="cartao space-y-2.5 px-4 py-3 transition-colors hover:border-border">
           <ResumoBilhete bilhete={b} />
           <ListaSelecoes bilhete={b} />
         </li>

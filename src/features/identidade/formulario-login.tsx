@@ -65,13 +65,13 @@ export function FormularioLogin() {
     return (
       <CartaoFormulario titulo="Verificação em duas etapas">
         <form
-          className="space-y-[13px]"
+          className="space-y-3"
           onSubmit={(e) => {
             e.preventDefault();
             if (valido) enviar(true);
           }}
         >
-          <p className="text-[13px] text-text-dim">
+          <p className="text-corpo text-text-dim">
             {etapa.aviso}. Abra o app autenticador da conta <span className="text-foreground">{login.trim()}</span>.
           </p>
           <Campo
@@ -88,14 +88,14 @@ export function FormularioLogin() {
             aria-invalid={codigo !== "" && !valido}
             aria-describedby="dica-codigo"
           />
-          <p id="dica-codigo" className="text-[11px] text-text-faint">
+          <p id="dica-codigo" className="text-mini text-text-faint">
             {DICA_CODIGO_LOGIN}
           </p>
           {etapa.erro && <MensagemErro>{etapa.erro}</MensagemErro>}
           {entrar.isError && <MensagemErro>{entrar.error.message}</MensagemErro>}
           <BotaoEnviar disabled={!valido || entrar.isPending}>{entrar.isPending ? "Verificando…" : "Verificar"}</BotaoEnviar>
         </form>
-        <button type="button" onClick={voltar} className="mt-4 w-full text-center text-[13px] font-semibold text-text-dim hover:text-foreground">
+        <button type="button" onClick={voltar} className="mt-4 w-full text-center text-corpo font-semibold text-text-dim hover:text-foreground">
           Voltar
         </button>
       </CartaoFormulario>
@@ -105,7 +105,7 @@ export function FormularioLogin() {
   return (
     <CartaoFormulario titulo="Entrar">
       <form
-        className="space-y-[13px]"
+        className="space-y-3"
         onSubmit={(e) => {
           e.preventDefault();
           enviar(false);
@@ -123,7 +123,7 @@ export function FormularioLogin() {
         {entrar.isError && <MensagemErro>{entrar.error.message}</MensagemErro>}
         <BotaoEnviar disabled={entrar.isPending}>{entrar.isPending ? "Entrando…" : "Entrar"}</BotaoEnviar>
       </form>
-      <p className="mt-4 text-center text-[13px] text-text-dim">
+      <p className="mt-4 text-center text-corpo text-text-dim">
         Não tem conta?{" "}
         <Link href="/cadastro" className="font-semibold text-amber-ink hover:underline underline-offset-4">
           Cadastre-se

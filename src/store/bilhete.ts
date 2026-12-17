@@ -132,8 +132,25 @@ export type BilheteState = {
    * recusa e a tela mostra o motivo.
    */
   aplicarPreco: (selecao: string, odd: number | null, versao: number | null) => void;
+  /**
+   * Idempotencia do envio: a tentativa atual (assinatura do conteudo enviado + o requestId dela). O mesmo envio
+   * disparado de novo (duplo clique, retry de rede) reusa o id e o backend devolve o MESMO bilhete; conteudo novo
+   * (selecoes, odds, valor) = id novo. `limpar` (bilhete aceito) descarta a tentativa.
+   */
+  tentativa: { assinatura: string; requestId: string } | null;
+  /** O requestId do envio com esta assinatura: o da tentativa atual se o conteudo e o mesmo; senao um novo. */
+  requestIdPara: (assinatura: string, gerar?: () => string) => string;
   limpar: () => void;
 };
+
+/**
+ * Assinatura de um envio: tudo que vai no corpo da aposta, menos o proprio requestId. Mesma assinatura = mesma
+ * aposta (mesmo requestId); qualquer mudanca de conteudo = aposta nova.
+ */
+export function assinaturaEnvio(corpo: object): string {
+  const semId = Object.fromEntries(Object.entries(corpo).filter(([k]) => k !== "requestId"));
+  return JSON.stringify(semId);
+}
 
 /** Jogo em mais de uma perna (regra da casa: UMA perna por jogo; o bloco same-game conta como uma). */
 export type JogoRepetido = { jogo: string; descricaoJogo: string; quantidade: number };
@@ -157,7 +174,11 @@ export function mensagemJogoRepetido(r: JogoRepetido): string {
 }
 
 // Sem "tipo" no estado: Simples/Multipla deriva das pernas (tipoAutomatico).
-const estadoInicial = { selecoes: [] as SelecaoBilhete[], criarAposta: {} as Record<string, boolean> };
+const estadoInicial = {
+  selecoes: [] as SelecaoBilhete[],
+  criarAposta: {} as Record<string, boolean>,
+  tentativa: null as BilheteState["tentativa"],
+};
 
 // So o estado do bilhete; valor apostado e envio ficam na tela, e as regras de aceitacao no backend.
 export const useBilhete = create<BilheteState>()((set, get) => ({
@@ -219,6 +240,14 @@ export const useBilhete = create<BilheteState>()((set, get) => ({
     set((st) => ({
       selecoes: st.selecoes.map((s) => (s.selecao === selecao ? { ...semTurbinada(s), odd, versao: versao ?? s.versao } : semTurbinada(s))),
     }));
+  },
+
+  requestIdPara: (assinatura, gerar = () => crypto.randomUUID()) => {
+    const atual = get().tentativa;
+    if (atual?.assinatura === assinatura) return atual.requestId;
+    const requestId = gerar();
+    set({ tentativa: { assinatura, requestId } });
+    return requestId;
   },
 
   limpar: () => set({ ...estadoInicial }),

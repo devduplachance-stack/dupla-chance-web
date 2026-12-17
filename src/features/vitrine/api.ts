@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
+import { apiPublica } from "@/lib/api/borda";
 import { api } from "@/lib/api/client";
 import type { SelecaoBilhete } from "@/store/bilhete";
 
@@ -86,7 +87,7 @@ export function useEsportes() {
   return useQuery({
     queryKey: [...chaveVitrine, "esportes"],
     queryFn: async () => {
-      const lista = z.array(esporteSchema).parse(await api<unknown>("/api/vitrine/esportes"));
+      const lista = z.array(esporteSchema).parse(await apiPublica<unknown>("/api/vitrine/esportes", api));
       return Object.fromEntries(lista.map((e) => [e.esporte, e.quantidade])) as Record<string, number>;
     },
     staleTime: 60_000,
@@ -101,7 +102,7 @@ export function useEsportes() {
 export function useLanding(esporte: string) {
   return useQuery({
     queryKey: [...chaveVitrine, "esporte", esporte],
-    queryFn: async () => landingSchema.parse(await api<unknown>(`/api/vitrine/esporte/${encodeURIComponent(esporte)}`)),
+    queryFn: async () => landingSchema.parse(await apiPublica<unknown>(`/api/vitrine/esporte/${encodeURIComponent(esporte)}`, api)),
     refetchInterval: 60_000,
   });
 }
@@ -110,7 +111,7 @@ export function useLanding(esporte: string) {
 export function useLigas(esporte: string, enabled = true) {
   return useQuery({
     queryKey: [...chaveVitrine, "ligas", esporte],
-    queryFn: async () => z.array(ligaSchema).parse(await api<unknown>(`/api/vitrine/ligas?esporte=${encodeURIComponent(esporte)}`)),
+    queryFn: async () => z.array(ligaSchema).parse(await apiPublica<unknown>(`/api/vitrine/ligas?esporte=${encodeURIComponent(esporte)}`, api)),
     enabled,
     staleTime: 60_000,
   });
@@ -123,7 +124,7 @@ export function useBusca(termo: string) {
   const q = termo.trim();
   return useQuery({
     queryKey: [...chaveVitrine, "busca", q.toLowerCase()],
-    queryFn: async () => z.array(resultadoBuscaSchema).parse(await api<unknown>(`/api/vitrine/busca?q=${encodeURIComponent(q)}&limite=12`)),
+    queryFn: async () => z.array(resultadoBuscaSchema).parse(await apiPublica<unknown>(`/api/vitrine/busca?q=${encodeURIComponent(q)}&limite=12`, api)),
     enabled: q.length >= MINIMO_BUSCA,
     staleTime: 30_000,
     placeholderData: (anterior) => anterior,
@@ -139,7 +140,7 @@ export const chaveSugerida = (jogo: string) => ["vitrine", "sugerida", jogo] as 
 
 /** Aposta sugerida do jogo (204 = sem sugestao: null). */
 export async function buscarSugerida(jogo: string): Promise<OfertaTurbinada | null> {
-  const r = await api<unknown>(`/api/vitrine/jogos/${encodeURIComponent(jogo)}/sugerida`);
+  const r = await apiPublica<unknown>(`/api/vitrine/jogos/${encodeURIComponent(jogo)}/sugerida`, api);
   return r == null || r === "" ? null : ofertaTurbinadaSchema.parse(r);
 }
 

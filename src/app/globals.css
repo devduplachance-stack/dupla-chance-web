@@ -73,13 +73,29 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  /* Raios (design/TOKENS.md). Escala explicita em px; lg e o --radius da marca (14px). */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-3xl: 28px;
+  --radius-4xl: 32px;
+  /* Escala tipografica (design/TOKENS.md). Os passos da marca (micro/mini/corpo/destaque/display) so mudam
+     o tamanho e herdam a altura de linha, como os text-[Npx] que substituem; os do Tailwind (xs..4xl) ficam. */
+  --text-micro: 10px;
+  --text-mini: 11px;
+  --text-corpo: 13px;
+  --text-destaque: 15px;
+  --text-display: 40px;
+  /* Cores fixas da marca fora da paleta de tema. */
+  --color-orange-burnt: var(--orange-burnt);
+  --color-ink-on-white: var(--ink-on-white);
+  /* Sombras (design/TOKENS.md). */
+  --shadow-botao: var(--sombra-botao);
+  --shadow-painel: var(--sombra-painel);
+  --shadow-contorno: var(--sombra-contorno);
 }
 
 /* Paleta Dupla Chance (fonte da verdade: design/dc-v3.html). Escuro e o padrao (:root); o claro
@@ -161,6 +177,11 @@
 
   --sombra-botao: 0 10px 30px #0007;
   --sombra-painel: 0 20px 50px #0009;
+  --sombra-contorno: 0 0 0 1px #0005;
+
+  /* Fixos (iguais nos dois temas): fundo mais escuro do banner e texto escuro sobre botao branco. */
+  --orange-burnt: #9c2c07;
+  --ink-on-white: #222;
 }
 
 /* Tema claro: so os tokens que mudam. Acentos e os fixos (on-accent, *-hover) herdam do :root. */

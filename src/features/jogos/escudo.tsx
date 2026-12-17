@@ -5,6 +5,7 @@ import { IconeTenis } from "@/components/icones";
 import { urlDaApi } from "@/lib/api/url";
 import { type Esporte, monograma, semEscudo, slugDaLigaPorLogo } from "./agrupamento";
 import { brasaoGerado, fontesEscudoTime } from "./brasao";
+import { TAMANHO_ESCUDO, type ContextoEscudo } from "./tamanho-escudo";
 
 /**
  * Escudo de liga ou time (.crest / .lg do redesign): a imagem servida pela API (/api/escudos/{slug},
@@ -17,7 +18,7 @@ import { brasaoGerado, fontesEscudoTime } from "./brasao";
 export function Escudo({
   nome,
   logoUrl,
-  className = "size-[34px] rounded-[9px] text-xs text-amber-ink",
+  className = "size-[34px] rounded-md text-xs text-amber-ink",
   imgClassName = "size-[78%] object-contain",
 }: {
   nome: string | null;
@@ -65,14 +66,14 @@ export function EscudoTime({
   nome,
   logoUrl,
   competicao,
-  className,
+  contexto,
 }: {
   nome: string | null;
   logoUrl: string | null | undefined;
   /** sport_key da competicao: escolhe o pacote local de logos (logos-locais.ts). */
   competicao?: string | null;
-  /** Tamanho, raio e tamanho do texto das iniciais. */
-  className: string;
+  /** Onde aparece: define o tamanho (TAMANHO_ESCUDO: lista 24px, evento 44px, cupom 20px). */
+  contexto: ContextoEscudo;
 }) {
   const fontes = fontesEscudoTime(nome, logoUrl, competicao);
   // Guarda QUAIS urls falharam e QUAL carregou: com fontes novas (outro time/logo), recomeca sem efeito para resetar.
@@ -88,7 +89,7 @@ export function EscudoTime({
       aria-hidden
       data-brasao-gerado={comLogo ? undefined : ""}
       style={comLogo ? undefined : { backgroundColor: b.fundo, borderColor: b.borda }}
-      className={`relative grid shrink-0 place-items-center overflow-hidden border font-heading font-extrabold text-white italic ${comLogo ? "border-border bg-surface-3" : ""} ${className}`}
+      className={`relative grid shrink-0 place-items-center overflow-hidden font-heading leading-none font-extrabold text-white italic ${comLogo ? "bg-transparent" : "border"} ${TAMANHO_ESCUDO[contexto].classe}`}
     >
       <span className={comLogo ? "invisible" : undefined}>{b.iniciais}</span>
       {src && (
@@ -99,7 +100,7 @@ export function EscudoTime({
           alt=""
           loading="lazy"
           decoding="async"
-          className={`absolute inset-0 m-auto size-[78%] object-contain transition-opacity duration-150 ${comLogo ? "opacity-100" : "opacity-0"}`}
+          className={`absolute inset-0 size-full object-contain transition-opacity duration-150 ${comLogo ? "opacity-100" : "opacity-0"}`}
           onLoad={() => setCarregada(src)}
           onError={() => falhou(src)}
           // Carregou/falhou antes da hidratacao: o evento ja passou; confere ao montar.
@@ -145,8 +146,8 @@ export function EscudoLiga({
     <Escudo
       nome={nome}
       logoUrl={logoUrl}
-      className={`size-11 rounded-full text-[13px] text-primary ${escuro ? "bg-black!" : "bg-white!"}`}
-      imgClassName="size-full object-contain p-[7px]"
+      className={`size-11 rounded-full text-corpo text-primary ${escuro ? "bg-black!" : "bg-white!"}`}
+      imgClassName="size-full object-contain p-2"
     />
   );
 }

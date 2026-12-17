@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function ContaPage() {
   return (
-    <main className="mx-auto w-full max-w-xl flex-1 px-4 pt-[14px] pb-16">
+    <main className="mx-auto w-full max-w-xl flex-1 px-4 pt-4 pb-16">
       <TituloPagina icone={Wallet}>Minha conta</TituloPagina>
       <MinhaConta />
     </main>

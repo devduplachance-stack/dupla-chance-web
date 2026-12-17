@@ -8,19 +8,19 @@ const SLIDES = [
     titulo: "Viemos pra simplificar seu jogo",
     texto: "Jogos e odds de várias ligas num só lugar, sem complicação.",
     cta: "Ver jogos",
-    fundo: "linear-gradient(100deg,#E8430D,#F5581E 60%,#F9A03F)",
+    fundo: "linear-gradient(100deg,var(--orange-deep),var(--primary) 60%,var(--amber))",
   },
   {
     titulo: "Monte sua múltipla",
     texto: "Combine seleções de jogos diferentes no bilhete e veja o retorno possível na hora.",
     cta: "Montar bilhete",
-    fundo: "linear-gradient(100deg,#9c2c07,#E8430D 55%,#F5581E)",
+    fundo: "linear-gradient(100deg,var(--orange-burnt),var(--orange-deep) 55%,var(--primary))",
   },
   {
     titulo: "Rodada completa em cada liga",
     texto: "Resultado, dupla chance, ambas marcam e gols em cada partida, do Brasil e de fora.",
     cta: "Ver os jogos",
-    fundo: "linear-gradient(100deg,#F5581E,#F9A03F 65%,#FFC24B)",
+    fundo: "linear-gradient(100deg,var(--primary),var(--amber) 65%,var(--gold))",
   },
 ] as const;
 
@@ -41,8 +41,8 @@ export function Carrossel({ alvo }: { alvo: string }) {
   }, []);
 
   return (
-    <section aria-roledescription="carrossel" aria-label="Destaques" className="relative mb-2 overflow-hidden rounded-[20px]">
-      <span className="absolute top-3 right-4 z-10 rounded-full bg-black/35 px-2 py-0.5 text-[10px] font-semibold text-white/85">
+    <section aria-roledescription="carrossel" aria-label="Destaques" className="relative mb-2 overflow-hidden rounded-xl">
+      <span className="absolute top-3 right-4 z-10 rounded-full bg-black/35 px-2 py-0.5 text-micro font-semibold text-white/85">
         Ilustrativo
       </span>
       <div
@@ -53,18 +53,18 @@ export function Carrossel({ alvo }: { alvo: string }) {
           <div
             key={s.titulo}
             aria-hidden={i !== atual}
-            className="relative flex min-h-[150px] min-w-full flex-col justify-center px-7 py-[26px]"
+            className="relative flex min-h-[150px] min-w-full flex-col justify-center px-7 py-7"
             style={{ background: s.fundo }}
           >
             <span aria-hidden className="pointer-events-none absolute inset-0" style={{ background: TEXTURA }} />
-            <h2 className="relative mb-[7px] max-w-[18ch] font-heading text-[30px] leading-[0.92] font-extrabold text-white uppercase italic">
+            <h2 className="relative mb-2 max-w-[18ch] font-heading text-3xl leading-[0.92] font-extrabold text-white uppercase italic">
               {s.titulo}
             </h2>
-            <p className="relative mb-[14px] max-w-[44ch] font-medium text-white opacity-90">{s.texto}</p>
+            <p className="relative mb-4 max-w-[44ch] font-medium text-white opacity-90">{s.texto}</p>
             <a
               href={`#${alvo}`}
               tabIndex={i === atual ? 0 : -1}
-              className="relative self-start rounded-full bg-white px-5 py-2.5 text-[13.5px] font-bold text-[#222] hover:bg-white/90"
+              className="relative self-start rounded-full bg-white px-5 py-2.5 text-sm font-bold text-ink-on-white hover:bg-white/90"
             >
               {s.cta}
             </a>

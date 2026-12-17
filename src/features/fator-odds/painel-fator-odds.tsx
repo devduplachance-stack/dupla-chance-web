@@ -54,10 +54,10 @@ export function PainelFatorOdds() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-[14px] pb-16">
-      <div className="max-w-3xl space-y-[18px]">
+    <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-16">
+      <div className="max-w-3xl space-y-5">
         {/* Vigente */}
-        <section className="cartao px-[15px] py-[14px]">
+        <section className="cartao px-4 py-4">
           <h2 className="titulo-secao flex items-center gap-2">
             Fator de ajuste das odds
             <span className="pill pill-live font-sans not-italic normal-case">admin</span>
@@ -70,7 +70,7 @@ export function PainelFatorOdds() {
             <>
               <p className="mt-3 text-xs text-text-dim">Fator atual (aplicado a todas as odds oferecidas)</p>
               <p
-                className={`mt-1 font-heading text-[34px] leading-none font-extrabold tabular-nums ${corDoFator(atual)}`}
+                className={`mt-1 font-heading text-4xl leading-none font-extrabold tabular-nums ${corDoFator(atual)}`}
               >
                 {formatarFator(atual)}
               </p>
@@ -101,7 +101,7 @@ export function PainelFatorOdds() {
         </section>
 
         {/* Alterar */}
-        <section className="cartao px-[15px] py-[14px]">
+        <section className="cartao px-4 py-4">
           <h2 className="titulo-secao">Alterar</h2>
 
           <p className="mt-3 text-xs text-text-dim">Atalhos</p>

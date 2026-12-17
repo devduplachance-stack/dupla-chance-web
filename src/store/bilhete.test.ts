@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { montarAposta } from "@/features/bilhete/api";
 import {
+  assinaturaEnvio,
   jogosRepetidos,
   mensagemJogoRepetido,
   oddTotalDasPernas,
@@ -294,5 +296,45 @@ describe("bilhete de pernas (simples + blocos same-game)", () => {
       expect(turbinadaDoBilhete(bilhete().selecoes)).toBeNull();
       expect(bilhete().selecoes.every((s) => s.sameGame)).toBe(true);
     });
+  });
+});
+
+describe("idempotencia do envio (requestId por tentativa)", () => {
+  beforeEach(() => bilhete().limpar());
+  let n = 0;
+  const gerar = () => `id-${++n}`;
+  const envio = (valor = 10) =>
+    assinaturaEnvio(montarAposta({ clienteId: "c-1", selecoes: bilhete().selecoes, valor, requestId: "", oddsBlocos: new Map() }));
+
+  it("dois envios do mesmo bilhete usam o mesmo requestId (o backend devolve o mesmo bilhete)", () => {
+    bilhete().adicionar(flaCasa);
+    bilhete().adicionar(palFora);
+    const primeiro = bilhete().requestIdPara(envio(), gerar);
+    const segundo = bilhete().requestIdPara(envio(), gerar);
+    expect(segundo).toBe(primeiro);
+  });
+
+  it("mudar uma selecao, a odd ou o valor gera id novo", () => {
+    bilhete().adicionar(flaCasa);
+    const a = bilhete().requestIdPara(envio(), gerar);
+    bilhete().adicionar(flaEmpate); // troca a selecao do mesmo mercado
+    const b = bilhete().requestIdPara(envio(), gerar);
+    expect(b).not.toBe(a);
+    const c = bilhete().requestIdPara(envio(25), gerar);
+    expect(c).not.toBe(b);
+    bilhete().aplicarPreco(flaEmpate.selecao, 3.5, 2);
+    expect(bilhete().requestIdPara(envio(25), gerar)).not.toBe(c);
+  });
+
+  it("o bilhete aceito (limpar) descarta a tentativa: a proxima aposta igual e outra aposta", () => {
+    bilhete().adicionar(flaCasa);
+    const a = bilhete().requestIdPara(envio(), gerar);
+    bilhete().limpar();
+    bilhete().adicionar(flaCasa);
+    expect(bilhete().requestIdPara(envio(), gerar)).not.toBe(a);
+  });
+
+  it("a assinatura ignora o proprio requestId", () => {
+    expect(assinaturaEnvio({ valor: 10, requestId: "a" })).toBe(assinaturaEnvio({ valor: 10, requestId: "b" }));
   });
 });

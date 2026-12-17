@@ -21,7 +21,7 @@ export function PainelSeguranca() {
 
   if (card === "carregando") {
     return (
-      <section aria-busy="true" className="cartao px-[15px] py-6 text-sm text-text-dim">
+      <section aria-busy="true" className="cartao px-4 py-6 text-sm text-text-dim">
         Carregando…
       </section>
     );

@@ -22,7 +22,7 @@ export function PaginaLegal({
 }) {
   return (
     <main data-sem-portao className="mx-auto w-full max-w-[760px] px-4 pt-6 pb-20">
-      <Link href="/" className="mb-3 inline-flex min-h-10 items-center gap-1.5 text-[13px] font-semibold text-text-dim hover:text-foreground">
+      <Link href="/" className="mb-3 inline-flex min-h-10 items-center gap-1.5 text-corpo font-semibold text-text-dim hover:text-foreground">
         <ArrowLeft aria-hidden size={16} strokeWidth={TRACO_ICONE} />
         Voltar ao início
       </Link>
@@ -37,7 +37,7 @@ export function PaginaLegal({
         operação real.
       </p>
 
-      <div className="mt-6 space-y-6 text-[14px] leading-relaxed text-text-dim [&_h2]:titulo-secao [&_h2]:mb-2 [&_h2]:text-foreground [&_li]:ml-5 [&_li]:list-disc [&_ul]:space-y-1">
+      <div className="mt-6 space-y-6 text-sm leading-relaxed text-text-dim [&_h2]:titulo-secao [&_h2]:mb-2 [&_h2]:text-foreground [&_li]:ml-5 [&_li]:list-disc [&_ul]:space-y-1">
         {children}
       </div>
     </main>

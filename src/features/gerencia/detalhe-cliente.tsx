@@ -17,7 +17,7 @@ import { EstadoContaGerencia } from "./estado-conta";
 export function DetalheCliente({ cliente }: { cliente: ClienteResposta }) {
   return (
     <div className="space-y-3">
-      <section className="cartao px-[15px] py-[14px]">
+      <section className="cartao px-4 py-4">
         <h2 className="titulo-secao">{cliente.nome}</h2>
         <p className="mt-1 text-xs text-text-dim">
           {cliente.email} · CPF {mascararCpf(cliente.cpf)} · cadastro em {formatarDataHora(cliente.cadastradoEm)}
@@ -41,15 +41,15 @@ function SaldoECredito({ clienteId }: { clienteId: string }) {
 
   return (
     <section className="cartao">
-      <div className="px-[15px] py-[14px]">
+      <div className="px-4 py-4">
         <p className="text-xs text-text-dim">Saldo disponível</p>
-        <p className="mt-1.5 font-heading text-[25px] leading-none font-extrabold tabular-nums">
+        <p className="mt-1.5 font-heading text-2xl leading-none font-extrabold tabular-nums">
           {saldo.isPending ? "…" : saldo.isError ? "–" : formatoReais.format(saldo.data.saldo)}
         </p>
         {saldo.isError && <p className="mt-1 text-xs text-destructive">{saldo.error.message}</p>}
       </div>
       <form
-        className="flex flex-wrap items-center gap-2 border-t border-line-soft px-[15px] py-3"
+        className="flex flex-wrap items-center gap-2 border-t border-line-soft px-4 py-3"
         onSubmit={(e) => {
           e.preventDefault();
           // Uma chave por envio: a API ignora a mesma liberacao repetida.
@@ -63,7 +63,7 @@ function SaldoECredito({ clienteId }: { clienteId: string }) {
             value={valor}
             onChange={(e) => setValor(e.target.value)}
             aria-label="Valor do crédito"
-            className="campo w-28 py-[7px] text-right font-bold tabular-nums"
+            className="campo w-28 py-2 text-right font-bold tabular-nums"
           />
         </label>
         <button
@@ -75,7 +75,7 @@ function SaldoECredito({ clienteId }: { clienteId: string }) {
         </button>
         {liberar.isSuccess && <span className="pill pill-ok">Crédito liberado</span>}
       </form>
-      {liberar.isError && <p className="px-[15px] pb-3 text-xs text-destructive">{liberar.error.message}</p>}
+      {liberar.isError && <p className="px-4 pb-3 text-xs text-destructive">{liberar.error.message}</p>}
     </section>
   );
 }
@@ -86,11 +86,11 @@ function BilhetesDoCliente({ clienteId }: { clienteId: string }) {
 
   return (
     <section className="cartao">
-      <h2 className="titulo-secao px-[15px] pt-[14px] pb-2.5">Bilhetes</h2>
-      {bilhetes.isPending && <p className="px-[15px] pb-[14px] text-sm text-text-dim">Carregando…</p>}
-      {bilhetes.isError && <p className="px-[15px] pb-[14px] text-sm text-destructive">{bilhetes.error.message}</p>}
+      <h2 className="titulo-secao px-4 pt-4 pb-2.5">Bilhetes</h2>
+      {bilhetes.isPending && <p className="px-4 pb-4 text-sm text-text-dim">Carregando…</p>}
+      {bilhetes.isError && <p className="px-4 pb-4 text-sm text-destructive">{bilhetes.error.message}</p>}
       {bilhetes.data && doCliente.length === 0 && (
-        <p className="px-[15px] pb-[14px] text-sm text-text-faint">Este cliente ainda não apostou.</p>
+        <p className="px-4 pb-4 text-sm text-text-faint">Este cliente ainda não apostou.</p>
       )}
       <ul className="divide-y divide-line-soft border-t border-line-soft">
         {doCliente.map((b) => (
@@ -105,7 +105,7 @@ function ItemBilhete({ bilhete }: { bilhete: BilheteResposta }) {
   const [liquidando, setLiquidando] = useState(false);
 
   return (
-    <li className="space-y-2.5 px-[15px] py-3 text-sm">
+    <li className="space-y-2.5 px-4 py-3 text-sm">
       <ResumoBilhete bilhete={bilhete} />
 
       {liquidando ? (
@@ -147,7 +147,7 @@ function FormularioLiquidacao({ bilhete, onFechar }: { bilhete: BilheteResposta;
 
   return (
     <form
-      className="space-y-2.5 rounded-[11px] border border-line-soft bg-surface-2 p-3"
+      className="space-y-2.5 rounded-md border border-line-soft bg-surface-2 p-3"
       onSubmit={(e) => {
         e.preventDefault();
         if (corpo) liquidar.mutate({ bilheteId: bilhete.id, clienteId: bilhete.clienteId, corpo }, { onSuccess: onFechar });
@@ -159,7 +159,7 @@ function FormularioLiquidacao({ bilhete, onFechar }: { bilhete: BilheteResposta;
           <span className="text-text-dim">
             <SelecaoLegivel selecao={s} />
             {s.aguardandoManual && (
-              <span className={`pill ${resultadoDaSelecao(null, true)?.cor} ml-1.5 px-[7px] py-px text-[10.5px]`}>
+              <span className={`pill ${resultadoDaSelecao(null, true)?.cor} ml-1.5 px-2 py-px text-mini`}>
                 {resultadoDaSelecao(null, true)?.rotulo}
               </span>
             )}

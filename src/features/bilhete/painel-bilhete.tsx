@@ -3,7 +3,7 @@
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Trash2, X } from "lucide-react";
 import { chaveBilhetes } from "@/features/bilhetes/api";
 import { chaveConta, chaveExtrato, chaveSaldo, useConta } from "@/features/conta/api";
@@ -16,6 +16,7 @@ import { buscarJogos, chaveJogosDe, precosPorSelecao, useJogos } from "@/feature
 import { classeRealce, classeRealceTexto, useRealceOdd } from "@/features/jogos/realce-odd";
 import { formatoOdd, formatoReais } from "@/lib/formatos";
 import {
+  assinaturaEnvio,
   jogosRepetidos,
   mensagemJogoRepetido,
   oddTotalDasPernas,
@@ -44,7 +45,8 @@ type Aviso =
  * total aqui e so exibicao: a casa re-cota tudo no aceite. Quem posiciona, abre e fecha e o BilheteFlutuante.
  */
 export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; /** Sem: bilhete ancorado (sem fechar). */ onFechar?: () => void }) {
-  const { selecoes, remover, limpar, atualizarOdds } = useBilhete();
+  const { selecoes, remover, limpar, atualizarOdds, requestIdPara } = useBilhete();
+  const enviando = useRef(false);
   // O cliente da aposta e o do token. O backend ainda le clienteId do corpo, entao vai la tambem.
   const clienteId = useAuth((s) => s.usuario?.clientId ?? null);
   // Visitante (vitrine publica): monta o bilhete a vontade; para apostar, entra.
@@ -64,7 +66,8 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; /** Se
   // So os jogos do bilhete (nao o book inteiro): a mesma consulta serve o "odd mudou" abaixo.
   const idsJogos = [...new Set(selecoes.map((s) => s.jogo))].sort();
   const filtroJogos = { jogo: idsJogos };
-  const jogos = useJogos(filtroJogos, { enabled: idsJogos.length > 0 }).data;
+  // Direto na API (sem borda): o bilhete precisa do preco vigente.
+  const jogos = useJogos(filtroJogos, { enabled: idsJogos.length > 0, direto: true }).data;
   const blocos = pernas.filter((p): p is Extract<Perna, { tipo: "sameGame" }> => p.tipo === "sameGame");
   // Odd Turbinada: o bilhete e exatamente o bloco dela e a odd e a da oferta (sem re-cotar).
   const oferta = turbinadaDoBilhete(selecoes) !== null ? (selecoes[0]?.turbinada ?? null) : null;
@@ -95,10 +98,14 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; /** Se
   const podeApostar = clienteId !== null && quantidadeOk && !cotando && valorValido && !apostar.isPending;
 
   async function enviar() {
-    if (!clienteId) return;
+    // Trava sincrona: um duplo clique chega antes de o isPending re-renderizar o botao desabilitado.
+    if (!clienteId || enviando.current) return;
+    enviando.current = true;
     setAviso(null);
     const oddsVistas = new Map([...oddsBlocos].filter((e): e is [string, number] => e[1] !== null));
-    const req = montarAposta({ clienteId, selecoes, valor: valorNumero, requestId: crypto.randomUUID(), oddsBlocos: oddsVistas });
+    const corpo = montarAposta({ clienteId, selecoes, valor: valorNumero, requestId: "", oddsBlocos: oddsVistas });
+    // Idempotencia: o mesmo conteudo reusa o requestId da tentativa (o backend devolve o mesmo bilhete, nao cria outro).
+    const req = { ...corpo, requestId: requestIdPara(assinaturaEnvio(corpo)) };
 
     try {
       const resultado = await apostar.mutateAsync(req);
@@ -125,21 +132,24 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; /** Se
       if (motivo === "odd mudou") {
         // Busca o book de novo, para a lista mostrar o preco novo, e atualiza o bilhete com ele.
         // Os blocos same-game sao re-cotados (a odd combinada nova aparece no bilhete).
-        const jogos = await queryClient.fetchQuery({ queryKey: chaveJogosDe(filtroJogos), queryFn: () => buscarJogos(filtroJogos), staleTime: 0 });
+        const jogos = await queryClient.fetchQuery({ queryKey: chaveJogosDe(filtroJogos), queryFn: () => buscarJogos(filtroJogos, { direto: true }), staleTime: 0 });
         await queryClient.invalidateQueries({ queryKey: chaveCriarAposta });
         setAviso({ tipo: "recusada", motivo, oddsAlteradas: atualizarOdds(precosPorSelecao(jogos)) });
         return;
       }
       setAviso({ tipo: "recusada", motivo });
     } catch (e) {
+      // Erro de rede/servidor: a tentativa fica guardada; reenviar o mesmo bilhete reusa o requestId (sem duplicar).
       setAviso({ tipo: "erro", mensagem: e instanceof Error ? e.message : String(e) });
+    } finally {
+      enviando.current = false;
     }
   }
 
   const cabecalho = (
-    <div className="flex shrink-0 items-center gap-2.5 border-b border-line-soft px-[15px] py-[13px]">
-      <h2 id={idTitulo} className="titulo-secao text-[17px]">
-        Bilhete <span className="font-sans text-[15px] font-bold not-italic text-text-dim tabular-nums">({selecoes.length})</span>
+    <div className="flex shrink-0 items-center gap-2.5 border-b border-line-soft px-4 py-3">
+      <h2 id={idTitulo} className="titulo-secao text-lg">
+        Bilhete <span className="font-sans text-destaque font-bold not-italic text-text-dim tabular-nums">({selecoes.length})</span>
       </h2>
       {selecoes.length > 0 && !bloqueada && (
         <button
@@ -168,7 +178,7 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; /** Se
     return (
       <>
         {cabecalho}
-        <div className="p-[15px]">
+        <div className="p-4">
           <AvisoContaBloqueada desde={conta.data?.bloqueio?.em} />
         </div>
       </>
@@ -181,15 +191,15 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; /** Se
 
       {selecoes.length === 0 ? (
         // Logo depois de uma aposta aceita o bilhete esta vazio, mas a confirmacao (aviso) e o que importa.
-        aviso === null && <p className="px-5 py-[30px] text-center text-[13px] text-text-faint">Clique numa odd para montar seu bilhete.</p>
+        aviso === null && <p className="px-5 py-8 text-center text-corpo text-text-faint">Clique numa odd para montar seu bilhete.</p>
       ) : (
         // .legs: so a lista rola; cabecalho e rodape ficam fixos no painel. Agrupada por jogo.
-        <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-[15px] py-1.5">
+        <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-1.5">
           {agruparPorJogo(pernas).map(({ jogo, descricaoJogo, pernas: doJogo }) => (
-            <li key={jogo} className="border-b border-line-soft py-[11px] last:border-b-0">
-              <p className="truncate text-[11.5px] font-semibold text-text-faint">{descricaoJogo}</p>
+            <li key={jogo} className="border-b border-line-soft py-3 last:border-b-0">
+              <p className="truncate text-xs font-semibold text-text-faint">{descricaoJogo}</p>
               {jogosComRepeticao.has(jogo) && (
-                <p className="mt-0.5 text-[11px] font-semibold text-destructive">Este jogo está em mais de uma perna</p>
+                <p className="mt-0.5 text-mini font-semibold text-destructive">Este jogo está em mais de uma perna</p>
               )}
               {doJogo.map((p) =>
                 p.tipo === "simples" ? (
@@ -213,7 +223,7 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; /** Se
       )}
 
       {selecoes.length > 0 && (
-        <div className="shrink-0 space-y-2.5 border-t border-line-soft px-[15px] py-[13px] text-[13px]">
+        <div className="shrink-0 space-y-2.5 border-t border-line-soft px-4 py-3 text-corpo">
           <div className="flex justify-between">
             <span className="text-text-dim">
               {tipo === "Multipla" ? "Múltipla" : "Simples"} · {pernas.length} {pernas.length === 1 ? "perna" : "pernas"}
@@ -222,13 +232,13 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; /** Se
               {oddTotal !== null ? <>Odd total {formatoOdd.format(oddTotal)}</> : <span className="font-normal text-text-faint">Cotando…</span>}
             </span>
           </div>
-          <label className="flex items-center gap-2.5 rounded-[10px] border border-border bg-surface-2 px-3 py-2.5 focus-within:border-primary">
-            <span className="text-[11px] tracking-[0.05em] text-text-faint uppercase">Valor da aposta (R$)</span>
+          <label className="flex items-center gap-2.5 rounded-md border border-border bg-surface-2 px-3 py-2.5 focus-within:border-primary">
+            <span className="text-mini tracking-[0.05em] text-text-faint uppercase">Valor da aposta (R$)</span>
             <input
               inputMode="decimal"
               value={valor}
               onChange={(e) => setValor(e.target.value)}
-              className="ml-auto w-24 min-w-0 bg-transparent text-right text-[15px] font-bold tabular-nums outline-none"
+              className="ml-auto w-24 min-w-0 bg-transparent text-right text-destaque font-bold tabular-nums outline-none"
             />
           </label>
           {valorValido && quantidadeOk && oddTotal !== null && (
@@ -238,10 +248,10 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; /** Se
             </div>
           )}
           {logado && clienteId === null && (
-            <p className="text-[11px] text-text-faint">Só clientes apostam: entre com uma conta de cliente.</p>
+            <p className="text-mini text-text-faint">Só clientes apostam: entre com uma conta de cliente.</p>
           )}
           {repetidos.map((r) => (
-            <p key={r.jogo} role="alert" className="text-[11.5px] font-semibold text-destructive">
+            <p key={r.jogo} role="alert" className="text-xs font-semibold text-destructive">
               {mensagemJogoRepetido(r)}
             </p>
           ))}
@@ -249,7 +259,7 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; /** Se
           {!logado ? (
             <Link
               href={loginComRetorno(pathname)}
-              className="block w-full rounded-[11px] bg-primary p-[13px] text-center text-[15px] font-bold text-primary-foreground transition-colors hover:bg-orange-deep"
+              className="block w-full rounded-md bg-primary p-3 text-center text-destaque font-bold text-primary-foreground transition-colors hover:bg-orange-deep"
             >
               Entrar para apostar
             </Link>
@@ -257,7 +267,7 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; /** Se
             <button
               onClick={enviar}
               disabled={!podeApostar}
-              className="w-full rounded-[11px] bg-primary p-[13px] text-[15px] font-bold text-primary-foreground transition-colors hover:bg-orange-deep disabled:cursor-not-allowed disabled:bg-surface-3 disabled:text-text-faint"
+              className="w-full rounded-md bg-primary p-3 text-destaque font-bold text-primary-foreground transition-colors hover:bg-orange-deep disabled:cursor-not-allowed disabled:bg-surface-3 disabled:text-text-faint"
             >
               {apostar.isPending ? "Enviando…" : "Apostar"}
             </button>
@@ -266,7 +276,7 @@ export function PainelBilhete({ idTitulo, onFechar }: { idTitulo: string; /** Se
       )}
 
       {aviso?.tipo === "bloqueada" ? (
-        <div className="shrink-0 px-[15px] pb-[15px]">
+        <div className="shrink-0 px-4 pb-4">
           <AvisoContaBloqueada desde={conta.data?.bloqueio?.em} />
         </div>
       ) : (
@@ -304,11 +314,11 @@ function PernaSimples({ s, onRemover }: { s: SelecaoBilhete; onRemover: (selecao
   return (
     <div className="mt-1.5">
       <div className="flex items-start gap-2">
-        <p className="min-w-0 text-[13.5px] font-semibold">{s.rotulo}</p>
+        <p className="min-w-0 text-sm font-semibold">{s.rotulo}</p>
         <BotaoRemover s={s} onRemover={onRemover} />
       </div>
       <div className="mt-0.5 flex items-center gap-2">
-        <span className="min-w-0 truncate text-[11.5px] text-text-dim">{s.nomeMercado}</span>
+        <span className="min-w-0 truncate text-xs text-text-dim">{s.nomeMercado}</span>
         <OddDoBilhete odd={s.odd} />
       </div>
     </div>
@@ -336,15 +346,15 @@ function PernaSameGame({
 }) {
   const ingenuo = produtoIngenuo(perna.selecoes);
   return (
-    <div className="mt-1.5 rounded-[10px] border border-line-soft bg-surface-2 px-2.5 py-2">
-      <p className="text-[11px] font-bold tracking-[0.05em] text-amber-ink uppercase">
+    <div className="mt-1.5 rounded-md border border-line-soft bg-surface-2 px-2.5 py-2">
+      <p className="text-mini font-bold tracking-[0.05em] text-amber-ink uppercase">
         {oferta ? "Odd turbinada" : "Criar aposta"}
       </p>
       <ul className="mt-1 space-y-1">
         {perna.selecoes.map((s) => (
           <li key={s.selecao} className="flex items-start gap-2">
-            <span className="min-w-0 text-[13px]">
-              <b className="font-semibold">{s.rotulo}</b> <span className="text-[11.5px] text-text-dim">· {s.nomeMercado}</span>
+            <span className="min-w-0 text-corpo">
+              <b className="font-semibold">{s.rotulo}</b> <span className="text-xs text-text-dim">· {s.nomeMercado}</span>
             </span>
             <BotaoRemover s={s} onRemover={onRemover} />
           </li>
@@ -352,7 +362,7 @@ function PernaSameGame({
       </ul>
       <div className="mt-1.5 flex items-baseline justify-end gap-2 border-t border-line-soft pt-1.5" aria-live="polite">
         {motivo ? (
-          <span className="text-[11.5px] font-semibold text-destructive">{motivo}</span>
+          <span className="text-xs font-semibold text-destructive">{motivo}</span>
         ) : odd !== null ? (
           <>
             {oferta ? (
@@ -373,9 +383,9 @@ function PernaSameGame({
             </span>
           </>
         ) : erro ? (
-          <span className="text-[11.5px] text-destructive">Não foi possível cotar.</span>
+          <span className="text-xs text-destructive">Não foi possível cotar.</span>
         ) : (
-          <span className="text-[11.5px] text-text-faint">Cotando…</span>
+          <span className="text-xs text-text-faint">Cotando…</span>
         )}
       </div>
     </div>
@@ -391,7 +401,7 @@ function AvisoAposta({ aviso, onFechar }: { aviso: Exclude<Aviso, { tipo: "bloqu
         : "border-bad-line text-bad-text";
 
   return (
-    <div role="status" className={`mx-[15px] mb-[15px] shrink-0 rounded-[10px] border bg-surface-2 px-3 py-2.5 text-xs ${estilo}`}>
+    <div role="status" className={`mx-4 mb-4 shrink-0 rounded-md border bg-surface-2 px-3 py-2.5 text-xs ${estilo}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 space-y-1">
           {aviso.tipo === "aceita" && <ApostaAceita resultado={aviso.resultado} />}

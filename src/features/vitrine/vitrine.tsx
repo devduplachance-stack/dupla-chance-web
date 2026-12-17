@@ -57,18 +57,18 @@ export function Vitrine({ esporte = "futebol" }: { esporte?: Esporte }) {
     <main className="grid w-full flex-1 lg:grid-cols-[68px_minmax(0,1fr)] xl:grid-cols-[230px_minmax(0,1fr)]">
       <MenuEsportes contagens={contagens} atual={esporte} />
 
-      <div className="min-w-0 px-4 pt-[14px] pb-28 lg:px-[18px]">
+      <div className="min-w-0 px-4 pt-4 pb-28 lg:px-5">
         <h1 className="sr-only">Dupla Chance: {nome}, jogos e odds por liga</h1>
         <FaixaEsportes contagens={contagens} atual={esporte} />
         {esporte === "futebol" && <Carrossel alvo={ID_DESTAQUE} />}
 
         {landing.isError && (
-          <div className="mt-[22px] rounded-(--radius) border border-bad-line bg-card p-[14px] text-sm">
+          <div className="mt-6 rounded-lg border border-bad-line bg-card p-4 text-sm">
             <p className="font-semibold text-bad-text">Não foi possível carregar {nome.toLowerCase()}.</p>
             <button
               type="button"
               onClick={() => landing.refetch()}
-              className="mt-3 rounded-[10px] border border-border bg-surface-2 px-[11px] py-1.5 text-xs font-semibold hover:border-text-faint"
+              className="mt-3 rounded-md border border-border bg-surface-2 px-3 py-1.5 text-xs font-semibold hover:border-text-faint"
             >
               Tentar de novo
             </button>
@@ -76,7 +76,7 @@ export function Vitrine({ esporte = "futebol" }: { esporte?: Esporte }) {
         )}
 
         {semJogos ? (
-          <p className="mt-[22px] rounded-(--radius) border border-dashed border-line-soft px-[14px] py-11 text-center text-sm text-text-faint">
+          <p className="mt-6 rounded-lg border border-dashed border-line-soft px-4 py-11 text-center text-sm text-text-faint">
             <span className="font-semibold text-text-dim">{nome}: em breve.</span> Ainda não temos jogos deste esporte.
           </p>
         ) : (
@@ -129,7 +129,7 @@ export function Vitrine({ esporte = "futebol" }: { esporte?: Esporte }) {
 
 function AvisoAoVivo({ aoVivo }: { aoVivo: number }) {
   return (
-    <p className="mt-[22px] flex items-center gap-2.5 rounded-(--radius) border border-dashed border-line-soft px-[14px] py-2.5 text-[12.5px] text-text-faint">
+    <p className="mt-6 flex items-center gap-2.5 rounded-lg border border-dashed border-line-soft px-4 py-2.5 text-corpo text-text-faint">
       {aoVivo > 0 ? (
         <>
           <span aria-hidden className="size-[7px] shrink-0 animate-pulse rounded-full bg-bad-fg" />
@@ -185,18 +185,18 @@ function TodasAsLigas({ esporte }: { esporte: Esporte }) {
         <li key={l.id}>
           <LinkLeve
             href={hrefLiga(l.id)}
-            className="flex min-h-12 items-center gap-3 rounded-(--radius) border border-line-soft bg-card px-3 py-2 transition-colors hover:border-text-faint hover:bg-surface-2"
+            className="flex min-h-12 items-center gap-3 rounded-lg border border-line-soft bg-card px-3 py-2 transition-colors hover:border-text-faint hover:bg-surface-2"
           >
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13.5px] font-semibold">{l.nome}</span>
+              <span className="block truncate text-sm font-semibold">{l.nome}</span>
               {l.pais && (
-                <span className="mt-px flex items-center gap-[5px] text-[11.5px] text-text-faint">
+                <span className="mt-px flex items-center gap-1.5 text-xs text-text-faint">
                   <Bandeira pais={l.pais} />
                   {l.pais}
                 </span>
               )}
             </span>
-            <span className="rounded-full bg-surface-2 px-[7px] py-px text-[10.5px] font-semibold text-text-faint tabular-nums">{l.quantidade}</span>
+            <span className="rounded-full bg-surface-2 px-2 py-px text-mini font-semibold text-text-faint tabular-nums">{l.quantidade}</span>
             <ChevronRight aria-hidden size={16} className="shrink-0 text-text-faint" />
           </LinkLeve>
         </li>
@@ -210,7 +210,7 @@ const FAIXA = "flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar
 
 function TituloSecao({ id, icone: Icone, children }: { id?: string; icone: LucideIcon; children: ReactNode }) {
   return (
-    <h2 id={id} className="titulo-secao mx-0.5 mt-[22px] mb-[11px] flex scroll-mt-[72px] flex-wrap items-center gap-x-[9px] gap-y-0.5">
+    <h2 id={id} className="titulo-secao mx-0.5 mt-6 mb-3 flex scroll-mt-[72px] flex-wrap items-center gap-x-2 gap-y-0.5">
       {/* .secth .ic do redesign: icone de linha laranja */}
       <Icone aria-hidden size={TAMANHO_ICONE} strokeWidth={TRACO_ICONE} className="shrink-0 text-primary" />
       {children}
@@ -225,10 +225,10 @@ function CartaoLiga({ liga }: { liga: LigaDoCatalogo }) {
       href={hrefLiga(liga.id)}
       title={`Ver os jogos de ${liga.nome}`}
       // Caixa FIXA (largura e altura): nome longo quebra em ate 2 linhas e trunca dentro dela; nenhum card mais largo.
-      className="flex h-[108px] w-[104px] flex-col items-center gap-2 overflow-hidden rounded-(--radius) border border-line-soft bg-card px-2 pt-3 pb-2.5 transition-colors hover:border-text-faint hover:bg-surface-2"
+      className="flex h-[108px] w-[104px] flex-col items-center gap-2 overflow-hidden rounded-lg border border-line-soft bg-card px-2 pt-3 pb-2.5 transition-colors hover:border-text-faint hover:bg-surface-2"
     >
       <EscudoLiga nome={liga.nome} logoUrl={liga.logoUrl} esporte={esporteDoJogo({ esporte: liga.esporte })} />
-      <span className="line-clamp-2 w-full min-w-0 text-center text-[12px] leading-tight font-semibold break-words">{liga.nome}</span>
+      <span className="line-clamp-2 w-full min-w-0 text-center text-xs leading-tight font-semibold break-words">{liga.nome}</span>
     </LinkLeve>
   );
 }
@@ -243,23 +243,23 @@ function CartaoTurbinada({ oferta, bloqueada }: { oferta: OfertaTurbinada; bloqu
   const adicionarTurbinada = useBilhete((s) => s.adicionarTurbinada);
 
   return (
-    <div className="relative flex w-[280px] shrink-0 flex-col overflow-hidden rounded-(--radius) border border-gold bg-linear-160 from-surface-2 to-card p-[14px]">
-      <span className="absolute top-0 right-0 inline-flex items-center gap-1 rounded-bl-[10px] bg-gold px-2.5 py-[3px] text-[11px] font-extrabold tracking-[0.03em] text-on-accent">
+    <div className="relative flex w-[280px] shrink-0 flex-col overflow-hidden rounded-lg border border-gold bg-linear-160 from-surface-2 to-card p-4">
+      <span className="absolute top-0 right-0 inline-flex items-center gap-1 rounded-bl-md bg-gold px-2.5 py-1 text-mini font-extrabold tracking-[0.03em] text-on-accent">
         <Zap aria-hidden size={12} strokeWidth={2.5} />
         TURBINADA
       </span>
-      <p className="mb-1.5 truncate pr-24 text-[12.5px] font-bold">{oferta.titulo}</p>
+      <p className="mb-1.5 truncate pr-24 text-corpo font-bold">{oferta.titulo}</p>
       <ul className="mb-1">
         {oferta.pernas.map((p) => (
-          <li key={p.selecao} className="flex items-start gap-[7px] py-[3px] text-[12.5px]">
+          <li key={p.selecao} className="flex items-start gap-2 py-1 text-corpo">
             <Check aria-hidden size={14} strokeWidth={2.5} className="mt-0.5 shrink-0 text-green-ink" />
             <span className="min-w-0 truncate">
-              {p.rotulo} <span className="text-[11px] text-text-faint">· {p.nomeMercado}</span>
+              {p.rotulo} <span className="text-mini text-text-faint">· {p.nomeMercado}</span>
             </span>
           </li>
         ))}
       </ul>
-      <div className="mt-auto flex items-center gap-2 border-t border-line-soft pt-[11px]">
+      <div className="mt-auto flex items-center gap-2 border-t border-line-soft pt-3">
         <span className="text-sm text-text-faint line-through tabular-nums" aria-label={`Odd original ${formatoOdd.format(oferta.oddOriginal)}`}>
           {formatoOdd.format(oferta.oddOriginal)}
         </span>
@@ -271,7 +271,7 @@ function CartaoTurbinada({ oferta, bloqueada }: { oferta: OfertaTurbinada; bloqu
           disabled={bloqueada || noBilhete}
           title={bloqueada ? "Conta bloqueada: procure seu gerente" : undefined}
           onClick={() => adicionarTurbinada(pernasDaTurbinada(oferta))}
-          className="ml-auto min-h-10 rounded-[9px] bg-gold px-3.5 py-2 text-[13px] font-bold text-on-accent transition-colors hover:bg-gold-hover disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0"
+          className="ml-auto min-h-10 rounded-md bg-gold px-3.5 py-2 text-corpo font-bold text-on-accent transition-colors hover:bg-gold-hover disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0"
         >
           {noBilhete ? (
             <span className="inline-flex items-center gap-1">

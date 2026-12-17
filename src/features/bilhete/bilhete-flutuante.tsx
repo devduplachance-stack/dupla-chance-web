@@ -70,8 +70,8 @@ export function BilheteFlutuante() {
         <span
           key={pulso}
           className={[
-            "flex w-full items-center gap-[11px] rounded-full bg-primary py-3.5 pr-5 pl-4 font-bold text-primary-foreground sm:w-auto sm:py-3 sm:pr-4 sm:pl-3.5",
-            "shadow-(--sombra-botao) transition-colors hover:bg-orange-deep",
+            "flex w-full items-center gap-3 rounded-full bg-primary py-3.5 pr-5 pl-4 font-bold text-primary-foreground sm:w-auto sm:py-3 sm:pr-4 sm:pl-3.5",
+            "shadow-botao transition-colors hover:bg-orange-deep",
             pulso > 0 ? "motion-safe:animate-[pulsar-bilhete_0.5s_ease]" : "",
           ].join(" ")}
         >
@@ -80,7 +80,7 @@ export function BilheteFlutuante() {
           <span className="grid h-[22px] min-w-[22px] place-items-center rounded-full bg-white px-1.5 text-xs font-extrabold text-primary tabular-nums">
             {quantidade}
           </span>
-          <span className="ml-auto text-[13px] tabular-nums opacity-90 sm:ml-0">{formatoOdd.format(oddTotal)}</span>
+          <span className="ml-auto text-corpo tabular-nums opacity-90 sm:ml-0">{formatoOdd.format(oddTotal)}</span>
         </span>
       </button>
     );
@@ -96,7 +96,7 @@ export function BilheteFlutuante() {
         aria-labelledby={idTitulo}
         tabIndex={-1}
         className={[
-          "fixed z-[71] flex flex-col overflow-hidden border border-border bg-card shadow-(--sombra-painel) outline-none",
+          "fixed z-[71] flex flex-col overflow-hidden border border-border bg-card shadow-painel outline-none",
           "motion-safe:animate-[subir-bilhete_0.18s_ease-out]",
           // Celular: bottom sheet de largura cheia, acima da barra de gestos.
           "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-2xl border-b-0 pb-[env(safe-area-inset-bottom,0px)]",

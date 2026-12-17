@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function MinhasApostasPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-[14px] pb-16">
+    <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-4 pb-16">
       <TituloPagina icone={Ticket}>Minhas apostas</TituloPagina>
       <ListaMinhasApostas />
     </main>

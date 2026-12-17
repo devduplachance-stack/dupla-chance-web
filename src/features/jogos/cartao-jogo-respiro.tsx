@@ -20,34 +20,34 @@ export function CartaoJogoRespiro({ jogo, bloqueada }: { jogo: Jogo; bloqueada: 
   const colunas = principal?.selecoes.length === 2 ? "grid-cols-2" : "grid-cols-3";
 
   return (
-    <article className="cartao relative min-w-0 px-[15px] py-3 transition-colors hover:bg-surface-2">
+    <article className="cartao relative min-w-0 px-4 py-3 transition-colors hover:bg-surface-2">
       {(jogo.liga || jogo.pais) && (
-        <p className="mb-1.5 flex items-center gap-[5px] truncate text-[11px] text-text-faint">
+        <p className="mb-1.5 flex items-center gap-1.5 truncate text-mini text-text-faint">
           <Bandeira pais={jogo.pais ?? null} />
           {jogo.liga ?? jogo.pais}
         </p>
       )}
-      <div className="mb-[9px] flex items-center gap-2.5">
+      <div className="mb-2 flex items-center gap-2.5">
         {jogoAoVivo(jogo) ? (
           <span className="min-w-[78px] shrink-0">
             <SeloAoVivo />
           </span>
         ) : (
-          <span className="min-w-[78px] shrink-0 text-[11px] capitalize text-text-dim">
+          <span className="min-w-[78px] shrink-0 text-mini capitalize text-text-dim">
             {formatoData.format(new Date(jogo.inicio))}
           </span>
         )}
         <LinkLeve
           href={hrefJogo(jogo.jogo)}
           aria-label={`${descricao}: ver todos os mercados`}
-          className="min-w-0 truncate rounded-md text-[13.5px] font-semibold after:absolute after:inset-0 after:content-['']"
+          className="min-w-0 truncate rounded-md text-sm font-semibold after:absolute after:inset-0 after:content-['']"
         >
           {jogo.mandante} <span className="mx-1 font-medium text-text-faint">x</span> {jogo.visitante}
         </LinkLeve>
         <EstrelaFavorito tipo="jogo" id={jogo.jogo} rotulo={descricao} className="relative z-10 ml-auto" />
       </div>
       {principal && (
-        <div className={`relative z-10 grid gap-[7px] ${colunas}`}>
+        <div className={`relative z-10 grid gap-2 ${colunas}`}>
           {principal.selecoes.map((s) => (
             <BotaoOdd
               key={s.selecao}

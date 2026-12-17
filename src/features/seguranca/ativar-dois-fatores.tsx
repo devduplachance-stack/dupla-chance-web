@@ -82,11 +82,11 @@ export function AtivarDoisFatores({ onConcluido }: { onConcluido?: () => void } 
         <li>
           Escaneie o QR code no app autenticador:
           {/* eslint-disable-next-line @next/next/no-img-element -- data URL gerada no cliente, nao ha o que otimizar */}
-          <img src={iniciado.qrDataUrl} alt="QR code para o app autenticador" width={192} height={192} className="mt-2 rounded-[10px] bg-white p-1.5" />
+          <img src={iniciado.qrDataUrl} alt="QR code para o app autenticador" width={192} height={192} className="mt-2 rounded-md bg-white p-1.5" />
         </li>
         <li>
           Ou digite o segredo manualmente:
-          <code className="mt-1.5 block break-all rounded-[10px] border border-line-soft bg-surface-2 px-3 py-2 font-mono text-xs tracking-wider">
+          <code className="mt-1.5 block break-all rounded-md border border-line-soft bg-surface-2 px-3 py-2 font-mono text-xs tracking-wider">
             {iniciado.segredo}
           </code>
           <details className="mt-1.5 text-xs text-text-faint">
@@ -125,7 +125,7 @@ export function AtivarDoisFatores({ onConcluido }: { onConcluido?: () => void } 
               {confirmar.isPending ? "Confirmando…" : "Confirmar"}
             </button>
           </form>
-          {codigo !== "" && !valido && <p className="mt-1 text-[11px] text-text-faint">O código tem 6 dígitos.</p>}
+          {codigo !== "" && !valido && <p className="mt-1 text-mini text-text-faint">O código tem 6 dígitos.</p>}
           {confirmar.isError && <Erro>{confirmar.error.message}</Erro>}
         </li>
       </ol>
@@ -136,8 +136,8 @@ export function AtivarDoisFatores({ onConcluido }: { onConcluido?: () => void } 
 function Cartao({ children }: { children: React.ReactNode }) {
   return (
     <section className="cartao">
-      <h2 className="titulo-secao px-[15px] pt-[14px] pb-2">Verificação em duas etapas (2FA)</h2>
-      <div className="px-[15px] pb-[15px]">{children}</div>
+      <h2 className="titulo-secao px-4 pt-4 pb-2">Verificação em duas etapas (2FA)</h2>
+      <div className="px-4 pb-4">{children}</div>
     </section>
   );
 }

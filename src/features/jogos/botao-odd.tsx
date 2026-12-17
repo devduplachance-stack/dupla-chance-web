@@ -75,7 +75,7 @@ export function BotaoOdd({
         });
       }}
       className={[
-        "group/odd relative flex min-w-0 rounded-[10px] border transition-[transform,background-color,border-color] duration-150",
+        "group/odd relative flex min-w-0 rounded-md border transition-[transform,background-color,border-color] duration-150",
         variante === "larga"
           ? "h-12 items-center justify-between gap-2.5 px-3.5 active:scale-[0.98]"
           : variante === "adaptavel"
@@ -89,7 +89,7 @@ export function BotaoOdd({
       <span
         className={[
           "max-w-full truncate",
-          { larga: "text-[12.5px]", densa: "text-[10px] font-semibold", adaptavel: "text-[10px] font-semibold sm:text-[12.5px] sm:font-normal" }[variante],
+          { larga: "text-corpo", densa: "text-micro font-semibold", adaptavel: "text-micro font-semibold sm:text-corpo sm:font-normal" }[variante],
           selecionada
             ? { larga: "text-white", densa: "text-white/80", adaptavel: "text-white/80 sm:text-white" }[variante]
             : { larga: "text-text-dim", densa: "text-text-faint", adaptavel: "text-text-faint sm:text-text-dim" }[variante],
@@ -99,7 +99,7 @@ export function BotaoOdd({
       </span>
       <span
         key={realce.n}
-        className={`text-[15px] font-bold tabular-nums group-disabled/odd:text-text-faint ${classeRealceTexto(realce.direcao)}`}
+        className={`text-destaque font-bold tabular-nums group-disabled/odd:text-text-faint ${classeRealceTexto(realce.direcao)}`}
       >
         {s.odd !== null ? formatoOdd.format(s.odd) : "–"}
       </span>
@@ -107,7 +107,7 @@ export function BotaoOdd({
         <span
           key={`realce-${realce.n}`}
           aria-hidden
-          className={`pointer-events-none absolute -inset-px rounded-[10px] ${classeRealce(realce.direcao)}`}
+          className={`pointer-events-none absolute -inset-px rounded-md ${classeRealce(realce.direcao)}`}
         />
       )}
     </button>

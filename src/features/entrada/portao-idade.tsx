@@ -32,7 +32,7 @@ export function PortaoIdade() {
       <div className="w-full max-w-[440px] text-center">
         <span
           aria-hidden
-          className="mb-5 inline-grid h-11 w-[62px] place-items-center rounded-[9px] bg-foreground font-heading text-[27px] font-extrabold italic tracking-[-0.04em] text-primary"
+          className="mb-5 inline-grid h-11 w-[62px] place-items-center rounded-md bg-foreground font-heading text-3xl font-extrabold italic tracking-[-0.04em] text-primary"
         >
           DC
         </span>
@@ -40,7 +40,7 @@ export function PortaoIdade() {
         {restrito ? (
           <>
             <Titulo>Acesso restrito</Titulo>
-            <p className="mx-auto mb-[22px] max-w-[34ch] text-[15px] text-text-dim">
+            <p className="mx-auto mb-6 max-w-[34ch] text-destaque text-text-dim">
               A Dupla Chance é destinada apenas a pessoas com 18 anos ou mais. Volte quando atingir a maioridade.
             </p>
             <p className="mt-5 text-xs leading-relaxed text-text-faint">
@@ -57,10 +57,10 @@ export function PortaoIdade() {
               <br />
               Dupla Chance
             </Titulo>
-            <p className="mx-auto mb-[22px] max-w-[34ch] text-[15px] text-text-dim">
+            <p className="mx-auto mb-6 max-w-[34ch] text-destaque text-text-dim">
               Odds de futebol, bilhete simples ou múltiplo, e acompanhamento das suas apostas em um só lugar.
             </p>
-            <p className="mb-3.5 text-[15px] font-semibold">Você tem 18 anos ou mais?</p>
+            <p className="mb-3.5 text-destaque font-semibold">Você tem 18 anos ou mais?</p>
             <div className="flex flex-col gap-2.5">
               <button
                 type="button"
@@ -74,8 +74,8 @@ export function PortaoIdade() {
                 Sou menor de 18
               </button>
             </div>
-            <div className="mt-[18px] flex justify-center">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-[11px] py-[5px] text-[11px] font-bold text-amber-ink">
+            <div className="mt-5 flex justify-center">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-mini font-bold text-amber-ink">
                 <ShieldCheck aria-hidden size={13} strokeWidth={TRACO_ICONE} />
                 Proibido para menores de 18
               </span>
@@ -100,7 +100,7 @@ export function PortaoIdade() {
   );
 }
 
-const botao = "block w-full rounded-xl p-[15px] text-[15px] font-bold transition-colors";
+const botao = "block w-full rounded-xl p-4 text-destaque font-bold transition-colors";
 const botaoSecundario = "border border-border bg-transparent text-text-dim hover:border-text-faint hover:text-foreground";
 const link = "text-amber-ink underline underline-offset-2";
 
@@ -108,7 +108,7 @@ function Titulo({ children }: { children: ReactNode }) {
   return (
     <h1
       id="portao-titulo"
-      className="mb-2.5 font-heading text-[40px] leading-[0.95] font-extrabold uppercase italic"
+      className="mb-2.5 font-heading text-display leading-[0.95] font-extrabold uppercase italic"
     >
       {children}
     </h1>

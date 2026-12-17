@@ -40,7 +40,7 @@ export function EstadoContaGerencia({ clienteId }: { clienteId: string }) {
 
   return (
     <section className="cartao">
-      <div className="flex flex-wrap items-center gap-3 px-[15px] py-3">
+      <div className="flex flex-wrap items-center gap-3 px-4 py-3">
         <span className="text-xs text-text-dim">Conta</span>
         {conta.isPending && <span className="text-sm text-text-dim">…</span>}
         {conta.isError && <span className="text-sm text-destructive">{conta.error.message}</span>}
@@ -88,7 +88,7 @@ export function EstadoContaGerencia({ clienteId }: { clienteId: string }) {
       </div>
 
       {detalhes && (
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-t border-line-soft px-[15px] py-3 text-xs [&_dt]:text-text-dim">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-t border-line-soft px-4 py-3 text-xs [&_dt]:text-text-dim">
           <dt>Bloqueada em</dt>
           <dd className="tabular-nums">{detalhes.em ? formatarDataHora(detalhes.em) : "– (bloqueio por pendência vencida)"}</dd>
           {detalhes.motivo && (
@@ -108,7 +108,7 @@ export function EstadoContaGerencia({ clienteId }: { clienteId: string }) {
 
       {bloqueando && (
         <form
-          className="space-y-2.5 border-t border-line-soft px-[15px] py-3"
+          className="space-y-2.5 border-t border-line-soft px-4 py-3"
           onSubmit={(e) => {
             e.preventDefault();
             bloquear.mutate(
@@ -157,12 +157,12 @@ export function EstadoContaGerencia({ clienteId }: { clienteId: string }) {
       )}
 
       {quitar.data && (
-        <p role="status" className="aviso aviso-ok mx-[15px] mb-3">
+        <p role="status" className="aviso aviso-ok mx-4 mb-3">
           {quitar.data.pendenciasQuitadas > 1 ? `${quitar.data.pendenciasQuitadas} pendências quitadas` : "Pendência quitada"}:{" "}
           {formatoReais.format(quitar.data.valorQuitado)}. Conta {quitar.data.estado}.
         </p>
       )}
-      {erro && <p className="px-[15px] pb-3 text-xs text-destructive">{erro.message}</p>}
+      {erro && <p className="px-4 pb-3 text-xs text-destructive">{erro.message}</p>}
     </section>
   );
 }

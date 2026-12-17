@@ -16,19 +16,19 @@ export function ListaClientes({
 
   return (
     <section className="cartao overflow-hidden">
-      <h2 className="titulo-secao flex items-center gap-2 px-[15px] pt-[14px] pb-2.5">
+      <h2 className="titulo-secao flex items-center gap-2 px-4 pt-4 pb-2.5">
         Clientes
         {clientes.data && (
-          <span className="rounded-full bg-surface-2 px-[7px] py-px font-sans text-[11px] font-semibold not-italic text-text-faint">
+          <span className="rounded-full bg-surface-2 px-2 py-px font-sans text-mini font-semibold not-italic text-text-faint">
             {clientes.data.length}
           </span>
         )}
       </h2>
 
-      {clientes.isPending && <p className="px-[15px] pb-[14px] text-sm text-text-dim">Carregando…</p>}
-      {clientes.isError && <p className="px-[15px] pb-[14px] text-sm text-destructive">{clientes.error.message}</p>}
+      {clientes.isPending && <p className="px-4 pb-4 text-sm text-text-dim">Carregando…</p>}
+      {clientes.isError && <p className="px-4 pb-4 text-sm text-destructive">{clientes.error.message}</p>}
       {clientes.data?.length === 0 && (
-        <p className="px-[15px] pb-[14px] text-sm text-text-faint">Nenhum cliente cadastrado ainda.</p>
+        <p className="px-4 pb-4 text-sm text-text-faint">Nenhum cliente cadastrado ainda.</p>
       )}
 
       {clientes.data && clientes.data.length > 0 && (

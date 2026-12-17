@@ -94,14 +94,14 @@ export function BuscaTopo() {
         aria-expanded={aberta}
         aria-label="Buscar jogo, time ou liga"
         title="Buscar (/)"
-        className="grid size-10 place-items-center rounded-[10px] border border-border bg-surface-2 text-text-dim transition-colors hover:border-text-faint hover:text-foreground sm:size-9"
+        className="grid size-10 place-items-center rounded-md border border-border bg-surface-2 text-text-dim transition-colors hover:border-text-faint hover:text-foreground sm:size-9"
       >
         <Search aria-hidden size={17} strokeWidth={2} />
       </button>
 
       {aberta && (
-        <div className="fixed inset-x-2 top-[62px] z-50 rounded-2xl border border-border bg-card p-2 shadow-(--sombra-painel) sm:absolute sm:inset-x-auto sm:top-[calc(100%+10px)] sm:right-0 sm:w-[420px]">
-          <div className="flex items-center gap-2 rounded-[10px] border border-border bg-surface-2 px-3 focus-within:border-primary">
+        <div className="fixed inset-x-2 top-[62px] z-50 rounded-2xl border border-border bg-card p-2 shadow-painel sm:absolute sm:inset-x-auto sm:top-[calc(100%+10px)] sm:right-0 sm:w-[420px]">
+          <div className="flex items-center gap-2 rounded-md border border-border bg-surface-2 px-3 focus-within:border-primary">
             <Search aria-hidden size={16} strokeWidth={2} className="shrink-0 text-text-faint" />
             <input
               ref={campo}
@@ -116,7 +116,7 @@ export function BuscaTopo() {
               value={termo}
               onChange={(e) => setTermo(e.target.value)}
               onKeyDown={teclas}
-              className="min-h-10 w-full min-w-0 bg-transparent text-[14px] outline-none placeholder:text-text-faint [&::-webkit-search-cancel-button]:hidden"
+              className="min-h-10 w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-text-faint [&::-webkit-search-cancel-button]:hidden"
             />
             {termo && (
               <button type="button" aria-label="Limpar" onClick={() => setTermo("")} className="shrink-0 text-text-faint hover:text-foreground">
@@ -135,14 +135,14 @@ export function BuscaTopo() {
                 onMouseEnter={() => setAtivo(i)}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => abrir(r)}
-                className="flex cursor-pointer items-center gap-3 rounded-[9px] px-2.5 py-2 aria-selected:bg-surface-2"
+                className="flex cursor-pointer items-center gap-3 rounded-md px-2.5 py-2 aria-selected:bg-surface-2"
               >
-                <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-[8px] bg-surface-3 text-primary">
+                <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-sm bg-surface-3 text-primary">
                   {r.tipo === "liga" ? <Trophy size={15} strokeWidth={2} /> : <CalendarDays size={15} strokeWidth={2} />}
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate text-[13.5px] font-semibold">{r.titulo}</span>
-                  <span className="block truncate text-[11.5px] text-text-faint">
+                  <span className="block truncate text-sm font-semibold">{r.titulo}</span>
+                  <span className="block truncate text-xs text-text-faint">
                     {r.tipo === "liga"
                       ? `Liga${r.subtitulo ? ` · ${r.subtitulo}` : ""}`
                       : [r.subtitulo, r.inicio ? formatoData.format(new Date(r.inicio)) : null].filter(Boolean).join(" · ")}
@@ -153,9 +153,9 @@ export function BuscaTopo() {
           </ul>
 
           {!curto && buscado === termo && !busca.isFetching && resultados.length === 0 && (
-            <p className="px-2.5 py-4 text-center text-[13px] text-text-faint">Nada encontrado para “{termo.trim()}”.</p>
+            <p className="px-2.5 py-4 text-center text-corpo text-text-faint">Nada encontrado para “{termo.trim()}”.</p>
           )}
-          {curto && <p className="px-2.5 py-3 text-[12.5px] text-text-faint">Digite pelo menos {MINIMO_BUSCA} letras.</p>}
+          {curto && <p className="px-2.5 py-3 text-corpo text-text-faint">Digite pelo menos {MINIMO_BUSCA} letras.</p>}
         </div>
       )}
     </div>

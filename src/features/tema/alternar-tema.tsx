@@ -22,7 +22,7 @@ const noServidor = () => null;
 export function AlternarTema() {
   const tema = useSyncExternalStore(assinar, temaAtual, noServidor);
   const classe =
-    "grid size-10 shrink-0 place-items-center sm:size-9 rounded-[10px] border border-border bg-surface-2 text-text-dim transition-colors hover:border-text-faint hover:text-foreground";
+    "grid size-10 shrink-0 place-items-center sm:size-9 rounded-md border border-border bg-surface-2 text-text-dim transition-colors hover:border-text-faint hover:text-foreground";
 
   if (tema === null) return <span aria-hidden className={classe} />;
 

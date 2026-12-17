@@ -20,8 +20,8 @@ export function RegenerarCodigos() {
 
   return (
     <section className="cartao">
-      <h2 className="titulo-secao px-[15px] pt-[14px] pb-2">Códigos de recuperação</h2>
-      <div className="space-y-3 px-[15px] pb-[15px] text-sm">
+      <h2 className="titulo-secao px-4 pt-4 pb-2">Códigos de recuperação</h2>
+      <div className="space-y-3 px-4 pb-4 text-sm">
         {painel.tipo === "mostrando" ? (
           <PainelCodigos estado={painel} despachar={despachar} />
         ) : (
@@ -84,7 +84,7 @@ export function RegenerarCodigos() {
                 >
                   Cancelar
                 </button>
-                <p className="w-full text-[11px] text-text-faint">
+                <p className="w-full text-mini text-text-faint">
                   Confirme com o código atual do app autenticador (um código de recuperação não serve aqui).
                 </p>
               </form>
