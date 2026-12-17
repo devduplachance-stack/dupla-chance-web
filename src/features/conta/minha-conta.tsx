@@ -5,10 +5,11 @@ import { useSair } from "@/features/identidade/use-sair";
 import { formatarData, formatarDataHora, formatoReais, mascararCpf } from "@/lib/formatos";
 import { useConta, useExtrato, useMeuPerfil, useSaldo } from "./api";
 import { AvisoContaBloqueada, SeloEstadoConta } from "./componentes";
+import { ControlesJogo } from "./controles-jogo";
 import { contaBloqueada } from "./estado";
 import { rotuloLancamento, sentidoLancamento } from "./extrato";
 
-/** Minha conta: dados do cadastro (GET /api/identidade/eu), saldo, extrato e Sair. So para Cliente. */
+/** Minha conta: dados do cadastro (GET /api/identidade/eu), saldo, extrato, jogo responsavel e Sair. So para Cliente. */
 export function MinhaConta() {
   const perfil = useMeuPerfil();
   const sair = useSair();
@@ -39,6 +40,7 @@ export function MinhaConta() {
 
       {perfil.data && <Saldo clienteId={perfil.data.clientId} />}
       {perfil.data && <Extrato clienteId={perfil.data.clientId} />}
+      {perfil.data && <ControlesJogo />}
 
       <button onClick={sair} className={buttonVariants({ variant: "outline" })}>
         Sair

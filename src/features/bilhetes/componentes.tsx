@@ -6,7 +6,7 @@ import {
   corDoStatus,
   descricaoDaSelecao,
   desfechoDaSelecao,
-  pernasExibidas,
+  pernasDoBilhete,
   placarFinal,
   premioDoBilhete,
   resultadoDaSelecao,
@@ -81,7 +81,7 @@ export function SelecaoLegivel({ selecao, semJogoNemOdd = false }: { selecao: Bi
 export function ListaSelecoes({ bilhete }: { bilhete: BilheteResposta }) {
   return (
     <ul className="space-y-0.5 border-l-2 border-line-soft pl-2.5 text-xs text-text-dim">
-      {pernasExibidas(bilhete.selecoes).map((p) =>
+      {pernasDoBilhete(bilhete).map((p) =>
         p.tipo === "simples" ? (
           <ItemSelecao key={p.selecao.selecao} s={p.selecao} />
         ) : (

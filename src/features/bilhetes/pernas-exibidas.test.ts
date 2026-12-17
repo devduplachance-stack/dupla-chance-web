@@ -28,3 +28,29 @@ describe("Minhas apostas: bloco same-game agrupado", () => {
     expect(pernas.every((p) => p.tipo === "simples")).toBe(true);
   });
 });
+
+describe("Minhas apostas: bilhete Criar aposta agrupado", () => {
+  it("o bilhete Criar aposta (sem bloco marcado) vira UM bloco com a odd do bilhete", async () => {
+    const { pernasDoBilhete } = await import("./apresentacao");
+    const pernas = pernasDoBilhete({
+      tipo: "CriarAposta",
+      oddTotal: 4.2,
+      selecoes: [
+        sel("fla:1x2:casa", { odd: 1.9, mandante: "Flamengo", visitante: "Corinthians" }),
+        sel("fla:ambas:sim", { odd: 1.8 }),
+      ],
+    });
+    expect(pernas).toHaveLength(1);
+    const b = pernas[0];
+    if (b.tipo !== "bloco") throw new Error();
+    expect(b.odd).toBe(4.2);
+    expect(b.descricaoJogo).toBe("Flamengo x Corinthians");
+    expect(b.selecoes).toHaveLength(2);
+  });
+
+  it("simples e multipla seguem pelas marcas de bloco", async () => {
+    const { pernasDoBilhete } = await import("./apresentacao");
+    const pernas = pernasDoBilhete({ tipo: "Multipla", oddTotal: 3, selecoes: [sel("a:1x2:casa"), sel("b:1x2:fora")] });
+    expect(pernas.map((p) => p.tipo)).toEqual(["simples", "simples"]);
+  });
+});

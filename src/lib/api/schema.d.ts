@@ -331,6 +331,8 @@ export interface paths {
                 query?: {
                     status?: string;
                     clienteId?: string;
+                    de?: string;
+                    ate?: string;
                 };
                 header?: never;
                 path?: never;
@@ -2025,6 +2027,137 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/carteira/jogo-responsavel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["JogoResponsavelResposta"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/carteira/jogo-responsavel/limites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["LimitesJogoRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["JogoResponsavelResposta"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErroCarteira"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/carteira/jogo-responsavel/autoexclusao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AutoexclusaoRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["JogoResponsavelResposta"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErroCarteira"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/risco/parametros": {
         parameters: {
             query?: never;
@@ -2381,6 +2514,10 @@ export interface components {
             /** Format: double */
             oddBloco?: number | null;
         };
+        AutoexclusaoRequest: {
+            /** Format: int32 */
+            dias: number;
+        };
         BilheteResposta: {
             /** Format: uuid */
             id: string;
@@ -2618,6 +2755,22 @@ export interface components {
             /** Format: date-time */
             corte?: string | null;
         };
+        JogoResponsavelResposta: {
+            autoexcluido: boolean;
+            /** Format: date-time */
+            autoexcluidoAte?: string | null;
+            /** Format: double */
+            limitePorAposta?: number | null;
+            /** Format: double */
+            limitePerda?: number | null;
+            /** Format: int32 */
+            periodoPerdaDias: number;
+            /** Format: double */
+            perdaNoPeriodo: number;
+            /** Format: double */
+            disponivelNoPeriodo?: number | null;
+            pendente?: components["schemas"]["LimitesPendentesResposta"] | null;
+        };
         LancamentoResposta: {
             /** Format: int64 */
             id: number;
@@ -2654,6 +2807,26 @@ export interface components {
             esporte: string;
             /** Format: int32 */
             quantidade: number;
+        };
+        LimitesJogoRequest: {
+            /** Format: double */
+            limitePorAposta?: number | null;
+            /** Format: double */
+            limitePerda?: number | null;
+            /** Format: int32 */
+            periodoPerdaDias?: number | null;
+        };
+        LimitesPendentesResposta: {
+            /** Format: double */
+            limitePorAposta?: number | null;
+            removerLimitePorAposta: boolean;
+            /** Format: double */
+            limitePerda?: number | null;
+            removerLimitePerda: boolean;
+            /** Format: int32 */
+            periodoPerdaDias?: number | null;
+            /** Format: date-time */
+            vigoraEm: string;
         };
         LimitesPublicosResposta: {
             /** Format: double */

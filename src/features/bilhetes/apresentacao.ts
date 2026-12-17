@@ -156,3 +156,18 @@ export function pernasExibidas(selecoes: readonly BilheteSelecaoResposta[]): Per
   }
   return pernas;
 }
+
+/**
+ * Pernas do bilhete na tela. Alem dos blocos marcados (pernaSameGame), o bilhete do tipo Criar aposta e UM combo
+ * same-game inteiro (a API nao marca o bloco nele): agrupa tudo num bloco so, com a odd do bilhete. Assim a tela
+ * nunca mostra as odds soltas das pernas como se fossem multiplicadas.
+ */
+export function pernasDoBilhete(b: Pick<BilheteResposta, "tipo" | "oddTotal" | "selecoes">): PernaExibida[] {
+  const semBloco = b.selecoes.every((s) => s.pernaSameGame === null || s.pernaSameGame === undefined);
+  if (b.tipo === "CriarAposta" && semBloco && b.selecoes.length > 0) {
+    const s = b.selecoes[0];
+    const jogo = s.mandante && s.visitante ? `${s.mandante} x ${s.visitante}` : null;
+    return [{ tipo: "bloco", indice: 0, odd: b.oddTotal, descricaoJogo: jogo, selecoes: [...b.selecoes] }];
+  }
+  return pernasExibidas(b.selecoes);
+}

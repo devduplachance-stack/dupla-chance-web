@@ -48,3 +48,8 @@ export type LinhaRelatorioPrecificacao = Schemas["LinhaRelatorioPrecificacao"];
 export type CoberturaModeloGols = Schemas["CoberturaModeloGols"];
 
 export type LimitesPublicosResposta = Schemas["LimitesPublicosResposta"];
+
+export type JogoResponsavelResposta = Schemas["JogoResponsavelResposta"];
+export type LimitesPendentesResposta = Schemas["LimitesPendentesResposta"];
+export type LimitesJogoRequest = Schemas["LimitesJogoRequest"];
+export type AutoexclusaoRequest = Schemas["AutoexclusaoRequest"];

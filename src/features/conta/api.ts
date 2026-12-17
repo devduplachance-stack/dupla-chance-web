@@ -1,6 +1,14 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
-import type { ContaResposta, LancamentoResposta, PerfilClienteResposta, SaldoResposta } from "@/lib/api/tipos";
+import type {
+  AutoexclusaoRequest,
+  ContaResposta,
+  JogoResponsavelResposta,
+  LancamentoResposta,
+  LimitesJogoRequest,
+  PerfilClienteResposta,
+  SaldoResposta,
+} from "@/lib/api/tipos";
 
 export const chaveSaldo = (clienteId: string) => ["carteira", clienteId, "saldo"] as const;
 
@@ -42,5 +50,35 @@ export function useExtrato(clienteId: string, limite = 50) {
   return useQuery({
     queryKey: chaveExtrato(clienteId),
     queryFn: () => api<LancamentoResposta[]>(`/api/carteira/${clienteId}/extrato?limite=${limite}`),
+  });
+}
+
+export const chaveJogoResponsavel = ["carteira", "jogo-responsavel"] as const;
+
+/** GET /api/carteira/jogo-responsavel: autoexclusao, limites efetivos, perda no periodo e afrouxamento pendente. */
+export function useJogoResponsavel() {
+  return useQuery({
+    queryKey: chaveJogoResponsavel,
+    queryFn: () => api<JogoResponsavelResposta>("/api/carteira/jogo-responsavel"),
+  });
+}
+
+/** PUT /limites. Apertar vale na hora; afrouxar volta como "pendente" (a API decide). */
+export function useDefinirLimites() {
+  const cliente = useQueryClient();
+  return useMutation({
+    mutationFn: (req: LimitesJogoRequest) =>
+      api<JogoResponsavelResposta>("/api/carteira/jogo-responsavel/limites", { method: "PUT", json: req }),
+    onSuccess: (estado) => cliente.setQueryData(chaveJogoResponsavel, estado),
+  });
+}
+
+/** POST /autoexclusao (1, 7 ou 30 dias). Sem volta: so estende. */
+export function useAutoexcluir() {
+  const cliente = useQueryClient();
+  return useMutation({
+    mutationFn: (req: AutoexclusaoRequest) =>
+      api<JogoResponsavelResposta>("/api/carteira/jogo-responsavel/autoexclusao", { method: "POST", json: req }),
+    onSuccess: (estado) => cliente.setQueryData(chaveJogoResponsavel, estado),
   });
 }

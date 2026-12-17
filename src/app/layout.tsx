@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Inter, Saira_Condensed } from "next/font/google";
 import { NavPrincipal } from "@/components/nav-principal";
+import { RodapeInstitucional } from "@/components/rodape-institucional";
 import { UsuarioLogado } from "@/components/usuario-logado";
 import { SCRIPT_MAIORIDADE } from "@/features/entrada/maioridade";
 import { PortaoIdade } from "@/features/entrada/portao-idade";
@@ -78,6 +79,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </div>
             </header>
             {children}
+            <RodapeInstitucional />
           </div>
         </Providers>
       </body>
