@@ -30,8 +30,8 @@ export function linhaDoTipo(tipo: string): number | null {
   return m ? Number(m[1]) : null;
 }
 
-/** Mercado de tempo (1o/2o tempo, intervalo/final); a categoria some enquanto vazia. */
-const TEMPO = /(^|_)(1t|2t|ht|primeiro_tempo|segundo_tempo|intervalo)(_|$)/;
+/** Mercado de tempo (1o/2o tempo, os dois tempos, intervalo/final); a categoria some enquanto vazia. */
+const TEMPO = /(^|_)(1t|2t|ht|primeiro_tempo|segundo_tempo|tempos|intervalo)(_|$)/;
 
 /** Mercados de gols derivados do modelo (sem linha). */
 const GOLS = new Set([
@@ -49,6 +49,7 @@ export function categoriasDoTipo(tipo: string): Categoria[] {
   if (tipo === "ambas_marcam" || tipo === "placar_exato") return ["populares", "gols"];
   if (tipo === "total_gols_2.5") return ["populares", "gols"];
   if (tipo.startsWith("total_gols_") || GOLS.has(tipo) || /^total_(casa|fora)_/.test(tipo)) return ["gols"];
+  if (tipo.startsWith("resultado_total_")) return ["gols"];
   if (tipo.startsWith("handicap_") && !tipo.startsWith("handicap_games_")) return ["asiaticos"];
   if (tipo.startsWith("hcp_europeu_")) return ["asiaticos"];
   return [];
@@ -66,12 +67,16 @@ export function categoriasDoJogo(jogo: Pick<Jogo, "jogo" | "mercados">): Categor
 
 /** Familias com linha que viram UM bloco com seletor (prefixo do tipo -> titulo). Os mais longos primeiro. */
 const FAMILIAS_LINHA: readonly { prefixo: string; titulo: (futebol: boolean, nome: string) => string }[] = [
+  // Total do time no 1o tempo antes do total do 1o tempo (o prefixo deste tambem casa com aquele).
+  { prefixo: "primeiro_tempo_total_casa_", titulo: (_, nome) => semLinha(nome) },
+  { prefixo: "primeiro_tempo_total_fora_", titulo: (_, nome) => semLinha(nome) },
   { prefixo: "primeiro_tempo_total_", titulo: () => "Total de gols do 1º tempo" },
   { prefixo: "segundo_tempo_total_", titulo: () => "Total de gols do 2º tempo" },
   // Total do time: o nome do mercado sem a linha ("Total de gols Arsenal 1.5" -> "Total de gols Arsenal").
   { prefixo: "total_casa_", titulo: (_, nome) => semLinha(nome) },
   { prefixo: "total_fora_", titulo: (_, nome) => semLinha(nome) },
   { prefixo: "hcp_europeu_", titulo: () => "Handicap europeu" },
+  { prefixo: "resultado_total_", titulo: () => "Resultado + total de gols" },
   { prefixo: "escanteios_total_", titulo: () => "Total de escanteios" },
   { prefixo: "escanteios_handicap_", titulo: () => "Handicap de escanteios" },
   { prefixo: "cartoes_total_", titulo: () => "Total de cartões (pontos)" },

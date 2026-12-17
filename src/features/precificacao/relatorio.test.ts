@@ -24,6 +24,9 @@ describe("relatorio de precificacao", () => {
   it("nomeia os grupos de mercado", () => {
     expect(nomeGrupoMercado("placar_exato")).toBe("Placar exato");
     expect(nomeGrupoMercado("desconhecido")).toBe("desconhecido");
+    expect(nomeGrupoMercado("tempos_mais_gols")).toBe("Tempo com mais gols");
+    expect(nomeGrupoMercado("resultado_total")).toBe("Resultado + total");
+    expect(nomeGrupoMercado("tempos_menos_1.5_ambos")).toBe("Menos de 1,5 em cada tempo");
   });
 });
 

@@ -51,6 +51,18 @@ const NOMES: Record<string, string> = {
   segundo_tempo_1x2: "Resultado 2º tempo",
   primeiro_tempo_total: "Total 1º tempo",
   segundo_tempo_total: "Total 2º tempo",
+  primeiro_tempo_dupla_chance: "Dupla chance 1º tempo",
+  primeiro_tempo_ambas_marcam: "Ambas marcam 1º tempo",
+  primeiro_tempo_total_casa: "Total do mandante 1º tempo",
+  primeiro_tempo_total_fora: "Total do visitante 1º tempo",
+  primeiro_tempo_par_impar: "Par/ímpar 1º tempo",
+  primeiro_tempo_primeiro_marcar: "Primeiro a marcar 1º tempo",
+  segundo_tempo_par_impar: "Par/ímpar 2º tempo",
+  tempos_gol_em_ambos: "Gol nos dois tempos",
+  tempos_casa_marca_ambos: "Mandante marca nos dois tempos",
+  tempos_fora_marca_ambos: "Visitante marca nos dois tempos",
+  tempos_mais_gols: "Tempo com mais gols",
+  resultado_total: "Resultado + total",
   escanteios_total: "Total de escanteios",
   escanteios_handicap: "Handicap de escanteios",
   cartoes_total: "Total de cartões",
@@ -58,6 +70,8 @@ const NOMES: Record<string, string> = {
 };
 
 export function nomeGrupoMercado(grupo: string): string {
+  const menosAmbos = /^tempos_menos_(\d+(?:\.\d+)?)_ambos$/.exec(grupo);
+  if (menosAmbos) return `Menos de ${menosAmbos[1].replace(".", ",")} em cada tempo`;
   return NOMES[grupo] ?? grupo;
 }
 
