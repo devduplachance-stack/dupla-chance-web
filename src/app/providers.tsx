@@ -5,8 +5,9 @@ import { useEffect, useState } from "react";
 import { BilhetesTempoReal } from "@/features/bilhetes/bilhetes-tempo-real";
 import { PrecosTempoReal } from "@/features/jogos/precos-tempo-real";
 import { useAuth } from "@/store/auth";
+import { useMercadosAbertos } from "@/store/mercados-abertos";
 
-/** Providers de cliente do app: React Query, precos e liquidacoes em tempo real (SSE) e a reidratacao da sessao salva. */
+/** Providers de cliente do app: React Query, precos e liquidacoes em tempo real (SSE) e a reidratacao da sessao salva (e dos mercados abertos/fechados na pagina do jogo). */
 export function Providers({ children }: { children: React.ReactNode }) {
   // Um QueryClient por montagem do app (nunca compartilhado entre requisições no servidor).
   const [queryClient] = useState(
@@ -25,6 +26,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   // O token fica no localStorage; so le depois de montar (ver store/auth.ts).
   useEffect(() => {
     void useAuth.persist.rehydrate();
+    void useMercadosAbertos.persist.rehydrate();
   }, []);
 
   return (

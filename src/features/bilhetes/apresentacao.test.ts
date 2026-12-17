@@ -17,6 +17,7 @@ describe("corDoStatus", () => {
     expect(corDoStatus("Ganho")).toBe("pill-ok");
     expect(corDoStatus("Perdido")).toBe("pill-bad");
     expect(corDoStatus("Devolvido")).toBe("pill-info");
+    expect(corDoStatus("Cashout")).toBe("pill-gold");
   });
 
   it("status desconhecido fica neutro", () => {
@@ -43,12 +44,18 @@ describe("premioDoBilhete", () => {
   });
 
   it("Ganho: o valor pago pela API (multipla com perna devolvida paga menos que o potencial)", () => {
-    expect(premioDoBilhete({ ...base, status: "Ganho", valorPago: 92.5 })).toEqual({ rotulo: "Valor pago", valor: 92.5 });
+    expect(premioDoBilhete({ ...base, status: "Ganho", valorPago: 92.5 })).toEqual({
+      rotulo: "Valor pago",
+      valor: 92.5,
+    });
     expect(premioDoBilhete({ ...base, status: "Ganho", valorPago: 61 })).toEqual({ rotulo: "Valor pago", valor: 61 });
   });
 
   it("Ganho sem valor pago (liquidado antes): premio potencial", () => {
-    expect(premioDoBilhete({ ...base, status: "Ganho", valorPago: null })).toEqual({ rotulo: "Valor pago", valor: 92.5 });
+    expect(premioDoBilhete({ ...base, status: "Ganho", valorPago: null })).toEqual({
+      rotulo: "Valor pago",
+      valor: 92.5,
+    });
   });
 
   it("Perdido: paga zero", () => {
@@ -61,8 +68,18 @@ describe("premioDoBilhete", () => {
     expect(premioDoBilhete({ ...base, status: "Perdido", valorPago: 25 })).toEqual({ rotulo: "Valor pago", valor: 25 });
   });
 
+  it("Cashout: o valor pago no encerramento", () => {
+    expect(premioDoBilhete({ ...base, status: "Cashout", valorPago: 42.1 })).toEqual({
+      rotulo: "Valor do cashout",
+      valor: 42.1,
+    });
+  });
+
   it("Devolvido: o valor apostado volta", () => {
-    expect(premioDoBilhete({ ...base, status: "Devolvido", valorPago: 50 })).toEqual({ rotulo: "Valor devolvido", valor: 50 });
+    expect(premioDoBilhete({ ...base, status: "Devolvido", valorPago: 50 })).toEqual({
+      rotulo: "Valor devolvido",
+      valor: 50,
+    });
     expect(premioDoBilhete({ ...base, status: "Devolvido" })).toEqual({ rotulo: "Valor devolvido", valor: 50 });
   });
 });
@@ -144,8 +161,12 @@ describe("maisRecentesPrimeiro", () => {
 describe("desfechoDaSelecao (desistencia no tenis, jogo cancelado/abandonado)", () => {
   it("desistencia: Vencedor liquidado pela desistencia; games devolvidos por partida incompleta", () => {
     expect(desfechoDaSelecao({ resultado: "Won", encerramentoJogo: "Desistencia" })).toBe("Liquidada pela desistência");
-    expect(desfechoDaSelecao({ resultado: "Lost", encerramentoJogo: "Desistencia" })).toBe("Liquidada pela desistência");
-    expect(desfechoDaSelecao({ resultado: "Void", encerramentoJogo: "Desistencia" })).toBe("Desistência: partida incompleta");
+    expect(desfechoDaSelecao({ resultado: "Lost", encerramentoJogo: "Desistencia" })).toBe(
+      "Liquidada pela desistência",
+    );
+    expect(desfechoDaSelecao({ resultado: "Void", encerramentoJogo: "Desistencia" })).toBe(
+      "Desistência: partida incompleta",
+    );
   });
 
   it("cancelado e abandonado ganham a nota; fim normal ou em aberto, nenhuma", () => {

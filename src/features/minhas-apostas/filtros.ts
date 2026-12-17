@@ -1,5 +1,11 @@
 import type { FiltroBilhetes } from "@/features/bilhetes/api";
-import { STATUS_ABERTO, STATUS_DEVOLVIDO, STATUS_GANHO, STATUS_PERDIDO } from "@/features/bilhetes/apresentacao";
+import {
+  STATUS_ABERTO,
+  STATUS_CASHOUT,
+  STATUS_DEVOLVIDO,
+  STATUS_GANHO,
+  STATUS_PERDIDO,
+} from "@/features/bilhetes/apresentacao";
 
 // Filtros de Minhas apostas: status e periodo (pela data da aposta). Regras puras, para testar.
 
@@ -9,6 +15,7 @@ export const FILTROS_STATUS = [
   { valor: STATUS_GANHO, rotulo: "Ganhas" },
   { valor: STATUS_PERDIDO, rotulo: "Perdidas" },
   { valor: STATUS_DEVOLVIDO, rotulo: "Devolvidas" },
+  { valor: STATUS_CASHOUT, rotulo: "Encerradas" },
 ] as const;
 
 export type Periodo = "tudo" | "hoje" | "7d" | "30d" | "personalizado";

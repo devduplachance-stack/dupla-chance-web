@@ -5,12 +5,13 @@ import Link from "next/link";
 import { useBilhetes } from "@/features/bilhetes/api";
 import { maisRecentesPrimeiro } from "@/features/bilhetes/apresentacao";
 import { ListaSelecoes, ResumoBilhete } from "@/features/bilhetes/componentes";
+import { BotaoCashout } from "@/features/cashout/botao-cashout";
 import { FILTROS_STATUS, filtroDaTela, PERIODOS, temFiltro, type Periodo } from "./filtros";
 
 /**
  * Bilhetes do cliente logado (o backend so devolve os dele), do mais recente ao mais antigo, com filtros de status e
  * periodo aplicados no backend (GET /api/bilhetes?status=&de=&ate=). Blocos same-game (e o bilhete Criar aposta)
- * aparecem agrupados, com a odd combinada.
+ * aparecem agrupados, com a odd combinada. Aposta aberta com cashout disponivel: "Encerrar por R$ X".
  */
 export function ListaMinhasApostas() {
   const [status, setStatus] = useState<string | null>(null);
@@ -110,11 +111,15 @@ export function ListaMinhasApostas() {
         </div>
       )}
       {bilhetes.data && bilhetes.data.length > 0 && (
-        <ul className={`space-y-2 transition-opacity ${bilhetes.isPlaceholderData ? "opacity-60" : ""}`} aria-busy={bilhetes.isFetching}>
+        <ul
+          className={`space-y-2 transition-opacity ${bilhetes.isPlaceholderData ? "opacity-60" : ""}`}
+          aria-busy={bilhetes.isFetching}
+        >
           {maisRecentesPrimeiro(bilhetes.data).map((b) => (
             <li key={b.id} className="cartao space-y-2.5 px-4 py-3 transition-colors hover:border-border">
               <ResumoBilhete bilhete={b} />
               <ListaSelecoes bilhete={b} />
+              <BotaoCashout bilhete={b} />
             </li>
           ))}
         </ul>

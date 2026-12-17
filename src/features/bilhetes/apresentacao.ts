@@ -8,15 +8,18 @@ export const STATUS_GANHO = "Ganho";
 export const STATUS_PERDIDO = "Perdido";
 /** Todas as selecoes anuladas (jogo cancelado/abandonado, push): o valor apostado volta. */
 export const STATUS_DEVOLVIDO = "Devolvido";
+/** Encerrada pelo cliente antes do fim (cashout): a casa pagou o valor oferecido. */
+export const STATUS_CASHOUT = "Cashout";
 
 const CORES_STATUS: Record<string, string> = {
   [STATUS_ABERTO]: "pill-wait",
   [STATUS_GANHO]: "pill-ok",
   [STATUS_PERDIDO]: "pill-bad",
   [STATUS_DEVOLVIDO]: "pill-info",
+  [STATUS_CASHOUT]: "pill-gold",
 };
 
-/** Cor do selo (utilitario pill-* do globals.css): ambar Aberto, verde Ganho, vermelho Perdido, azul Devolvido; desconhecido, neutro. */
+/** Cor do selo (utilitario pill-* do globals.css): ambar Aberto, verde Ganho, vermelho Perdido, azul Devolvido, dourado Cashout; desconhecido, neutro. */
 export function corDoStatus(status: string): string {
   return CORES_STATUS[status] ?? "pill-neutral";
 }
@@ -45,6 +48,8 @@ export function premioDoBilhete(b: Pick<BilheteResposta, "status" | "premioPoten
       return { rotulo: "Valor devolvido", valor: b.valorPago ?? b.valor };
     case STATUS_PERDIDO:
       return { rotulo: "Valor pago", valor: b.valorPago ?? 0 };
+    case STATUS_CASHOUT:
+      return { rotulo: "Valor do cashout", valor: b.valorPago ?? null };
     default:
       return { rotulo: "Prêmio potencial", valor: b.premioPotencial };
   }
@@ -131,7 +136,13 @@ export function maisRecentesPrimeiro<T extends Pick<BilheteResposta, "criadoEm">
 /** Perna do bilhete na tela: selecao simples, ou bloco same-game (Criar aposta dentro da multipla) com a odd do bloco. */
 export type PernaExibida =
   | { tipo: "simples"; selecao: BilheteSelecaoResposta }
-  | { tipo: "bloco"; indice: number; odd: number | null; descricaoJogo: string | null; selecoes: BilheteSelecaoResposta[] };
+  | {
+      tipo: "bloco";
+      indice: number;
+      odd: number | null;
+      descricaoJogo: string | null;
+      selecoes: BilheteSelecaoResposta[];
+    };
 
 /**
  * Agrupa as selecoes do mesmo bloco same-game (pernaSameGame igual) numa perna so, na posicao da primeira delas,

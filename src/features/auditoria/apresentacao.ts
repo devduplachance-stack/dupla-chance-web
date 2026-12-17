@@ -16,6 +16,8 @@ export const ACOES = [
   { valor: "DoisFatoresDesativado", rotulo: "2FA desativado", cor: "pill-live" },
   { valor: "FatorOddsAlterado", rotulo: "Fator de odds alterado", cor: "pill-odds" },
   { valor: "LiquidacaoPendenteManual", rotulo: "Liquidação manual pendente", cor: "pill-alerta" },
+  { valor: "Cashout", rotulo: "Cashout", cor: "pill-gold" },
+  { valor: "GerenteCriado", rotulo: "Gerente criado", cor: "pill-info" },
 ] as const;
 
 export type Acao = (typeof ACOES)[number]["valor"];
@@ -77,7 +79,9 @@ export function detalhesLegiveis(evento: Pick<EventoAuditoriaResposta, "acao" | 
     case "LiquidacaoPendenteManual":
       return [d.selecao ?? d.jogo ?? "–", d.placar && `placar ${d.placar}`].filter(Boolean).join(" · ");
     case "PendenciaQuitada":
-      return [`${reais(d.valor)} quitados`, d.estadoAnterior && `conta estava ${d.estadoAnterior}`].filter(Boolean).join(" · ");
+      return [`${reais(d.valor)} quitados`, d.estadoAnterior && `conta estava ${d.estadoAnterior}`]
+        .filter(Boolean)
+        .join(" · ");
     case "FechamentoSemana": {
       const acerto = d.pendencia ? `pendência ${reais(d.pendencia)}` : `a pagar ${reais(d.aPagar)}`;
       const casa = d.resultadoCasa != null && `casa ${reais(d.resultadoCasa)}`;
@@ -91,7 +95,10 @@ export function detalhesLegiveis(evento: Pick<EventoAuditoriaResposta, "acao" | 
 }
 
 /** Nome do cliente pela lista ja carregada; sem cliente, "–"; fora da lista, o proprio id. */
-export function nomeDoCliente(clienteId: string | null | undefined, clientes: readonly ClienteResposta[] | undefined): string {
+export function nomeDoCliente(
+  clienteId: string | null | undefined,
+  clientes: readonly ClienteResposta[] | undefined,
+): string {
   if (!clienteId) return "–";
   const alvo = clienteId.toLowerCase();
   return clientes?.find((c) => c.clientId.toLowerCase() === alvo)?.nome ?? clienteId;
@@ -106,7 +113,10 @@ export function rotuloDoAtor(
   evento: Pick<EventoAuditoriaResposta, "atorPerfil" | "atorUsuarioId" | "atorEmail" | "atorSistema">,
   eu: string | undefined,
 ): QuemFez {
-  const quem = quemFez(evento.atorUsuarioId, evento.atorEmail, eu, evento.atorSistema) ?? { texto: "–", tipo: "id" as const };
+  const quem = quemFez(evento.atorUsuarioId, evento.atorEmail, eu, evento.atorSistema) ?? {
+    texto: "–",
+    tipo: "id" as const,
+  };
   if (quem.tipo === "sistema") return quem;
   return { ...quem, texto: `${evento.atorPerfil} · ${quem.texto}` };
 }

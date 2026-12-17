@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BriefcaseBusiness, ChartNoAxesColumn, Percent, ScrollText, Users } from "lucide-react";
+import { BriefcaseBusiness, ChartNoAxesColumn, Percent, ScrollText, UserCog, Users } from "lucide-react";
 import { TituloPagina } from "@/components/titulo-pagina";
 import { useAuth } from "@/store/auth";
 
@@ -11,9 +11,10 @@ const ABAS = [
   { href: "/gerencia/auditoria", rotulo: "Auditoria", icone: ScrollText, soAdmin: false },
   { href: "/gerencia/precificacao", rotulo: "Precificação", icone: ChartNoAxesColumn, soAdmin: false },
   { href: "/gerencia/odds", rotulo: "Odds", icone: Percent, soAdmin: true },
+  { href: "/gerencia/gerentes", rotulo: "Gerentes", icone: UserCog, soAdmin: true },
 ] as const;
 
-/** Cabecalho da gerencia com as abas Clientes / Auditoria (e Odds, so para o Admin). */
+/** Cabecalho da gerencia com as abas Clientes / Auditoria (Odds e Gerentes, so para o Admin). */
 export function NavGerencia() {
   const pathname = usePathname();
   const admin = useAuth((s) => s.usuario?.perfil) === "Admin";

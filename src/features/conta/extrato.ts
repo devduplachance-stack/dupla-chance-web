@@ -12,6 +12,7 @@ const ROTULOS: Record<string, string> = {
   Estorno: "Estorno",
   AjusteGerente: "Ajuste",
   ZeragemFechamento: "Fechamento semanal",
+  Cashout: "Cashout", // aposta encerrada antes do fim pelo valor oferecido
 };
 
 /** Rotulo do lancamento; tipo desconhecido aparece como veio. */

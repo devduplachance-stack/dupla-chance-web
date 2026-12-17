@@ -375,6 +375,104 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/bilhetes/{bilheteId}/cashout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    bilheteId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CashoutResposta"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErroOrquestrador"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    bilheteId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CashoutRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CashoutExecutadoResposta"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErroOrquestrador"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErroOrquestrador"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CashoutRecusadoResposta"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/bilhetes/{bilheteId}/liquidar": {
         parameters: {
             query?: never;
@@ -1559,6 +1657,119 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/identidade/usuarios/gerente": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CriarGerenteRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UsuarioResposta"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErroIdentidade"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErroIdentidade"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/identidade/usuarios/gerentes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GerenteResposta"][];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/identidade/usuarios/{usuarioId}/destravar-2fa": {
         parameters: {
             query?: never;
@@ -2574,6 +2785,31 @@ export interface components {
             bloqueadoPorEmail?: string | null;
             bloqueadoPorSistema?: boolean | null;
         };
+        CashoutExecutadoResposta: {
+            /** Format: uuid */
+            bilheteId: string;
+            status: string;
+            /** Format: double */
+            valorPago: number;
+            /** Format: double */
+            saldo: number;
+        };
+        CashoutRecusadoResposta: {
+            motivo: string;
+            novaCotacao?: components["schemas"]["CashoutResposta"] | null;
+        };
+        CashoutRequest: {
+            /** Format: double */
+            valor: number;
+            versao?: string | null;
+        };
+        CashoutResposta: {
+            disponivel: boolean;
+            /** Format: double */
+            valor?: number | null;
+            versao?: string | null;
+            motivo?: string | null;
+        };
         ClienteResposta: {
             /** Format: uuid */
             clientId: string;
@@ -2629,6 +2865,10 @@ export interface components {
         };
         CotarCriarApostaRequest: {
             selecoes?: string[] | null;
+        };
+        CriarGerenteRequest: {
+            email?: string | null;
+            senha?: string | null;
         };
         DadosCadastroCliente: {
             login: string;
@@ -2754,6 +2994,14 @@ export interface components {
             inicioSemana?: string | null;
             /** Format: date-time */
             corte?: string | null;
+        };
+        GerenteResposta: {
+            /** Format: uuid */
+            usuarioId: string;
+            email: string;
+            /** Format: date-time */
+            criadoEm: string;
+            doisFatoresAtivo: boolean;
         };
         JogoResponsavelResposta: {
             autoexcluido: boolean;
