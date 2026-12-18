@@ -30,6 +30,7 @@ describe("rotulo e cor por acao", () => {
       "Liquidação manual pendente",
       "Cashout",
       "Gerente criado",
+      "Relatório semanal enviado",
     ]);
     expect(corDaAcao("CreditoLiberado")).toBe("pill-ok");
     expect(corDaAcao("BilheteLiquidado")).toBe("pill-info");
@@ -41,6 +42,7 @@ describe("rotulo e cor por acao", () => {
     expect(new Set(ACOES.slice(0, 9).map((a) => a.cor)).size).toBe(9);
     expect(corDaAcao("Cashout")).toBe(corDaAcao("PendenciaQuitada")); // dinheiro pago ao cliente
     expect(corDaAcao("GerenteCriado")).toBe("pill-info");
+    expect(corDaAcao("RelatorioSemanalEnviado")).toBe("pill-neutral");
   });
 
   it("acao desconhecida: o proprio nome e cor neutra", () => {
@@ -50,6 +52,15 @@ describe("rotulo e cor por acao", () => {
 });
 
 describe("detalhesLegiveis", () => {
+  it("RelatorioSemanalEnviado: a semana e quantos destinatarios", () => {
+    expect(
+      detalhesLegiveis({
+        acao: "RelatorioSemanalEnviado",
+        detalhes: { inicio: "2026-12-07T08:00:00-03:00", fim: "2026-12-14T08:00:00-03:00", destinatarios: "2" },
+      }),
+    ).toBe("Semana 07/12/2026 a 14/12/2026 · 2 destinatário(s)");
+  });
+
   it("LiquidacaoPendenteManual: a selecao e o placar final", () => {
     expect(
       detalhesLegiveis({

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { LinkLeve } from "@/components/link-leve";
 import type { ReactNode } from "react";
-import { Check, ChevronRight, Flame, LayoutList, Pin, Trophy, Zap, type LucideIcon } from "lucide-react";
+import { Check, ChevronRight, Flame, LayoutList, Pin, TrendingUp, Trophy, Zap, type LucideIcon } from "lucide-react";
 import { TAMANHO_ICONE, TRACO_ICONE } from "@/components/icones";
 import { QuandoVisivel } from "@/components/quando-visivel";
 import { Bandeira } from "@/components/bandeira";
@@ -17,7 +17,8 @@ import { EscudoLiga } from "@/features/jogos/escudo";
 import { formatoOdd } from "@/lib/formatos";
 import { useAuth } from "@/store/auth";
 import { turbinadaDoBilhete, useBilhete } from "@/store/bilhete";
-import { hrefLiga, pernasDaTurbinada, useEsportes, useLanding, useLigas, type LigaDoCatalogo, type OfertaTurbinada } from "./api";
+import { hrefLiga, pernasDaTurbinada, useEsportes, useLanding, useLigas, usePopulares, type ApostaPopular, type LigaDoCatalogo, type OfertaTurbinada } from "./api";
+import { CartaoPopular } from "./apostas-populares";
 import { Carrossel } from "./carrossel";
 import { FaixaEsportes, MenuEsportes, ROTA_AO_VIVO } from "./menu-esportes";
 
@@ -48,6 +49,8 @@ export function Vitrine({ esporte = "futebol" }: { esporte?: Esporte }) {
   const landing = useLanding(esporte);
   const ligas = landing.data?.ligasPopulares ?? [];
   const turbinadas = landing.data?.turbinadas ?? [];
+  // Apostas populares: so na landing do futebol (a home).
+  const populares = usePopulares(esporte === "futebol").data ?? [];
   const aoVivo = landing.data?.aoVivo ?? 0;
   const semJogos = landing.data?.quantidade === 0;
   const nome = NOME_ESPORTE[esporte];
@@ -106,6 +109,8 @@ export function Vitrine({ esporte = "futebol" }: { esporte?: Esporte }) {
               </>
             )}
 
+            <SecaoPopulares populares={populares} bloqueada={bloqueada} />
+
             {landing.data && <AvisoAoVivo aoVivo={aoVivo} />}
 
             <div id={ID_DESTAQUE} className="scroll-mt-[58px]">
@@ -125,6 +130,21 @@ export function Vitrine({ esporte = "futebol" }: { esporte?: Esporte }) {
 
       <BilheteFlutuante />
     </main>
+  );
+}
+
+/** Trilho "Apostas populares": some quando nao ha nada (o backend completa com o destaque, entao e raro). */
+export function SecaoPopulares({ populares, bloqueada }: { populares: readonly ApostaPopular[]; bloqueada: boolean }) {
+  if (populares.length === 0) return null;
+  return (
+    <>
+      <TituloSecao icone={TrendingUp}>Apostas populares</TituloSecao>
+      <div className={`${FAIXA} gap-3 pb-1.5`}>
+        {populares.map((p) => (
+          <CartaoPopular key={p.selecao} aposta={p} bloqueada={bloqueada} />
+        ))}
+      </div>
+    </>
   );
 }
 

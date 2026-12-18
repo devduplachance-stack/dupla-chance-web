@@ -184,3 +184,55 @@ export function pernasDaTurbinada(oferta: OfertaTurbinada): SelecaoBilhete[] {
     ...(turbinada ? { turbinada: { id: oferta.id, oddBloco: oferta.oddTurbinada, oddBlocoOriginal: oferta.oddOriginal } } : {}),
   }));
 }
+
+// GET /api/vitrine/populares (publico): o trilho "Apostas populares" da home. No backend, um retrato periodico das
+// selecoes mais apostadas na janela recente (origem "volume", com quantas apostas) completado, quando ha pouco volume,
+// pelo favorito do 1x2 dos jogos em destaque (origem "destaque"). Odd e versao sao as do book no momento da resposta.
+export const apostaPopularSchema = z.object({
+  jogo: z.string(),
+  mercado: z.string(),
+  selecao: z.string(),
+  rotulo: z.string(),
+  nomeMercado: z.string(),
+  descricaoJogo: z.string(),
+  competicao: z.string().nullish(),
+  inicio: z.string().nullish(),
+  odd: z.number(),
+  versao: z.number(),
+  /** Bilhetes recentes com a selecao (origem "volume"); null no fallback. */
+  apostas: z.number().nullish(),
+  origem: z.string(),
+});
+
+export type ApostaPopular = z.infer<typeof apostaPopularSchema>;
+
+export const chavePopulares = [...chaveVitrine, "populares"] as const;
+
+export function usePopulares(enabled = true) {
+  return useQuery({
+    queryKey: chavePopulares,
+    queryFn: async () => z.array(apostaPopularSchema).parse(await apiPublica<unknown>("/api/vitrine/populares", api)),
+    enabled,
+    refetchInterval: 60_000,
+  });
+}
+
+/** A aposta popular como selecao do bilhete (perna simples, no preco do book que veio com ela). */
+export function selecaoDaPopular(p: ApostaPopular): SelecaoBilhete {
+  return {
+    jogo: p.jogo,
+    mercado: p.mercado,
+    selecao: p.selecao,
+    odd: p.odd,
+    versao: p.versao,
+    descricaoJogo: p.descricaoJogo,
+    nomeMercado: p.nomeMercado,
+    rotulo: p.rotulo,
+  };
+}
+
+/** Linha de contexto do cartao: "12 apostas recentes" (volume) ou "Em destaque" (fallback). */
+export function contextoDaPopular(p: ApostaPopular): string {
+  if (p.origem === "volume" && p.apostas != null) return p.apostas === 1 ? "1 aposta recente" : `${p.apostas} apostas recentes`;
+  return "Em destaque";
+}

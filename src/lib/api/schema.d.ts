@@ -2765,6 +2765,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/vitrine/populares": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApostaPopularResposta"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2784,6 +2819,24 @@ export interface components {
             segundosJogados?: number | null;
             relogioRodando?: boolean | null;
             suspenso: boolean;
+        };
+        ApostaPopularResposta: {
+            jogo: string;
+            mercado: string;
+            selecao: string;
+            rotulo: string;
+            nomeMercado: string;
+            descricaoJogo: string;
+            competicao: string | null;
+            /** Format: date-time */
+            inicio: string | null;
+            /** Format: double */
+            odd: number;
+            /** Format: int64 */
+            versao: number;
+            /** Format: int32 */
+            apostas: number | null;
+            origem: string;
         };
         ApostaRequest: {
             requestId?: string | null;

@@ -18,6 +18,7 @@ export const ACOES = [
   { valor: "LiquidacaoPendenteManual", rotulo: "Liquidação manual pendente", cor: "pill-alerta" },
   { valor: "Cashout", rotulo: "Cashout", cor: "pill-gold" },
   { valor: "GerenteCriado", rotulo: "Gerente criado", cor: "pill-info" },
+  { valor: "RelatorioSemanalEnviado", rotulo: "Relatório semanal enviado", cor: "pill-neutral" },
 ] as const;
 
 export type Acao = (typeof ACOES)[number]["valor"];
@@ -86,6 +87,10 @@ export function detalhesLegiveis(evento: Pick<EventoAuditoriaResposta, "acao" | 
       const acerto = d.pendencia ? `pendência ${reais(d.pendencia)}` : `a pagar ${reais(d.aPagar)}`;
       const casa = d.resultadoCasa != null && `casa ${reais(d.resultadoCasa)}`;
       return [`Resultado do cliente ${reais(d.resultado)}`, casa, acerto, d.estadoFinal].filter(Boolean).join(" · ");
+    }
+    case "RelatorioSemanalEnviado": {
+      const data = (v: string | null | undefined) => (v ? new Date(v).toLocaleDateString("pt-BR") : "–");
+      return `Semana ${data(d.inicio)} a ${data(d.fim)} · ${d.destinatarios ?? "–"} destinatário(s)`;
     }
     default:
       return Object.entries(d)
